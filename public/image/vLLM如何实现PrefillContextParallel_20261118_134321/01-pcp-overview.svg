@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1260" viewBox="0 0 1180 1260" role="img" aria-labelledby="title desc">
+  <title id="title">vLLM PCP-only：一次 Prefill 的执行路径</title>
+  <desc id="desc">16 个 token 被切成 A、B、C、D 四段。rank 0 负责 A 和 D，rank 1 负责 B 和 C。每层汇聚 KV 到各卡缓存，计算本地片段的注意力，继续后续层。模型末尾汇聚 hidden states 并恢复原序后采样。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#52647a"/></marker>
+    <marker id="commArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#7c51b8"/></marker>
+    <style>
+      text { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; fill: #203247; }
+      .title { font-size: 29px; font-weight: 650; }
+      .heading { font-size: 22px; font-weight: 600; }
+      .body { font-size: 19px; }
+      .small { font-size: 17px; fill: #52647a; }
+      .label { font-size: 20px; font-weight: 600; }
+      .flow { fill: none; stroke: #52647a; stroke-width: 2; marker-end: url(#arrow); }
+      .comm { fill: none; stroke: #7c51b8; stroke-width: 2.5; stroke-dasharray: 7 5; marker-end: url(#commArrow); }
+      .box { fill: white; stroke: #c8d3df; stroke-width: 1.5; }
+    </style>
+  </defs>
+  <rect width="1180" height="1260" rx="20" fill="#f7f9fc"/>
+  <text x="50" y="48" class="title">vLLM PCP-only：一次 Prefill 的执行路径</text>
+  <text x="50" y="80" class="small">16 token · PCP=2 · DCP=1 · TP=PP=DP=1 · 公共 dense MLA Prefill 路径</text>
+
+  <rect x="50" y="104" width="1080" height="101" rx="13" class="box"/>
+  <text x="73" y="145" class="heading">全局输入</text>
+  <text x="73" y="175" class="small">原始位置</text>
+  <rect x="250" y="122" width="195" height="64" rx="8" fill="#dceafe"/>
+  <rect x="465" y="122" width="195" height="64" rx="8" fill="#d9f2e7"/>
+  <rect x="680" y="122" width="195" height="64" rx="8" fill="#fff0c8"/>
+  <rect x="895" y="122" width="211" height="64" rx="8" fill="#fce0d9"/>
+  <text x="347" y="161" text-anchor="middle" class="label">A · 0～3</text>
+  <text x="562" y="161" text-anchor="middle" class="label">B · 4～7</text>
+  <text x="777" y="161" text-anchor="middle" class="label">C · 8～11</text>
+  <text x="1000" y="161" text-anchor="middle" class="label">D · 12～15</text>
+
+  <text x="590" y="235" text-anchor="middle" class="small">PCPManager：前后配对，构造各 rank 的本地输入</text>
+  <rect x="70" y="250" width="470" height="52" rx="10" fill="#eaf0f9"/>
+  <rect x="640" y="250" width="470" height="52" rx="10" fill="#eaf0f9"/>
+  <text x="305" y="283" text-anchor="middle" class="heading">GPU 0 / rank 0：A + D</text>
+  <text x="875" y="283" text-anchor="middle" class="heading">GPU 1 / rank 1：B + C</text>
+
+  <rect x="40" y="321" width="1100" height="518" rx="16" fill="#fff" stroke="#aab9cc" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="60" y="351" class="label">每个 Transformer 层</text>
+  <rect x="85" y="371" width="440" height="68" rx="10" class="box"/>
+  <rect x="655" y="371" width="440" height="68" rx="10" class="box"/>
+  <text x="305" y="399" text-anchor="middle" class="body">本地 hidden states → 本地 Q、KV 表示</text>
+  <text x="305" y="424" text-anchor="middle" class="small">负责 A、D 的 token</text>
+  <text x="875" y="399" text-anchor="middle" class="body">本地 hidden states → 本地 Q、KV 表示</text>
+  <text x="875" y="424" text-anchor="middle" class="small">负责 B、C 的 token</text>
+  <path d="M305 439 V463" class="comm"/>
+  <path d="M875 439 V463" class="comm"/>
+
+  <rect x="85" y="467" width="1010" height="66" rx="10" fill="#f0e9fb" stroke="#bfa8dd"/>
+  <text x="590" y="494" text-anchor="middle" class="heading">PCP KV all-gather</text>
+  <text x="590" y="520" text-anchor="middle" class="small">汇聚缓存输入；依据 slot mapping，在每张卡写入正确槽位</text>
+  <path d="M305 533 V558" class="flow"/>
+  <path d="M875 533 V558" class="flow"/>
+
+  <rect x="85" y="562" width="440" height="66" rx="10" fill="#edf6f3" stroke="#bbd9cd"/>
+  <rect x="655" y="562" width="440" height="66" rx="10" fill="#edf6f3" stroke="#bbd9cd"/>
+  <text x="305" y="590" text-anchor="middle" class="body">本卡 KV Cache：覆盖 A、B、C、D</text>
+  <text x="305" y="615" text-anchor="middle" class="small">缓存副本；图示为逻辑覆盖范围</text>
+  <text x="875" y="590" text-anchor="middle" class="body">本卡 KV Cache：覆盖 A、B、C、D</text>
+  <text x="875" y="615" text-anchor="middle" class="small">完整 KV 仍遵守因果可见范围</text>
+  <path d="M305 628 V653" class="flow"/>
+  <path d="M875 628 V653" class="flow"/>
+
+  <rect x="85" y="657" width="440" height="89" rx="10" class="box"/>
+  <rect x="655" y="657" width="440" height="89" rx="10" class="box"/>
+  <text x="305" y="685" text-anchor="middle" class="heading">计算 A、D 的注意力输出</text>
+  <text x="305" y="713" text-anchor="middle" class="small">片段内部 + 缓存上下文 → O / LSE 合并</text>
+  <text x="305" y="737" text-anchor="middle" class="small">Q 使用本地投影结果（上方 Q 路径省略）</text>
+  <text x="875" y="685" text-anchor="middle" class="heading">计算 B、C 的注意力输出</text>
+  <text x="875" y="713" text-anchor="middle" class="small">片段内部 + 缓存上下文 → O / LSE 合并</text>
+  <text x="875" y="737" text-anchor="middle" class="small">Q 使用本地投影结果（上方 Q 路径省略）</text>
+  <text x="590" y="783" text-anchor="middle" class="body">继续后续层内计算，得到本层输出</text>
+  <text x="590" y="813" text-anchor="middle" class="small">主 token 布局保持分工；MoE 等模块可能有额外汇聚与分发</text>
+
+  <path d="M305 839 V907 H405" class="comm"/>
+  <path d="M875 839 V907 H775" class="comm"/>
+  <text x="590" y="871" text-anchor="middle" class="small">逐层重复上述过程，直到最后一层完成</text>
+  <rect x="410" y="884" width="360" height="61" rx="10" fill="#f0e9fb" stroke="#bfa8dd"/>
+  <text x="590" y="910" text-anchor="middle" class="label">最终 hidden states all-gather</text>
+  <text x="590" y="935" text-anchor="middle" class="small">按 rank 排列：[A, D | B, C]</text>
+  <path d="M590 945 V978" class="flow"/>
+
+  <rect x="220" y="982" width="740" height="68" rx="10" class="box"/>
+  <text x="590" y="1010" text-anchor="middle" class="heading">按恢复索引重排 → [A, B, C, D]</text>
+  <text x="590" y="1036" text-anchor="middle" class="small">恢复全局 batch 视图，再选择采样所需位置</text>
+  <path d="M590 1050 V1083" class="flow"/>
+  <rect x="360" y="1087" width="460" height="58" rx="10" fill="#203b5c"/>
+  <text x="590" y="1123" text-anchor="middle" font-size="22" font-weight="600" fill="#fff" style="fill:#fff">采样 → 这条请求的下一个 token</text>
+
+  <path d="M65 1190 H120" class="flow"/>
+  <text x="135" y="1196" class="small">本地数据流 / 阶段依赖</text>
+  <path d="M435 1190 H490" class="comm"/>
+  <text x="505" y="1196" class="small">跨卡通信</text>
+  <text x="65" y="1230" class="small">范围：PCP-only；示意图不展示所有算子、物理缓存排列与实际通信重叠。</text>
+</svg>

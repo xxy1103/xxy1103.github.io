@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="765" viewBox="0 0 1200 765" role="img" aria-labelledby="title">
+<title id="title">一层稀疏注意力：先用索引器选位置，再读主缓存</title>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#52647a"/></marker>
+  <marker id="cross" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7954ad"/></marker>
+  <style>
+  text {font-family:"PingFang SC","Microsoft YaHei",sans-serif;fill:#203247}
+  .title {font-size:30px;font-weight:650} .h {font-size:23px;font-weight:600}
+  .b {font-size:21px} .s {font-size:18px;fill:#485d76} .n {font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  </style>
+</defs>
+<rect width="1200" height="765" rx="18" fill="#f7f9fc"/>
+<text x="48" y="52" class="title" text-anchor="start">一层稀疏注意力：先用索引器选位置，再读主缓存</text>
+<text x="48" y="87" class="s" text-anchor="start">PCP=2，DCP=1。两张卡仍按 A+D、B+C 分工，各自计算本地 query。</text>
+<rect x="48" y="110" width="524" height="86" rx="10" fill="#fff" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="68" y="143" class="h" text-anchor="start">rank 0 · 本地 token</text>
+<rect x="405" y="124" width="64" height="35" rx="10" fill="#dceafe" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="437.0" y="148.5" class="n" text-anchor="middle">A</text>
+<rect x="477" y="124" width="64" height="35" rx="10" fill="#fce0d9" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="509.0" y="148.5" class="n" text-anchor="middle">D</text>
+<text x="68" y="174" class="s" text-anchor="start">为本地 token 生成两类待缓存的数据</text>
+<path d="M178 197 V221" fill="none" stroke-width="2" stroke="#7954ad" stroke-dasharray="7 5" marker-end="url(#cross)"/>
+<path d="M442 197 V221" fill="none" stroke-width="2" stroke="#7954ad" stroke-dasharray="7 5" marker-end="url(#cross)"/>
+<rect x="628" y="110" width="524" height="86" rx="10" fill="#fff" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="648" y="143" class="h" text-anchor="start">rank 1 · 本地 token</text>
+<rect x="985" y="124" width="64" height="35" rx="10" fill="#d9f2e7" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="1017.0" y="148.5" class="n" text-anchor="middle">B</text>
+<rect x="1057" y="124" width="64" height="35" rx="10" fill="#fff0c8" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="1089.0" y="148.5" class="n" text-anchor="middle">C</text>
+<text x="648" y="174" class="s" text-anchor="start">为本地 token 生成两类待缓存的数据</text>
+<path d="M758 197 V221" fill="none" stroke-width="2" stroke="#7954ad" stroke-dasharray="7 5" marker-end="url(#cross)"/>
+<path d="M1022 197 V221" fill="none" stroke-width="2" stroke="#7954ad" stroke-dasharray="7 5" marker-end="url(#cross)"/>
+<rect x="48" y="225" width="1104" height="82" rx="10" fill="#f4effb" stroke="#cbb8e0" stroke-width="1.5"/>
+<text x="600" y="257" class="h" text-anchor="middle">PCP 组内分别 all-gather 两类数据</text>
+<text x="600" y="287" class="s" text-anchor="middle">两卡都收到 A、D、B、C 的索引器 K 和主 MLA KV，各自写入本卡对应的缓存。</text>
+<rect x="48" y="333" width="524" height="352" rx="10" fill="#fff" stroke="#c8d3df" stroke-width="1.5"/>
+<path d="M178 308 V387" fill="none" stroke-width="2" stroke="#7954ad" stroke-dasharray="7 5" marker-end="url(#cross)"/>
+<path d="M442 308 V387" fill="none" stroke-width="2" stroke="#7954ad" stroke-dasharray="7 5" marker-end="url(#cross)"/>
+<text x="66" y="364" class="h" text-anchor="start">rank 0</text>
+<rect x="66" y="390" width="222" height="62" rx="10" fill="#f0eafb" stroke="#cbb8e0" stroke-width="1.5"/>
+<text x="177.0" y="428.0" class="h" text-anchor="middle">索引器 K 缓存</text>
+<rect x="332" y="390" width="222" height="62" rx="10" fill="#eaf5f2" stroke="#a8cfc3" stroke-width="1.5"/>
+<text x="443.0" y="428.0" class="h" text-anchor="middle">主 MLA KV 缓存</text>
+<path d="M177 453 V487" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<path d="M443 453 V487" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<rect x="66" y="490" width="222" height="100" rx="10" fill="#faf7ff" stroke="#cbb8e0" stroke-width="1.5"/>
+<rect x="332" y="490" width="222" height="100" rx="10" fill="#f3faf8" stroke="#a8cfc3" stroke-width="1.5"/>
+<text x="177" y="524" class="b" text-anchor="middle">① 给本地 query 打分</text>
+<text x="177" y="557" class="b" text-anchor="middle">得到 top-k 位置</text>
+<text x="443" y="524" class="b" text-anchor="middle">② 按选中位置读 KV</text>
+<text x="443" y="557" class="b" text-anchor="middle">算本地注意力</text>
+<path d="M289 541 H328" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<path d="M443 591 V617" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<rect x="332" y="621" width="222" height="44" rx="10" fill="#eef2f7" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="443.0" y="650.0" class="b" text-anchor="middle">输出：A、D</text>
+<rect x="628" y="333" width="524" height="352" rx="10" fill="#fff" stroke="#c8d3df" stroke-width="1.5"/>
+<path d="M758 308 V387" fill="none" stroke-width="2" stroke="#7954ad" stroke-dasharray="7 5" marker-end="url(#cross)"/>
+<path d="M1022 308 V387" fill="none" stroke-width="2" stroke="#7954ad" stroke-dasharray="7 5" marker-end="url(#cross)"/>
+<text x="646" y="364" class="h" text-anchor="start">rank 1</text>
+<rect x="646" y="390" width="222" height="62" rx="10" fill="#f0eafb" stroke="#cbb8e0" stroke-width="1.5"/>
+<text x="757.0" y="428.0" class="h" text-anchor="middle">索引器 K 缓存</text>
+<rect x="912" y="390" width="222" height="62" rx="10" fill="#eaf5f2" stroke="#a8cfc3" stroke-width="1.5"/>
+<text x="1023.0" y="428.0" class="h" text-anchor="middle">主 MLA KV 缓存</text>
+<path d="M757 453 V487" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<path d="M1023 453 V487" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<rect x="646" y="490" width="222" height="100" rx="10" fill="#faf7ff" stroke="#cbb8e0" stroke-width="1.5"/>
+<rect x="912" y="490" width="222" height="100" rx="10" fill="#f3faf8" stroke="#a8cfc3" stroke-width="1.5"/>
+<text x="757" y="524" class="b" text-anchor="middle">① 给本地 query 打分</text>
+<text x="757" y="557" class="b" text-anchor="middle">得到 top-k 位置</text>
+<text x="1023" y="524" class="b" text-anchor="middle">② 按选中位置读 KV</text>
+<text x="1023" y="557" class="b" text-anchor="middle">算本地注意力</text>
+<path d="M869 541 H908" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<path d="M1023 591 V617" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<rect x="912" y="621" width="222" height="44" rx="10" fill="#eef2f7" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="1023.0" y="650.0" class="b" text-anchor="middle">输出：B、C</text>
+<text x="48" y="724" class="s" text-anchor="start">紫色虚线表示跨卡汇聚，实线表示本卡内的数据依赖。图展示依赖关系，代码执行顺序见正文。</text>
+</svg>
