@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1080" viewBox="0 0 1200 1080" role="img" aria-labelledby="title desc">
+<title id="title">PCP 输入布局：从全局 token 到每卡 InputBatch</title>
+<desc id="desc">16 个 token 切成四段。rank 0 取 A 和 D，rank 1 取 B 和 C，保留原始位置。每卡 query 边界为 0、4、8，上下文长度分别为 4、16 与 8、12。15 个 token 时 rank 0 补一个无效行。</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#52647a"/></marker>
+<pattern id="pad" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#eef0f3"/><path d="M-2 2 L2 -2 M0 8 L8 0 M6 10 L10 6" stroke="#c4cbd3"/></pattern>
+<style>
+text{font-family:"PingFang SC","Microsoft YaHei",sans-serif;fill:#203247}
+.title{font-size:29px;font-weight:650}.h{font-size:23px;font-weight:600}.b{font-size:20px}.s{font-size:18px;fill:#52647a}.code{font-family:Menlo,monospace;font-size:18px}.flow{fill:none;stroke:#52647a;stroke-width:2;marker-end:url(#arrow)}.box{fill:white;stroke:#c8d3df;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1200" height="1080" rx="20" fill="#f7f9fc"/>
+<text x="50" y="48" class="title">PCP 输入布局：从全局 token 到每卡 InputBatch</text>
+<text x="50" y="82" class="s">16 token · PCP=2 · DCP=1 · 首次 Prefill · 数字表示原始 position</text>
+<rect x="50" y="108" width="1100" height="102" rx="12" class="box"/>
+<text x="72" y="148" class="h">全局输入</text><text x="72" y="180" class="s">query 边界 [0,16]</text>
+<rect x="270" y="127" width="200" height="64" rx="8" fill="#dceafe"/><text x="370" y="166" text-anchor="middle" class="h">A · 0～3</text>
+<rect x="490" y="127" width="200" height="64" rx="8" fill="#d9f2e7"/><text x="590" y="166" text-anchor="middle" class="h">B · 4～7</text>
+<rect x="710" y="127" width="200" height="64" rx="8" fill="#fff0c8"/><text x="810" y="166" text-anchor="middle" class="h">C · 8～11</text>
+<rect x="930" y="127" width="200" height="64" rx="8" fill="#fce0d9"/><text x="1030" y="166" text-anchor="middle" class="h">D · 12～15</text>
+<text x="600" y="244" text-anchor="middle" class="b">2N 个 chunk；rank r 取 (r, 2N−1−r)；本例 chunk_size=4</text>
+<path d="M315 210 V276" class="flow"/><path d="M885 210 V276" class="flow"/>
+<rect x="50" y="285" width="530" height="450" rx="14" class="box"/>
+<rect x="620" y="285" width="530" height="450" rx="14" class="box"/>
+<text x="75" y="326" class="h">rank 0：chunk 0 + chunk 3</text>
+<text x="645" y="326" class="h">rank 1：chunk 1 + chunk 2</text>
+<rect x="75" y="348" width="230" height="62" rx="8" fill="#dceafe"/><text x="190" y="386" text-anchor="middle" class="h">A · 0 1 2 3</text>
+<rect x="325" y="348" width="230" height="62" rx="8" fill="#fce0d9"/><text x="440" y="386" text-anchor="middle" class="h">D · 12 13 14 15</text>
+<rect x="645" y="348" width="230" height="62" rx="8" fill="#d9f2e7"/><text x="760" y="386" text-anchor="middle" class="h">B · 4 5 6 7</text>
+<rect x="895" y="348" width="230" height="62" rx="8" fill="#fff0c8"/><text x="1010" y="386" text-anchor="middle" class="h">C · 8 9 10 11</text>
+<text x="75" y="443" class="s">全局数组切片</text><text x="280" y="443" class="code">[0:4] / [12:16]</text>
+<text x="75" y="482" class="s">本地数组切片</text><text x="280" y="482" class="code">[0:4] / [4:8]</text>
+<text x="75" y="521" class="s">原始 positions</text><text x="280" y="521" class="code">0…3 / 12…15</text>
+<text x="75" y="560" class="s">query_start_loc</text><text x="280" y="560" class="code">[0, 4, 8]</text>
+<text x="75" y="599" class="s">seq_lens</text><text x="280" y="599" class="code">[4, 16]</text>
+<text x="645" y="443" class="s">全局数组切片</text><text x="850" y="443" class="code">[4:8] / [8:12]</text>
+<text x="645" y="482" class="s">本地数组切片</text><text x="850" y="482" class="code">[0:4] / [4:8]</text>
+<text x="645" y="521" class="s">原始 positions</text><text x="850" y="521" class="code">4…7 / 8…11</text>
+<text x="645" y="560" class="s">query_start_loc</text><text x="850" y="560" class="code">[0, 4, 8]</text>
+<text x="645" y="599" class="s">seq_lens</text><text x="850" y="599" class="code">[8, 12]</text>
+<path d="M75 622 H555 M645 622 H1125" stroke="#dce2eb"/>
+<text x="75" y="658" class="b">同一请求，两行 segment 元数据</text>
+<text x="75" y="694" class="s">D 的末位是 15 → 上下文长度为 16</text>
+<text x="645" y="658" class="b">同一请求，两行 segment 元数据</text>
+<text x="645" y="694" class="s">C 的末位是 11 → 上下文长度为 12</text>
+<text x="600" y="776" text-anchor="middle" class="b">position 保留请求原始位置；本地数组行号只表示存储位置</text>
+<rect x="50" y="811" width="1100" height="218" rx="14" class="box"/>
+<text x="75" y="849" class="h">扩展：本轮只有 15 个 token，chunk_size 仍为 4</text>
+<text x="75" y="898" class="b">rank 0</text>
+<rect x="195" y="870" width="290" height="42" rx="6" fill="#dceafe"/><text x="340" y="898" text-anchor="middle" class="b">A · 0 1 2 3</text>
+<rect x="500" y="870" width="270" height="42" rx="6" fill="#fce0d9"/><text x="635" y="898" text-anchor="middle" class="b">D · 12 13 14</text>
+<rect x="785" y="870" width="105" height="42" rx="6" fill="url(#pad)"/><text x="837" y="898" text-anchor="middle" class="b">PAD</text>
+<text x="920" y="898" class="s">7 个真实 token + 1 PAD</text>
+<text x="75" y="956" class="b">rank 1</text>
+<rect x="195" y="928" width="290" height="42" rx="6" fill="#d9f2e7"/><text x="340" y="956" text-anchor="middle" class="b">B · 4 5 6 7</text>
+<rect x="500" y="928" width="390" height="42" rx="6" fill="#fff0c8"/><text x="695" y="956" text-anchor="middle" class="b">C · 8 9 10 11</text>
+<text x="920" y="956" class="s">8 个真实 token</text>
+<text x="75" y="1007" class="s">两卡缓冲均按 8 行组织；PAD 标为无效，不写入有效 KV 缓存槽位。</text>
+<text x="50" y="1060" class="s">本图切片均为左闭右开；未展示 CUDA Graph、Decode 混排及后续缓存地址映射。</text>
+</svg>

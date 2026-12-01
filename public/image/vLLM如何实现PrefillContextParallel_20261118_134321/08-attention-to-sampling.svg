@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="770" viewBox="0 0 1200 770" role="img" aria-labelledby="title">
+<title id="title">稠密与稀疏如何从本地注意力走到采样</title>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#52647a"/></marker>
+  <marker id="cross" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7954ad"/></marker>
+  <style>
+  text {font-family:"PingFang SC","Microsoft YaHei",sans-serif;fill:#203247}
+  .title {font-size:30px;font-weight:650} .h {font-size:23px;font-weight:600}
+  .b {font-size:21px} .s {font-size:18px;fill:#485d76} .n {font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  </style>
+</defs>
+<rect width="1200" height="770" rx="18" fill="#f7f9fc"/>
+<text x="48" y="52" class="title" text-anchor="start">稠密与稀疏如何从本地注意力走到采样</text>
+<text x="48" y="87" class="s" text-anchor="start">沿用两卡示例，以 rank 0 上位置 13 的 query 对照单层计算。</text>
+<rect x="48" y="114" width="532" height="280" rx="10" fill="#ffffff" stroke="#c8d3df" stroke-width="1.5"/>
+<rect x="620" y="114" width="532" height="280" rx="10" fill="#ffffff" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="72" y="153" class="h" text-anchor="start">稠密路径｜计算全部可见 key</text>
+<text x="644" y="153" class="h" text-anchor="start">稀疏路径｜计算 top-k 选中的 key</text>
+<rect x="72" y="178" width="226" height="62" rx="10" fill="#eaf1fb" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="185.0" y="216.0" class="b" text-anchor="middle">前置上下文 0～11</text>
+<rect x="330" y="178" width="226" height="62" rx="10" fill="#fce0d9" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="443.0" y="216.0" class="s" text-anchor="middle">片段内可见位置 12、13</text>
+<path d="M185 241 V257 H314 V274" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<path d="M443 241 V257 H314" fill="none" stroke="#52647a" stroke-width="2"/><rect x="72" y="278" width="484" height="45" rx="10" fill="#eaf1fb" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="314.0" y="307.5" class="b" text-anchor="middle">分别算注意力，再用 LSE 合并</text>
+<rect x="644" y="178" width="484" height="62" rx="10" fill="#f4effb" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="886.0" y="216.0" class="b" text-anchor="middle">索引器选出位置 2、6、12</text>
+<path d="M886 241 V274" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<rect x="644" y="278" width="484" height="45" rx="10" fill="#eaf5f2" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="886.0" y="307.5" class="b" text-anchor="middle">读对应的主缓存 KV，计算注意力</text>
+<path d="M314 324 V340" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<text x="314" y="370" class="b" text-anchor="middle">得到位置 13 的本地注意力输出</text>
+<path d="M886 324 V340" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<text x="886" y="370" class="b" text-anchor="middle">得到位置 13 的本地注意力输出</text>
+<rect x="48" y="422" width="1104" height="298" rx="10" fill="#ffffff" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="72" y="462" class="h" text-anchor="start">两种路径共用相同的输出恢复流程</text>
+<text x="72" y="497" class="s" text-anchor="start">各层继续按原分工计算。所有层结束后，每张卡持有本地 token 的最终 hidden states。</text>
+<rect x="72" y="522" width="226" height="50" rx="10" fill="#eef2f7" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="185.0" y="554.0" class="b" text-anchor="middle">rank 0：A、D</text>
+<rect x="72" y="595" width="226" height="50" rx="10" fill="#eef2f7" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="185.0" y="627.0" class="b" text-anchor="middle">rank 1：B、C</text>
+<path d="M299 547 H337 V584 H376" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<path d="M299 620 H337 V584" fill="none" stroke="#52647a" stroke-width="2"/><rect x="380" y="559" width="222" height="50" rx="10" fill="#f4effb" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="491.0" y="591.0" class="b" text-anchor="middle">汇聚：A、D、B、C</text>
+<path d="M603 584 H638" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<rect x="642" y="559" width="222" height="50" rx="10" fill="#eaf5f2" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="753.0" y="591.0" class="b" text-anchor="middle">恢复：A、B、C、D</text>
+<path d="M865 584 H902" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<rect x="906" y="559" width="222" height="50" rx="10" fill="#fce0d9" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="1017.0" y="591.0" class="b" text-anchor="middle">取位置 15 采样</text>
+<text x="48" y="752" class="s" text-anchor="start">PCP=2，DCP=1。稀疏侧以 FlashMLA Sparse 的 forward_mqa() 分支为例。</text>
+</svg>

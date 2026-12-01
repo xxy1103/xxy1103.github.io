@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="title">
+<title id="title">位置 13 的 query：从 top-k 位置到主缓存槽位</title>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#52647a"/></marker>
+  <marker id="cross" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7954ad"/></marker>
+  <style>
+  text {font-family:"PingFang SC","Microsoft YaHei",sans-serif;fill:#203247}
+  .title {font-size:30px;font-weight:650} .h {font-size:23px;font-weight:600}
+  .b {font-size:21px} .s {font-size:18px;fill:#485d76} .n {font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  </style>
+</defs>
+<rect width="1200" height="740" rx="18" fill="#f7f9fc"/>
+<text x="48" y="52" class="title" text-anchor="start">位置 13 的 query：从 top-k 位置到主缓存槽位</text>
+<text x="48" y="87" class="s" text-anchor="start">跟踪 rank 0 上 D 段的一个 query。块表和槽位沿用图 4，top-k=3 为教学示意。</text>
+<rect x="48" y="115" width="1104" height="178" rx="10" fill="#fff" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="72" y="154" class="h" text-anchor="start">索引器在位置 0～13 中为这个 query 选出三项</text>
+<rect x="72" y="177" width="55" height="48" rx="10" fill="#dceafe" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="99.5" y="208.0" class="n" text-anchor="middle">0</text>
+<rect x="138" y="177" width="55" height="48" rx="10" fill="#dceafe" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="165.5" y="208.0" class="n" text-anchor="middle">1</text>
+<rect x="204" y="177" width="55" height="48" rx="10" fill="#dceafe" stroke="#344d6c" stroke-width="3"/>
+<text x="231.5" y="208.0" class="n" text-anchor="middle">2</text>
+<rect x="270" y="177" width="55" height="48" rx="10" fill="#dceafe" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="297.5" y="208.0" class="n" text-anchor="middle">3</text>
+<rect x="336" y="177" width="55" height="48" rx="10" fill="#d9f2e7" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="363.5" y="208.0" class="n" text-anchor="middle">4</text>
+<rect x="402" y="177" width="55" height="48" rx="10" fill="#d9f2e7" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="429.5" y="208.0" class="n" text-anchor="middle">5</text>
+<rect x="468" y="177" width="55" height="48" rx="10" fill="#d9f2e7" stroke="#344d6c" stroke-width="3"/>
+<text x="495.5" y="208.0" class="n" text-anchor="middle">6</text>
+<rect x="534" y="177" width="55" height="48" rx="10" fill="#d9f2e7" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="561.5" y="208.0" class="n" text-anchor="middle">7</text>
+<rect x="600" y="177" width="55" height="48" rx="10" fill="#fff0c8" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="627.5" y="208.0" class="n" text-anchor="middle">8</text>
+<rect x="666" y="177" width="55" height="48" rx="10" fill="#fff0c8" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="693.5" y="208.0" class="n" text-anchor="middle">9</text>
+<rect x="732" y="177" width="55" height="48" rx="10" fill="#fff0c8" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="759.5" y="208.0" class="n" text-anchor="middle">10</text>
+<rect x="798" y="177" width="55" height="48" rx="10" fill="#fff0c8" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="825.5" y="208.0" class="n" text-anchor="middle">11</text>
+<rect x="864" y="177" width="55" height="48" rx="10" fill="#fce0d9" stroke="#344d6c" stroke-width="3"/>
+<text x="891.5" y="208.0" class="n" text-anchor="middle">12</text>
+<rect x="930" y="177" width="55" height="48" rx="10" fill="#fce0d9" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="957.5" y="208.0" class="n" text-anchor="middle">13</text>
+<rect x="996" y="177" width="55" height="48" rx="10" fill="#eef1f5" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="1023.5" y="208.0" class="n" text-anchor="middle">14</text>
+<rect x="1062" y="177" width="55" height="48" rx="10" fill="#eef1f5" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="1089.5" y="208.0" class="n" text-anchor="middle">15</text>
+<text x="72" y="263" class="s" text-anchor="start">粗边框为选中的位置 2、6、12。位置 14、15 在这个 query 的因果范围之外。</text>
+<path d="M600 294 V326" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<rect x="48" y="330" width="1104" height="249" rx="10" fill="#fff" stroke="#c8d3df" stroke-width="1.5"/>
+<text x="72" y="369" class="h" text-anchor="start">用主缓存的块表换算读取地址</text>
+<text x="92" y="411" class="s" text-anchor="start">top-k 位置</text>
+<text x="400" y="411" class="s" text-anchor="start">逻辑块 → 物理块</text>
+<text x="824" y="411" class="s" text-anchor="start">主缓存槽位</text>
+<rect x="72" y="426" width="1056" height="37" rx="10" fill="#dceafe" stroke="#dceafe" stroke-width="1.5"/>
+<text x="92" y="451" class="b" text-anchor="start">位置 2</text>
+<text x="400" y="451" class="b" text-anchor="start">逻辑块 0 → 物理块 48</text>
+<text x="824" y="451" class="b" text-anchor="start">48 × 4 + 2 = 194</text>
+<rect x="72" y="471" width="1056" height="37" rx="10" fill="#d9f2e7" stroke="#d9f2e7" stroke-width="1.5"/>
+<text x="92" y="496" class="b" text-anchor="start">位置 6</text>
+<text x="400" y="496" class="b" text-anchor="start">逻辑块 1 → 物理块 50</text>
+<text x="824" y="496" class="b" text-anchor="start">50 × 4 + 2 = 202</text>
+<rect x="72" y="516" width="1056" height="37" rx="10" fill="#fce0d9" stroke="#fce0d9" stroke-width="1.5"/>
+<text x="92" y="541" class="b" text-anchor="start">位置 12</text>
+<text x="400" y="541" class="b" text-anchor="start">逻辑块 3 → 物理块 51</text>
+<text x="824" y="541" class="b" text-anchor="start">51 × 4 + 0 = 204</text>
+<path d="M600 580 V611" fill="none" stroke-width="2" stroke="#52647a" marker-end="url(#arrow)"/>
+<rect x="48" y="615" width="1104" height="81" rx="10" fill="#eaf5f2" stroke="#a8cfc3" stroke-width="1.5"/>
+<text x="600" y="650" class="h" text-anchor="middle">rank 0 从本卡主缓存读取这三份 KV，计算位置 13 的注意力输出</text>
+<text x="600" y="678" class="s" text-anchor="middle">位置 6 的数据由 rank 1 生成，写缓存时已经汇聚到 rank 0。</text>
+</svg>
