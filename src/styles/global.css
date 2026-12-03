@@ -9,6 +9,10 @@
 :root {
 	--header-height: 64px;
 	--anchor-gap: 16px;
+	--layout-card-width: 960px;
+	--layout-post-width: 1180px;
+	--layout-toc-width: 230px;
+	--layout-post-gap: 36px;
 	--accent: #2337ff;
 	--accent-dark: #000d8a;
 	--accent-rgb: 35, 55, 255;
@@ -335,7 +339,6 @@ h6 {
 
 .prose h1,
 .prose h2 {
-	max-width: 72ch;
 	border-bottom: 1px solid var(--color-border);
 	padding-bottom: 0.4em;
 	margin-bottom: 1rem;
@@ -386,20 +389,6 @@ p {
 	line-height: 1.8;
 }
 
-.prose > p,
-.prose > ul,
-.prose > ol,
-.prose > blockquote,
-.prose > figure,
-.prose > h3,
-.prose > h4,
-.prose > h5,
-.prose > h6 {
-	max-width: 72ch;
-	margin-left: 0;
-	margin-right: auto;
-}
-
 .prose p {
 	margin-bottom: 1.4rem;
 }
@@ -417,9 +406,9 @@ p {
 .prose img {
 	display: block;
 	margin: 0 auto;
-	box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15);
-	transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-		box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+	border: 1px solid var(--color-border);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
 	/* Limit image height and allow zoom */
 	max-height: 80vh;
 	object-fit: contain;
@@ -427,8 +416,8 @@ p {
 }
 
 .prose img:hover {
-	transform: translateY(-4px) scale(1.01);
-	box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.25);
+	border-color: var(--color-border-strong);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
 }
 
 .prose figure.markdown-image {
@@ -446,56 +435,183 @@ p {
 }
 
 /* Lightbox Styles */
+body.lightbox-open #main-content {
+	overflow: hidden;
+	touch-action: none;
+}
+
 .lightbox-overlay {
 	position: fixed;
-	top: 0;
-	left: 0;
+	inset: 0;
 	width: 100%;
 	height: 100%;
-	background-color: rgba(0, 0, 0, 0.9);
+	background-color: rgba(10, 12, 18, 0.88);
 	z-index: 10000;
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	justify-content: center;
+	justify-content: space-between;
+	padding: 16px 20px 18px;
+	box-sizing: border-box;
+	overscroll-behavior: contain;
+	touch-action: none;
+	user-select: none;
 	opacity: 0;
 	visibility: hidden;
-	transition: opacity 0.3s ease, visibility 0.3s ease;
-	backdrop-filter: blur(5px);
+	pointer-events: none;
+	transition: opacity 0.25s ease, visibility 0.25s ease;
+	backdrop-filter: blur(6px);
 }
 
 .lightbox-overlay.active {
 	opacity: 1;
 	visibility: visible;
+	pointer-events: auto;
+}
+
+.lightbox-stage {
+	flex: 1 1 auto;
+	min-height: 0;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	padding: 28px 12px 10px;
+	box-sizing: border-box;
 }
 
 .lightbox-image {
-	max-width: 95%;
-	max-height: 95%;
+	max-width: 100%;
+	max-height: 100%;
 	object-fit: contain;
-	box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-	transform: scale(0.9);
-	transition: transform 0.3s ease;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.96);
+	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+	transform-origin: center center;
+	transform: translate3d(0, 0, 0) scale(0.94);
+	transition: transform 0.22s ease;
+	cursor: zoom-in;
+	will-change: transform;
 }
 
 .lightbox-overlay.active .lightbox-image {
-	transform: scale(1);
+	transform: translate3d(0, 0, 0) scale(1);
+}
+
+.lightbox-image.is-zoomed {
+	cursor: grab;
+}
+
+.lightbox-image.is-dragging {
+	cursor: grabbing;
+	transition: none;
 }
 
 .lightbox-close {
-	position: absolute;
-	top: 20px;
+	position: fixed;
+	top: 18px;
 	right: 20px;
-	color: white;
-	font-size: 40px;
-	cursor: pointer;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	border-radius: 999px;
+	background: rgba(20, 24, 34, 0.72);
+	color: rgba(255, 255, 255, 0.88);
+	font-size: 24px;
 	line-height: 1;
-	z-index: 10001;
-	opacity: 0.7;
-	transition: opacity 0.2s;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	z-index: 10002;
+	transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .lightbox-close:hover {
-	opacity: 1;
+	background: rgba(255, 255, 255, 0.16);
+	color: #ffffff;
+}
+
+.lightbox-close:active {
+	transform: scale(0.94);
+}
+
+.lightbox-footer {
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	max-width: min(92vw, 760px);
+	z-index: 10001;
+}
+
+.lightbox-caption {
+	margin: 0;
+	color: rgba(255, 255, 255, 0.86);
+	font-size: 0.9rem;
+	line-height: 1.45;
+	text-align: center;
+}
+
+.lightbox-caption:empty {
+	display: none;
+}
+
+.lightbox-controls {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 8px;
+	border-radius: 999px;
+	background: rgba(20, 24, 34, 0.78);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.lightbox-btn {
+	min-width: 30px;
+	height: 30px;
+	padding: 0 8px;
+	border: none;
+	border-radius: 999px;
+	background: transparent;
+	color: rgba(255, 255, 255, 0.9);
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.lightbox-btn--text {
+	font-size: 12px;
+	font-weight: 500;
+	padding: 0 10px;
+}
+
+.lightbox-btn:hover:not(:disabled) {
+	background: rgba(255, 255, 255, 0.14);
+	color: #ffffff;
+}
+
+.lightbox-btn:disabled {
+	opacity: 0.38;
+	cursor: not-allowed;
+}
+
+.lightbox-zoom-level {
+	min-width: 48px;
+	text-align: center;
+	color: rgba(255, 255, 255, 0.82);
+	font-family: 'JetBrains Mono', 'Fira Code', monospace;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
 }
 
 textarea {
@@ -1095,7 +1211,7 @@ hr {
 
 	.prose img:hover {
 		transform: none;
-		box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15);
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
 	}
 
 	.code-block-wrapper:hover .code-lang {

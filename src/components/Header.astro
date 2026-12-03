@@ -156,14 +156,21 @@ const { transparent = true } = Astro.props;
     }
 
 	nav {
-		display: flex;
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
-		justify-content: space-between;
 		height: 64px;
+	}
+
+	nav > h2 {
+		grid-column: 1;
+		justify-self: start;
 	}
 
     /* Nav Links Container */
     .internal-links {
+		grid-column: 2;
+		justify-self: center;
 		display: flex;
         gap: 1em;
         position: relative;
@@ -224,6 +231,8 @@ const { transparent = true } = Astro.props;
 		align-items: center;
 	}
 	.header-actions {
+		grid-column: 3;
+		justify-self: end;
 		margin-right: 1em;
 	}
 
