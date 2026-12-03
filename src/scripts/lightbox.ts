@@ -1,81 +1,275 @@
 /*
  * Lightbox Logic
- * Handles image clicking and modal display
+ * Handles image preview, wheel/button/double-click zooming, drag panning, and scroll lock.
  */
 
+const MIN_SCALE = 0.5;
+const MAX_SCALE = 4;
+const ZOOM_STEP = 0.25;
+
 export function setupLightbox() {
-    const lightbox = document.getElementById('lightbox');
-    if (!lightbox) return;
+	const runtimeDoc = document as Document & {
+		__lightboxCleanup?: () => void;
+	};
+	if (runtimeDoc.__lightboxCleanup) {
+		runtimeDoc.__lightboxCleanup();
+		runtimeDoc.__lightboxCleanup = undefined;
+	}
 
-    const lightboxImg = lightbox.querySelector('.lightbox-image') as HTMLImageElement;
-    const closeBtn = lightbox.querySelector('.lightbox-close');
+	const lightbox = document.getElementById('lightbox');
+	if (!lightbox) return;
 
-    if (!lightboxImg || !closeBtn) return;
+	const lightboxImg = lightbox.querySelector<HTMLImageElement>('.lightbox-image');
+	const stage = lightbox.querySelector<HTMLElement>('.lightbox-stage');
+	const closeBtn = lightbox.querySelector<HTMLButtonElement>('.lightbox-close');
+	const captionEl = lightbox.querySelector<HTMLElement>('.lightbox-caption');
+	const zoomLevelEl = lightbox.querySelector<HTMLElement>('.lightbox-zoom-level');
+	const zoomOutBtn = lightbox.querySelector<HTMLButtonElement>('[data-lightbox-action="zoom-out"]');
+	const zoomInBtn = lightbox.querySelector<HTMLButtonElement>('[data-lightbox-action="zoom-in"]');
+	const resetBtn = lightbox.querySelector<HTMLButtonElement>('[data-lightbox-action="reset"]');
 
-    const closeLightbox = () => {
-        lightbox.classList.remove('active');
-        setTimeout(() => {
-            lightboxImg.src = ''; // Clear source after transition
-        }, 300);
-    };
+	if (!lightboxImg || !stage || !closeBtn) return;
 
-    // Open lightbox (delegated)
-    const docAny = document as any;
-    if (docAny.__lightboxClickHandler) {
-        document.removeEventListener('click', docAny.__lightboxClickHandler);
-    }
-    docAny.__lightboxClickHandler = (e: MouseEvent) => {
-        const target = e.target as HTMLElement | null;
-        if (!target) return;
-        const img = target.closest('.prose img') as HTMLImageElement | null;
-        if (!img) return;
-        lightboxImg.src = img.src;
-        lightbox.classList.add('active');
-    };
-    document.addEventListener('click', docAny.__lightboxClickHandler);
+	let scale = 1;
+	let tx = 0;
+	let ty = 0;
+	let isDragging = false;
+	let didDrag = false;
+	let dragStartX = 0;
+	let dragStartY = 0;
+	let dragOriginTx = 0;
+	let dragOriginTy = 0;
+	let closeTimer: number | undefined;
 
-    // Close on button click
-    const closeBtnAny = closeBtn as any;
-    if (closeBtnAny.__lightboxCloseHandler) {
-        closeBtn.removeEventListener('click', closeBtnAny.__lightboxCloseHandler);
-    }
-    closeBtnAny.__lightboxCloseHandler = closeLightbox;
-    closeBtn.addEventListener('click', closeBtnAny.__lightboxCloseHandler);
+	const clampScale = (value: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
 
-    // Close on background click
-    const lightboxAny = lightbox as any;
-    if (lightboxAny.__lightboxOverlayHandler) {
-        lightbox.removeEventListener('click', lightboxAny.__lightboxOverlayHandler);
-    }
-    lightboxAny.__lightboxOverlayHandler = (e: MouseEvent) => {
-        if (e.target === lightbox) {
-            closeLightbox();
-        }
-    };
-    lightbox.addEventListener('click', lightboxAny.__lightboxOverlayHandler);
+	const clampTranslation = (nextTx: number, nextTy: number, targetScale: number) => {
+		if (targetScale <= 1) return { x: 0, y: 0 };
+		const halfW = (lightboxImg.offsetWidth * targetScale) / 2;
+		const halfH = (lightboxImg.offsetHeight * targetScale) / 2;
+		return {
+			x: Math.min(halfW, Math.max(-halfW, nextTx)),
+			y: Math.min(halfH, Math.max(-halfH, nextTy)),
+		};
+	};
 
-    // Close on Escape key
-    if (docAny.__lightboxKeyHandler) {
-        document.removeEventListener('keydown', docAny.__lightboxKeyHandler);
-    }
-    docAny.__lightboxKeyHandler = (e: KeyboardEvent) => {
-        if (e.key === 'Escape' && lightbox.classList.contains('active')) {
-            closeLightbox();
-        }
-    };
-    document.addEventListener('keydown', docAny.__lightboxKeyHandler);
+	const renderTransform = () => {
+		const isActive = lightbox.classList.contains('active');
+		if (!isActive) {
+			lightboxImg.style.transform = '';
+			lightboxImg.classList.remove('is-zoomed', 'is-dragging');
+			return;
+		}
+		lightboxImg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+		lightboxImg.classList.toggle('is-zoomed', scale > 1);
+		lightboxImg.classList.toggle('is-dragging', isDragging);
+		if (zoomLevelEl) zoomLevelEl.textContent = `${Math.round(scale * 100)}%`;
+		if (zoomOutBtn) zoomOutBtn.disabled = scale <= MIN_SCALE;
+		if (zoomInBtn) zoomInBtn.disabled = scale >= MAX_SCALE;
+		if (resetBtn) resetBtn.disabled = Math.abs(scale - 1) < 0.001 && tx === 0 && ty === 0;
+	};
 
-    // Hint browser for offscreen images without blocking entrance animation
-    const hintImages = () => {
-        document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
-            if (!img.loading) img.loading = 'lazy';
-            img.decoding = 'async';
-        });
-    };
+	const setZoom = (nextScale: number, anchorX?: number, anchorY?: number) => {
+		const prevScale = scale;
+		const clampedScale = clampScale(nextScale);
+		if (clampedScale <= 1) {
+			scale = clampedScale;
+			tx = 0;
+			ty = 0;
+			renderTransform();
+			return;
+		}
 
-    if ('requestIdleCallback' in window) {
-        (window as any).requestIdleCallback(hintImages, { timeout: 1000 });
-    } else {
-        setTimeout(hintImages, 0);
-    }
+		let nextTx = tx;
+		let nextTy = ty;
+		if (anchorX !== undefined && anchorY !== undefined && prevScale > 0) {
+			const rect = lightboxImg.getBoundingClientRect();
+			const centerX = rect.left + rect.width / 2;
+			const centerY = rect.top + rect.height / 2;
+			const ratio = clampedScale / prevScale;
+			nextTx = tx + (anchorX - centerX) * (1 - ratio);
+			nextTy = ty + (anchorY - centerY) * (1 - ratio);
+		}
+
+		const clamped = clampTranslation(nextTx, nextTy, clampedScale);
+		scale = clampedScale;
+		tx = clamped.x;
+		ty = clamped.y;
+		renderTransform();
+	};
+
+	const resetZoom = () => {
+		scale = 1;
+		tx = 0;
+		ty = 0;
+		isDragging = false;
+		didDrag = false;
+		renderTransform();
+	};
+
+	const openLightbox = (sourceImg: HTMLImageElement) => {
+		if (closeTimer !== undefined) {
+			window.clearTimeout(closeTimer);
+			closeTimer = undefined;
+		}
+		lightboxImg.src = sourceImg.currentSrc || sourceImg.src;
+		const altText = sourceImg.alt.trim();
+		lightboxImg.alt = altText || 'Lightbox';
+		if (captionEl) captionEl.textContent = altText;
+
+		lightbox.classList.add('active');
+		lightbox.setAttribute('aria-hidden', 'false');
+		document.body.classList.add('lightbox-open');
+		resetZoom();
+	};
+
+	const closeLightbox = () => {
+		isDragging = false;
+		lightbox.classList.remove('active');
+		lightbox.setAttribute('aria-hidden', 'true');
+		document.body.classList.remove('lightbox-open');
+		renderTransform();
+		closeTimer = window.setTimeout(() => {
+			if (!lightbox.classList.contains('active')) {
+				lightboxImg.src = '';
+				if (captionEl) captionEl.textContent = '';
+			}
+			closeTimer = undefined;
+		}, 260);
+	};
+
+	const onDocumentClick = (e: MouseEvent) => {
+		const target = e.target as HTMLElement | null;
+		if (!target) return;
+		const img = target.closest<HTMLImageElement>('.prose img');
+		if (!img) return;
+		openLightbox(img);
+	};
+
+	const onLightboxClick = (e: MouseEvent) => {
+		if (didDrag) {
+			didDrag = false;
+			return;
+		}
+		if (e.target === lightbox || e.target === stage) {
+			closeLightbox();
+		}
+	};
+
+	const onWheel = (e: WheelEvent) => {
+		if (!lightbox.classList.contains('active')) return;
+		e.preventDefault();
+		const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+		setZoom(scale * factor, e.clientX, e.clientY);
+	};
+
+	const onImageDoubleClick = (e: MouseEvent) => {
+		e.stopPropagation();
+		if (scale > 1.05) {
+			resetZoom();
+		} else {
+			setZoom(2, e.clientX, e.clientY);
+		}
+	};
+
+	const onPointerDown = (e: PointerEvent) => {
+		if (scale <= 1 || e.button !== 0) return;
+		e.preventDefault();
+		isDragging = true;
+		didDrag = false;
+		dragStartX = e.clientX;
+		dragStartY = e.clientY;
+		dragOriginTx = tx;
+		dragOriginTy = ty;
+		lightboxImg.setPointerCapture(e.pointerId);
+		renderTransform();
+	};
+
+	const onPointerMove = (e: PointerEvent) => {
+		if (!isDragging) return;
+		const dx = e.clientX - dragStartX;
+		const dy = e.clientY - dragStartY;
+		if (Math.hypot(dx, dy) > 3) didDrag = true;
+		const clamped = clampTranslation(dragOriginTx + dx, dragOriginTy + dy, scale);
+		tx = clamped.x;
+		ty = clamped.y;
+		renderTransform();
+	};
+
+	const onPointerUp = (e: PointerEvent) => {
+		if (!isDragging) return;
+		isDragging = false;
+		if (lightboxImg.hasPointerCapture(e.pointerId)) {
+			lightboxImg.releasePointerCapture(e.pointerId);
+		}
+		renderTransform();
+	};
+
+	const onKeyDown = (e: KeyboardEvent) => {
+		if (!lightbox.classList.contains('active')) return;
+		if (e.key === 'Escape') {
+			closeLightbox();
+		} else if (e.key === '+' || e.key === '=') {
+			e.preventDefault();
+			setZoom(scale + ZOOM_STEP);
+		} else if (e.key === '-' || e.key === '_') {
+			e.preventDefault();
+			setZoom(scale - ZOOM_STEP);
+		} else if (e.key === '0') {
+			e.preventDefault();
+			resetZoom();
+		}
+	};
+
+	const onZoomOut = () => setZoom(scale - ZOOM_STEP);
+	const onZoomIn = () => setZoom(scale + ZOOM_STEP);
+
+	document.addEventListener('click', onDocumentClick);
+	document.addEventListener('keydown', onKeyDown);
+	lightbox.addEventListener('click', onLightboxClick);
+	lightbox.addEventListener('wheel', onWheel, { passive: false });
+	closeBtn.addEventListener('click', closeLightbox);
+	lightboxImg.addEventListener('dblclick', onImageDoubleClick);
+	lightboxImg.addEventListener('pointerdown', onPointerDown);
+	lightboxImg.addEventListener('pointermove', onPointerMove);
+	lightboxImg.addEventListener('pointerup', onPointerUp);
+	lightboxImg.addEventListener('pointercancel', onPointerUp);
+	zoomOutBtn?.addEventListener('click', onZoomOut);
+	zoomInBtn?.addEventListener('click', onZoomIn);
+	resetBtn?.addEventListener('click', resetZoom);
+
+	runtimeDoc.__lightboxCleanup = () => {
+		if (closeTimer !== undefined) window.clearTimeout(closeTimer);
+		document.body.classList.remove('lightbox-open');
+		document.removeEventListener('click', onDocumentClick);
+		document.removeEventListener('keydown', onKeyDown);
+		lightbox.removeEventListener('click', onLightboxClick);
+		lightbox.removeEventListener('wheel', onWheel);
+		closeBtn.removeEventListener('click', closeLightbox);
+		lightboxImg.removeEventListener('dblclick', onImageDoubleClick);
+		lightboxImg.removeEventListener('pointerdown', onPointerDown);
+		lightboxImg.removeEventListener('pointermove', onPointerMove);
+		lightboxImg.removeEventListener('pointerup', onPointerUp);
+		lightboxImg.removeEventListener('pointercancel', onPointerUp);
+		zoomOutBtn?.removeEventListener('click', onZoomOut);
+		zoomInBtn?.removeEventListener('click', onZoomIn);
+		resetBtn?.removeEventListener('click', resetZoom);
+	};
+
+	// Hint browser for offscreen images without blocking entrance animation
+	const hintImages = () => {
+		document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
+			if (!img.loading) img.loading = 'lazy';
+			img.decoding = 'async';
+		});
+	};
+
+	if ('requestIdleCallback' in window) {
+		(window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback(
+			hintImages,
+			{ timeout: 1000 },
+		);
+	} else {
+		setTimeout(hintImages, 0);
+	}
 }

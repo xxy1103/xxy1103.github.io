@@ -185,9 +185,9 @@ const articleSchema = {
 			/* 布局容器 */
 			.layout-container {
 				display: grid;
-				grid-template-columns: 1fr 260px;
-				gap: 60px;
-				max-width: 1400px;
+				grid-template-columns: 1fr var(--layout-toc-width);
+				gap: var(--layout-post-gap);
+				max-width: var(--layout-post-width);
 				margin: 0 auto;
 				padding: 0 1em 2em;
 				position: relative;
@@ -196,10 +196,11 @@ const articleSchema = {
 			
 			/* 内容卡片样式 */
 			.content-card {
+				box-sizing: border-box;
 				background: var(--color-surface);
 				border-radius: 16px;
 				box-shadow: var(--shadow-card);
-				padding: 3em;
+				padding: 2.25em;
 				min-height: 300px;
 				width: 100%;
 				animation: slideUp 0.5s ease-out forwards;
@@ -706,12 +707,25 @@ const articleSchema = {
 			<TableOfContents {headings} />
 		</div>
 	</div>
-		
+
 	<!-- Lightbox HTML -->
-	<div id="lightbox" class="lightbox-overlay">
-		<span class="lightbox-close">&times;</span>
-		<img class="lightbox-image" src="" alt="Lightbox">
-	</div>
+	<Fragment slot="overlay">
+		<div id="lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="图片预览" aria-hidden="true">
+			<button type="button" class="lightbox-close" aria-label="关闭预览">&times;</button>
+			<div class="lightbox-stage">
+				<img class="lightbox-image" src="" alt="Lightbox" draggable="false" />
+			</div>
+			<div class="lightbox-footer">
+				<p class="lightbox-caption"></p>
+				<div class="lightbox-controls" aria-label="图片缩放控制">
+					<button type="button" class="lightbox-btn" data-lightbox-action="zoom-out" aria-label="缩小" title="缩小 (-)">−</button>
+					<span class="lightbox-zoom-level" aria-live="polite">100%</span>
+					<button type="button" class="lightbox-btn" data-lightbox-action="zoom-in" aria-label="放大" title="放大 (+)">+</button>
+					<button type="button" class="lightbox-btn lightbox-btn--text" data-lightbox-action="reset" aria-label="重置缩放" title="重置 (0)">重置</button>
+				</div>
+			</div>
+		</div>
+	</Fragment>
 
 	<Fragment slot="scripts">
 		<script>

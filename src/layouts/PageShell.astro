@@ -82,6 +82,7 @@ const {
 			<Footer />
 		</div>
 		<SearchModal />
+		<slot name="overlay" />
 		<script>
 			import { runCurrentPageEnhancements } from '../scripts/pages/registry';
 			import { setupMainScrollRestoration } from '../scripts/scroll-restoration';
