@@ -27,6 +27,20 @@
 	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 	--ease-elastic: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 
+	/* Material Design 3 — Motion Tokens */
+	--md-motion-emphasized: cubic-bezier(0.2, 0, 0, 1);
+	--md-motion-emphasized-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+	--md-motion-emphasized-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+	--md-motion-spring-spatial: linear(
+		0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017,
+		1.051 22.8%, 1.062 25.5%, 1.054 28.9%, 1.019 37.8%, 0.997 46.7%,
+		0.994 53.3%, 1.001 73.3%, 1
+	);
+	--md-motion-spring-fast: cubic-bezier(0.22, 1.15, 0.36, 1);
+	--md-duration-short: 180ms;
+	--md-duration-medium: 320ms;
+	--md-duration-long: 480ms;
+
 	/* Theme Transition */
 	--theme-color-transition-duration: 400ms;
 	--theme-color-transition-ease: cubic-bezier(0.2, 0, 0, 1);
@@ -1340,4 +1354,51 @@ hr {
 /* Ensure Lightbox image is always original */
 .lightbox-image {
 	filter: none !important;
+}
+
+/* Material Design 3 — Ripple Wave */
+.search-btn,
+.theme-toggle-btn,
+.mobile-menu-btn,
+.nav-pill,
+.page-btn,
+.blog-link,
+.post-nav-btn,
+.action-pill,
+.topic-chip,
+.snapshot-link {
+	position: relative;
+	overflow: hidden;
+}
+
+.m3-ripple-wave {
+	position: absolute;
+	border-radius: 50%;
+	pointer-events: none;
+	background: currentColor;
+	opacity: 0.14;
+	transform: scale(0);
+	animation: m3RippleExpand 520ms var(--md-motion-emphasized) forwards;
+}
+
+@keyframes m3RippleExpand {
+	to {
+		transform: scale(1);
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.m3-ripple-wave {
+		display: none !important;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
 }

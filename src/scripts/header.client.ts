@@ -1,6 +1,7 @@
+const DESKTOP_RAIL_BREAKPOINT = 1200;
 const MOBILE_BREAKPOINT = 900;
-const DOT_SIZE = 4;
-const INDICATOR_DURATION_MS = 700;
+const RAIL_PILL_HEIGHT = 32;
+const RAIL_INDICATOR_DURATION_MS = 460;
 
 let headerController: AbortController | null = null;
 let navResizeObserver: ResizeObserver | null = null;
@@ -8,6 +9,10 @@ let activeAnimation: number | null = null;
 let pendingRecalc = false;
 let boundMainContent: HTMLElement | null = null;
 let boundPathname = '';
+
+function isDesktopRailViewport(): boolean {
+	return window.innerWidth >= DESKTOP_RAIL_BREAKPOINT;
+}
 
 function isMobileViewport(): boolean {
 	return window.innerWidth <= MOBILE_BREAKPOINT;
@@ -49,79 +54,73 @@ function easeSpringSettle(t: number): number {
 	return 1 - Math.exp(-6 * t) * Math.cos(4 * Math.PI * t);
 }
 
-function getIndicatorEdges(el: HTMLElement, containerRect: DOMRect) {
-	const rect = el.getBoundingClientRect();
-	const center = rect.left + rect.width / 2 - containerRect.left;
-	return { left: center - DOT_SIZE / 2, right: center + DOT_SIZE / 2 };
+function getRailPillEdges(el: HTMLElement, containerRect: DOMRect) {
+	const pill = el.querySelector<HTMLElement>('.nav-pill') ?? el;
+	const rect = pill.getBoundingClientRect();
+	const top = rect.top - containerRect.top;
+	const height = rect.height || RAIL_PILL_HEIGHT;
+	return { top, bottom: top + height, height };
 }
 
-function snapIndicator(indicator: HTMLElement, left: number) {
-	indicator.style.left = `${left}px`;
-	indicator.style.width = `${DOT_SIZE}px`;
-	indicator.style.borderRadius = `${DOT_SIZE}px`;
+function snapRailIndicator(indicator: HTMLElement, top: number, height: number) {
+	indicator.style.top = `${top}px`;
+	indicator.style.height = `${height}px`;
 }
 
-function animateIndicator(
+function animateRailIndicator(
 	indicator: HTMLElement,
-	fromLeft: number,
-	fromRight: number,
-	toLeft: number,
-	toRight: number,
-	movingRight: boolean,
+	fromTop: number,
+	fromBottom: number,
+	toTop: number,
+	toBottom: number,
+	movingDown: boolean,
 ) {
 	if (activeAnimation !== null) cancelAnimationFrame(activeAnimation);
 
 	const startTime = performance.now();
-	const finalLeft = (toLeft + toRight) / 2 - DOT_SIZE / 2;
-	const finalRight = finalLeft + DOT_SIZE;
-	const expandedLeft = movingRight
-		? fromLeft + (toLeft - fromLeft) * easeEmphasizedAccel(1)
-		: fromLeft + (toLeft - fromLeft) * easeEmphasizedDecel(1);
-	const expandedRight = movingRight
-		? fromRight + (toRight - fromRight) * easeEmphasizedDecel(1)
-		: fromRight + (toRight - fromRight) * easeEmphasizedAccel(1);
+	const finalTop = toTop;
+	const finalBottom = toBottom;
+	const finalHeight = Math.max(finalBottom - finalTop, RAIL_PILL_HEIGHT);
+	const expandedTop = movingDown
+		? fromTop + (toTop - fromTop) * easeEmphasizedAccel(1)
+		: fromTop + (toTop - fromTop) * easeEmphasizedDecel(1);
+	const expandedBottom = movingDown
+		? fromBottom + (toBottom - fromBottom) * easeEmphasizedDecel(1)
+		: fromBottom + (toBottom - fromBottom) * easeEmphasizedAccel(1);
 
 	const tick = (now: number) => {
-		const rawT = Math.min((now - startTime) / INDICATOR_DURATION_MS, 1);
-		let currentLeft: number;
-		let currentRight: number;
-		let radius: number;
+		const rawT = Math.min((now - startTime) / RAIL_INDICATOR_DURATION_MS, 1);
+		let currentTop: number;
+		let currentBottom: number;
 
 		if (rawT < 0.55) {
 			const phaseT = rawT / 0.55;
 			const leadingProgress = easeEmphasizedDecel(phaseT);
 			const trailingProgress = easeEmphasizedAccel(phaseT);
 
-			if (movingRight) {
-				currentRight = fromRight + (toRight - fromRight) * leadingProgress;
-				currentLeft = fromLeft + (toLeft - fromLeft) * trailingProgress;
+			if (movingDown) {
+				currentBottom = fromBottom + (toBottom - fromBottom) * leadingProgress;
+				currentTop = fromTop + (toTop - fromTop) * trailingProgress;
 			} else {
-				currentLeft = fromLeft + (toLeft - fromLeft) * leadingProgress;
-				currentRight = fromRight + (toRight - fromRight) * trailingProgress;
+				currentTop = fromTop + (toTop - fromTop) * leadingProgress;
+				currentBottom = fromBottom + (toBottom - fromBottom) * trailingProgress;
 			}
-
-			const width = currentRight - currentLeft;
-			const maxWidth = movingRight ? Math.abs(toRight - fromLeft) : Math.abs(fromRight - toLeft);
-			const stretch = Math.min(width / DOT_SIZE, maxWidth / DOT_SIZE);
-			radius = Math.max(2, DOT_SIZE / 2 / Math.pow(stretch, 0.3));
 		} else {
 			const phaseT = (rawT - 0.55) / 0.45;
 			const springT = easeSpringSettle(phaseT);
-			currentLeft = expandedLeft + (finalLeft - expandedLeft) * springT;
-			currentRight = expandedRight + (finalRight - expandedRight) * springT;
-			radius = 2 + (DOT_SIZE / 2 - 2) * springT;
+			currentTop = expandedTop + (finalTop - expandedTop) * springT;
+			currentBottom = expandedBottom + (finalBottom - expandedBottom) * springT;
 		}
 
-		indicator.style.left = `${currentLeft}px`;
-		indicator.style.width = `${Math.max(currentRight - currentLeft, 2)}px`;
-		indicator.style.borderRadius = `${radius}px`;
+		indicator.style.top = `${currentTop}px`;
+		indicator.style.height = `${Math.max(currentBottom - currentTop, RAIL_PILL_HEIGHT)}px`;
 
 		if (rawT < 1) {
 			activeAnimation = requestAnimationFrame(tick);
 			return;
 		}
 
-		snapIndicator(indicator, finalLeft);
+		snapRailIndicator(indicator, finalTop, finalHeight);
 		activeAnimation = null;
 		if (pendingRecalc) {
 			pendingRecalc = false;
@@ -159,32 +158,43 @@ function syncHeaderState(allowAnimate = true) {
 	syncLinks(mobileLinks);
 
 	const indicator = document.getElementById('nav-indicator');
-	if (!indicator || desktopLinks.length === 0 || window.innerWidth >= 1200 || isMobileViewport() || !current || !indicator.parentElement) {
+	const linksContainer = indicator?.parentElement ?? document.querySelector<HTMLElement>('.internal-links');
+	if (!indicator || !linksContainer || desktopLinks.length === 0 || !isDesktopRailViewport() || !current) {
+		linksContainer?.classList.remove('has-rail-indicator');
+		if (activeAnimation !== null) {
+			cancelAnimationFrame(activeAnimation);
+			activeAnimation = null;
+		}
 		if (indicator) indicator.style.opacity = '0';
 		return;
 	}
 
+	linksContainer.classList.add('has-rail-indicator');
+	indicator.style.left = '';
+	indicator.style.width = '';
+	indicator.style.borderRadius = '';
 	indicator.style.opacity = '1';
-	const containerRect = indicator.parentElement.getBoundingClientRect();
-	const targetEdges = getIndicatorEdges(current, containerRect);
+
+	const containerRect = linksContainer.getBoundingClientRect();
+	const targetEdges = getRailPillEdges(current, containerRect);
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	if (allowAnimate && !reducedMotion && previous && previous !== current) {
-		const oldEdges = getIndicatorEdges(previous, containerRect);
+		const oldEdges = getRailPillEdges(previous, containerRect);
 		pendingRecalc = false;
-		animateIndicator(
+		animateRailIndicator(
 			indicator,
-			oldEdges.left,
-			oldEdges.right,
-			targetEdges.left,
-			targetEdges.right,
-			targetEdges.left > oldEdges.left,
+			oldEdges.top,
+			oldEdges.bottom,
+			targetEdges.top,
+			targetEdges.bottom,
+			targetEdges.top > oldEdges.top,
 		);
 	} else if (activeAnimation !== null) {
 		pendingRecalc = true;
 	} else {
 		pendingRecalc = false;
-		snapIndicator(indicator, targetEdges.left);
+		snapRailIndicator(indicator, targetEdges.top, targetEdges.height);
 	}
 }
 
