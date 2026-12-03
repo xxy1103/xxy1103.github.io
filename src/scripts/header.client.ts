@@ -195,6 +195,9 @@ function bindStickyHeader(header: HTMLElement, mainContent: HTMLElement | null, 
 	};
 	onScroll();
 	mainContent.addEventListener('scroll', onScroll, { passive: true, signal });
+	document.addEventListener('astro:before-swap', () => {
+		header.classList.remove('scrolled');
+	}, { signal });
 }
 
 function bindThemeToggle(signal: AbortSignal) {
@@ -257,10 +260,23 @@ function bindMobileMenu(header: HTMLElement, signal: AbortSignal) {
 		if (event.key === 'Escape') setOpen(false);
 	}, { signal });
 	document.querySelectorAll<HTMLAnchorElement>('.mobile-nav-link').forEach((link) => {
-		link.addEventListener('click', () => setOpen(false), { signal });
+		link.addEventListener('click', () => {
+			header.classList.add('mobile-menu-instant');
+			setOpen(false);
+		}, { signal });
 	});
+	document.addEventListener('astro:before-preparation', () => {
+		if (header.classList.contains('mobile-menu-open')) {
+			header.classList.add('mobile-menu-instant');
+			setOpen(false);
+		}
+	}, { signal });
+	document.addEventListener('astro:after-swap', () => {
+		requestAnimationFrame(() => header.classList.remove('mobile-menu-instant'));
+	}, { signal });
 
 	setOpen(false);
+	requestAnimationFrame(() => header.classList.remove('mobile-menu-instant'));
 }
 
 function setupHeader() {
