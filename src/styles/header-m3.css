@@ -172,24 +172,22 @@ header.site-header .internal-links a.active {
 		cursor: pointer;
 		box-shadow: 0 4px 12px -4px rgba(var(--shadow-color), 0.2);
 		transition:
-			transform 320ms var(--md-motion-spring-spatial),
-			border-radius 320ms var(--md-motion-spring-spatial),
-			background-color 200ms var(--md-motion-emphasized);
+			transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+			border-radius 0.2s cubic-bezier(0.2, 0, 0, 1),
+			background-color 0.2s cubic-bezier(0.2, 0, 0, 1);
 	}
 
 	header.site-header .search-btn:hover {
-		border-radius: 23px;
-		transform: translateY(-1px) scale(1.03);
+		border-radius: 14px;
+		transform: translateY(-1px);
 	}
 
 	header.site-header .search-btn:active {
-		border-radius: 12px;
-		transform: scale(0.94);
+		transform: scale(0.95);
 	}
 
 	header.site-header .internal-links {
 		order: 3;
-		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -198,21 +196,7 @@ header.site-header .internal-links a.active {
 		margin: 8px 0;
 	}
 
-	header.site-header .nav-indicator {
-		display: block;
-		position: absolute;
-		left: 50%;
-		transform: translateX(-50%);
-		width: 56px;
-		height: 32px;
-		border-radius: 999px;
-		background: var(--md-secondary-container);
-		pointer-events: none;
-		z-index: 0;
-		opacity: 0;
-		transition: opacity 0.18s var(--md-motion-emphasized);
-	}
-
+	header.site-header .nav-indicator,
 	header.site-header .mobile-menu-btn,
 	header.site-header .mobile-nav-overlay,
 	header.site-header .mobile-nav-drawer {
@@ -220,8 +204,6 @@ header.site-header .internal-links a.active {
 	}
 
 	header.site-header .internal-links a {
-		position: relative;
-		z-index: 1;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -230,7 +212,7 @@ header.site-header .internal-links a.active {
 		padding: 3px 0;
 		color: var(--md-on-surface-variant);
 		text-decoration: none;
-		transition: color 0.2s var(--md-motion-emphasized);
+		transition: color 0.2s cubic-bezier(0.2, 0, 0, 1);
 	}
 
 	header.site-header .nav-pill {
@@ -242,18 +224,14 @@ header.site-header .internal-links a.active {
 		align-items: center;
 		justify-content: center;
 		transition:
-			background-color 0.22s var(--md-motion-emphasized),
-			color 0.22s var(--md-motion-emphasized),
-			transform 0.16s var(--md-motion-emphasized);
+			background-color 0.22s cubic-bezier(0.2, 0, 0, 1),
+			color 0.22s cubic-bezier(0.2, 0, 0, 1),
+			transform 0.16s cubic-bezier(0.2, 0, 0, 1);
 	}
 
 	header.site-header .internal-links a:hover .nav-pill {
 		background: var(--md-surface-container-high);
 		color: var(--md-on-surface);
-	}
-
-	header.site-header .internal-links.has-rail-indicator a.active:hover .nav-pill {
-		background: transparent;
 	}
 
 	header.site-header .internal-links a:active .nav-pill {
@@ -263,10 +241,6 @@ header.site-header .internal-links a.active {
 	header.site-header .internal-links a.active .nav-pill {
 		background: var(--md-secondary-container);
 		color: var(--md-on-secondary-container);
-	}
-
-	header.site-header .internal-links.has-rail-indicator a.active .nav-pill {
-		background: transparent;
 	}
 
 	header.site-header .nav-label {
