@@ -1,6 +1,5 @@
 import type { SearchHit, SearchRange } from '../../lib/search/types';
-import { SearchEngine } from '../search/engine';
-import { SearchIndexRepository } from '../search/repository';
+import { PagefindClient } from '../search/pagefind';
 
 const SEARCH_DEBOUNCE_MS = 100;
 const RESULT_LIMIT = 20;
@@ -65,12 +64,12 @@ function highlightTagName(pill: HTMLElement, query: string) {
 }
 
 export function filterTagSearchHits(hits: SearchHit[], allowedPostIds: ReadonlySet<string>, limit = RESULT_LIMIT) {
-	return hits.filter((hit) => allowedPostIds.has(hit.document.id)).slice(0, limit);
+	return hits.filter((hit) => allowedPostIds.has(hit.id)).slice(0, limit);
 }
 
 export class TagSearchController {
 	private readonly abortController = new AbortController();
-	private readonly repository = new SearchIndexRepository();
+	private readonly client = new PagefindClient();
 	private readonly input: HTMLInputElement;
 	private readonly tagPills: HTMLElement[];
 	private readonly cards: CardState[];
@@ -89,7 +88,6 @@ export class TagSearchController {
 	private readonly originalPostIds: Set<string>;
 	private visibleCards: CardState[] = [];
 	private currentPage = 1;
-	private engine: SearchEngine | null = null;
 	private activeTag: string | null = null;
 	private query = '';
 	private timer: number | null = null;
@@ -184,13 +182,9 @@ export class TagSearchController {
 
 	private async searchArticles(query: string) {
 		try {
-			if (!this.engine) {
-				const documents = await this.repository.load();
-				if (query !== this.query) return;
-				this.engine = new SearchEngine(documents);
-			}
-			const hits = filterTagSearchHits(this.engine.search(query, Number.MAX_SAFE_INTEGER), this.getAllowedPostIds());
+			const allHits = await this.client.search(query, Number.MAX_SAFE_INTEGER);
 			if (query !== this.query) return;
+			const hits = filterTagSearchHits(allHits, this.getAllowedPostIds());
 			this.renderHits(hits);
 		} catch (error) {
 			if (query !== this.query) return;
@@ -206,19 +200,19 @@ export class TagSearchController {
 	private renderHits(hits: SearchHit[]) {
 		this.currentPage = 1;
 		hits.forEach((hit) => {
-			const card = this.cardsById.get(hit.document.id);
+			const card = this.cardsById.get(hit.id);
 			if (!card) return;
 			this.renderHitCard(card, hit);
 		});
 		this.renderCardPage(hits.flatMap((hit) => {
-			const card = this.cardsById.get(hit.document.id);
+			const card = this.cardsById.get(hit.id);
 			return card ? [card] : [];
 		}));
 		this.updateArticleState(hits.length, true);
 	}
 
 	private renderHitCard(card: CardState, hit: SearchHit) {
-		appendHighlightedText(card.link, hit.document.title, hit.titleRanges);
+		appendHighlightedText(card.link, hit.title, hit.titleRanges);
 		card.link.setAttribute('href', hit.href);
 		const excerpt = card.excerpt ?? this.createExcerpt(card);
 		appendHighlightedText(excerpt, hit.snippet.text, hit.snippet.ranges);

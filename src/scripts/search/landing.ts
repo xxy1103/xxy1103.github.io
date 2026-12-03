@@ -16,7 +16,9 @@ let cleanupCurrentLanding: (() => void) | null = null;
 
 function isIgnoredTextNode(node: Text): boolean {
 	const parent = node.parentElement;
-	return Boolean(parent?.closest('script, style, button, .code-toolbar, .line-numbers, .last-updated-on'));
+	return Boolean(
+		parent?.closest('script, style, button, .code-toolbar, .line-numbers, .last-updated-on, .pdf-print-heading'),
+	);
 }
 
 function collectTextNodes(root: HTMLElement): Text[] {
@@ -92,11 +94,6 @@ function highlightRange(map: NormalizedTextMap, start: number, length: number): 
 	return marks.reverse();
 }
 
-function findSearchBlock(id: string): HTMLElement | null {
-	return Array.from(document.querySelectorAll<HTMLElement>('[data-search-block]'))
-		.find((element) => element.dataset.searchBlock === id) ?? null;
-}
-
 function removeMarks(marks: HTMLElement[]) {
 	for (const mark of marks) {
 		if (!mark.parentNode) continue;
@@ -110,32 +107,60 @@ function prefersReducedMotion() {
 	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function findOffsetForHeading(map: NormalizedTextMap, heading: HTMLElement): number {
+	const index = map.locations.findIndex((location) => {
+		if (heading.contains(location.node)) return true;
+		return Boolean(heading.compareDocumentPosition(location.node) & Node.DOCUMENT_POSITION_FOLLOWING);
+	});
+	return index >= 0 ? index : 0;
+}
+
+function findMatchInMap(map: NormalizedTextMap, candidates: string[], startOffset: number): { start: number; length: number } | null {
+	for (const candidate of candidates) {
+		const afterHash = startOffset > 0 ? map.text.indexOf(candidate, startOffset) : -1;
+		if (afterHash >= 0) return { start: afterHash, length: candidate.length };
+	}
+	for (const candidate of candidates) {
+		const fromTop = map.text.indexOf(candidate);
+		if (fromTop >= 0) return { start: fromTop, length: candidate.length };
+	}
+	return null;
+}
+
 export function setupSearchLanding(navigation: ArticleNavigationController | null) {
 	cleanupCurrentLanding?.();
 	cleanupCurrentLanding = null;
 
 	const params = new URLSearchParams(window.location.search);
-	const blockId = params.get('block');
-	if (!blockId) return;
-	const target = findSearchBlock(blockId);
-	if (!target || !navigation) return;
+	const rawQuery = (params.get('match') ?? params.get('search') ?? '').trim();
+	if (!rawQuery || !navigation) return;
+
+	const prose = document.querySelector<HTMLElement>('article .prose');
+	if (!prose) return;
+
+	let hashId = '';
+	try {
+		hashId = window.location.hash ? decodeURIComponent(window.location.hash.slice(1)) : '';
+	} catch {
+		hashId = '';
+	}
+	const headingEl = hashId ? document.getElementById(hashId) : null;
+	const headingTarget = headingEl && prose.contains(headingEl) ? headingEl : null;
+
+	const normalizedFull = normalizeSearchText(rawQuery).toLocaleLowerCase();
+	const tokenCandidates = normalizedFull.split(/\s+/u).filter(Boolean).sort((a, b) => b.length - a.length);
+	const candidates = Array.from(new Set([normalizedFull, ...tokenCandidates])).filter(Boolean);
+	if (candidates.length === 0) return;
+
+	const map = createNormalizedTextMap(collectTextNodes(prose));
+	const startOffset = headingTarget ? findOffsetForHeading(map, headingTarget) : 0;
+	const matched = findMatchInMap(map, candidates, startOffset);
+
+	const marks = matched ? highlightRange(map, matched.start, matched.length) : [];
+	const scrollTarget = marks[0] ?? headingTarget;
+	if (!scrollTarget) return;
 
 	const abortController = new AbortController();
-	const map = createNormalizedTextMap(collectTextNodes(target));
-	const candidates = [params.get('match'), params.get('search')]
-		.map((value) => normalizeSearchText(value ?? '').toLocaleLowerCase())
-		.filter(Boolean);
-	let matchStart = -1;
-	let matchedText = '';
-	for (const candidate of candidates) {
-		matchStart = map.text.indexOf(candidate);
-		if (matchStart >= 0) {
-			matchedText = candidate;
-			break;
-		}
-	}
-	const marks = matchStart >= 0 ? highlightRange(map, matchStart, matchedText.length) : [];
-	const scrollTarget = marks[0] ?? target;
 	const behavior = prefersReducedMotion() ? 'instant' : 'smooth';
 	const startFrame = requestAnimationFrame(() => void navigation.navigate(scrollTarget, { behavior }));
 	const markTimer = window.setTimeout(() => removeMarks(marks), 4000);
@@ -145,6 +170,7 @@ export function setupSearchLanding(navigation: ArticleNavigationController | nul
 		cancelAnimationFrame(startFrame);
 		window.clearTimeout(markTimer);
 		removeMarks(marks);
+		if (cleanupCurrentLanding === cleanup) cleanupCurrentLanding = null;
 	};
 	document.addEventListener('astro:before-swap', cleanup, { once: true, signal: abortController.signal });
 	cleanupCurrentLanding = cleanup;

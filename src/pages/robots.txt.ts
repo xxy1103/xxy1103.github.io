@@ -8,7 +8,7 @@ function buildRobotsTxt() {
   return [
     'User-agent: *',
     'Allow: /',
-    'Disallow: /search-index.json',
+    'Disallow: /pagefind/',
     '',
     `Sitemap: ${sitemapUrl}`,
     '',

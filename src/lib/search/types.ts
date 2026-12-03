@@ -1,34 +1,4 @@
-export type SearchBlockType =
-	| 'heading'
-	| 'paragraph'
-	| 'table'
-	| 'code'
-	| 'math'
-	| 'html';
-
 export type SearchRange = readonly [start: number, end: number];
-
-export interface SearchBlock {
-	id: string;
-	type: SearchBlockType;
-	text: string;
-}
-
-export interface SearchDocument {
-	id: string;
-	title: string;
-	description: string;
-	excerpt: string;
-	tags: string[];
-	categories: string[];
-	url: string;
-	blocks: SearchBlock[];
-}
-
-export interface SearchTarget {
-	blockId: string;
-	text: string;
-}
 
 export interface SearchSnippet {
 	text: string;
@@ -36,11 +6,12 @@ export interface SearchSnippet {
 }
 
 export interface SearchHit {
-	document: SearchDocument;
+	id: string;
+	title: string;
+	url: string;
 	href: string;
 	titleRanges: SearchRange[];
 	snippet: SearchSnippet;
-	target?: SearchTarget;
 }
 
 export type SearchState =

@@ -688,15 +688,16 @@ const articleSchema = {
 	<div class="stats-wrapper">
 		<div class="layout-container">
 			<main class="content-card" transition:name="page-content">
-				<article>
+				<article data-pagefind-body>
+					<span data-pagefind-meta="title" class="sr-only">{title}</span>
 					<div class="prose">
-						<header class="pdf-print-heading">
+						<header class="pdf-print-heading" data-pagefind-ignore>
 							<h1>{title}</h1>
 							<p>发布于 <FormattedDate date={pubDate} /></p>
 						</header>
 						<slot />
 						{updatedDate && (
-							<div class="last-updated-on">
+							<div class="last-updated-on" data-pagefind-ignore>
 								Last updated on <FormattedDate date={updatedDate} />
 							</div>
 						)}
