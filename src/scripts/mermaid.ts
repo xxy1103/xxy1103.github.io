@@ -5,12 +5,6 @@ type MermaidApi = typeof import('mermaid')['default'];
 let cleanupCurrentMermaid: (() => void) | null = null;
 let mermaidApiPromise: Promise<MermaidApi> | null = null;
 let renderGeneration = 0;
-let currentFigures: HTMLElement[] = [];
-let restoreNativePrintSize: (() => void) | null = null;
-
-// A4 竖向页面在当前打印边距下的正文可用区域（CSS 像素）。
-const PRINT_MAX_WIDTH_PX = (178 / 25.4) * 96;
-const PRINT_MAX_HEIGHT_PX = (225 / 25.4) * 96;
 
 function loadMermaid() {
 	mermaidApiPromise ??= import('mermaid').then(({ default: mermaid }) => mermaid);
@@ -21,8 +15,8 @@ function isDarkTheme() {
 	return document.documentElement.dataset.theme === 'dark';
 }
 
-function getConfig(forceLight = false): MermaidConfig {
-	const dark = !forceLight && isDarkTheme();
+function getConfig(): MermaidConfig {
+	const dark = isDarkTheme();
 	return {
 		startOnLoad: false,
 		securityLevel: 'strict',
@@ -132,92 +126,18 @@ async function renderFigure(mermaid: MermaidApi, figure: HTMLElement, generation
 	}
 }
 
-async function renderAll(figures: HTMLElement[], generation: number, forceLight = false) {
+async function renderAll(figures: HTMLElement[], generation: number) {
 	const mermaid = await loadMermaid();
 	if (generation !== renderGeneration) return;
-	mermaid.initialize(getConfig(forceLight));
+	mermaid.initialize(getConfig());
 	for (const figure of figures) {
 		await renderFigure(mermaid, figure, generation);
 	}
 }
 
-function applyMermaidPrintSizes(figures: HTMLElement[]) {
-	for (const figure of figures) {
-		const svg = figure.querySelector<SVGSVGElement>('.mermaid-diagram__canvas svg');
-		if (!svg) continue;
-
-		const { width, height } = svg.getBoundingClientRect();
-		if (width <= 0 || height <= 0) continue;
-
-		const proseWidth = figure.closest<HTMLElement>('.prose')?.getBoundingClientRect().width ?? width;
-		const relativeWidth = Math.min(1, width / proseWidth);
-		const targetWidth = PRINT_MAX_WIDTH_PX * relativeWidth;
-		const targetHeight = targetWidth * (height / width);
-		const scale = Math.min(
-			1,
-			PRINT_MAX_HEIGHT_PX / targetHeight,
-		);
-		figure.style.setProperty('--mermaid-print-width', `${Math.round(targetWidth * scale)}px`);
-		figure.classList.add('mermaid-diagram--print-sized');
-	}
-}
-
-function preserveMermaidSizeForPrint(figures: HTMLElement[]) {
-	const snapshots = figures.map((figure) => ({
-		figure,
-		width: figure.style.getPropertyValue('--mermaid-print-width'),
-		widthPriority: figure.style.getPropertyPriority('--mermaid-print-width'),
-		wasPrepared: figure.classList.contains('mermaid-diagram--print-sized'),
-	}));
-
-	applyMermaidPrintSizes(figures);
-
-	return () => {
-		for (const snapshot of snapshots) {
-			if (snapshot.width) {
-				snapshot.figure.style.setProperty(
-					'--mermaid-print-width',
-					snapshot.width,
-					snapshot.widthPriority,
-				);
-			} else {
-				snapshot.figure.style.removeProperty('--mermaid-print-width');
-			}
-			snapshot.figure.classList.toggle('mermaid-diagram--print-sized', snapshot.wasPrepared);
-		}
-	};
-}
-
-window.addEventListener('beforeprint', () => {
-	restoreNativePrintSize?.();
-	restoreNativePrintSize = preserveMermaidSizeForPrint(currentFigures);
-});
-
-window.addEventListener('afterprint', () => {
-	restoreNativePrintSize?.();
-	restoreNativePrintSize = null;
-});
-
-export async function prepareMermaidForPrint() {
-	if (currentFigures.length === 0) return async () => {};
-
-	const restorePrintSize = preserveMermaidSizeForPrint(currentFigures);
-	if (!isDarkTheme()) return async () => restorePrintSize();
-
-	const printGeneration = ++renderGeneration;
-	await renderAll(currentFigures, printGeneration, true);
-
-	return async () => {
-		restorePrintSize();
-		const restoreGeneration = ++renderGeneration;
-		await renderAll(currentFigures, restoreGeneration);
-	};
-}
-
 export async function setupMermaid() {
 	cleanupCurrentMermaid?.();
 	cleanupCurrentMermaid = null;
-	currentFigures = [];
 
 	const article = document.querySelector<HTMLElement>('article .prose');
 	if (!article) return;
@@ -233,15 +153,13 @@ export async function setupMermaid() {
 	const blocks = Array.from(new Set([...dataLanguageBlocks, ...classLanguageBlocks]));
 	const figures = blocks.map(createDiagram);
 	if (figures.length === 0) return;
-	currentFigures = figures;
 
 	let generation = ++renderGeneration;
 	await renderAll(figures, generation);
-	applyMermaidPrintSizes(figures);
 
 	const observer = new MutationObserver(() => {
 		generation = ++renderGeneration;
-		void renderAll(figures, generation).then(() => applyMermaidPrintSizes(figures));
+		void renderAll(figures, generation);
 	});
 	observer.observe(document.documentElement, {
 		attributes: true,
@@ -249,14 +167,10 @@ export async function setupMermaid() {
 	});
 
 	const lifecycleController = new AbortController();
-	window.addEventListener('resize', () => applyMermaidPrintSizes(figures), {
-		signal: lifecycleController.signal,
-	});
 	const cleanup = () => {
 		observer.disconnect();
 		lifecycleController.abort();
 		renderGeneration += 1;
-		currentFigures = [];
 		if (cleanupCurrentMermaid === cleanup) cleanupCurrentMermaid = null;
 	};
 	document.addEventListener('astro:before-swap', cleanup, {

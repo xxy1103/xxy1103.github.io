@@ -11,6 +11,7 @@
 	--layout-post-width: 1180px;
 	--layout-toc-width: 230px;
 	--layout-post-gap: 36px;
+	--hero-overlap: 88px;
 	--accent: #2337ff;
 	--accent-dark: #000d8a;
 	--accent-rgb: 35, 55, 255;
@@ -204,25 +205,22 @@
 	}
 }
 
-/* Theme transition for smooth switching — only while toggling */
-html.theme-transitioning,
-html.theme-transitioning body,
-html.theme-transitioning *,
-html.theme-transitioning *::before,
-html.theme-transitioning *::after {
-	transition-property: color,
-		background,
-		background-color,
-		border-color,
-		box-shadow,
-		fill,
-		stroke,
-		filter,
-		outline-color,
-		text-decoration-color !important;
-	transition-duration: var(--theme-color-transition-duration) !important;
-	transition-timing-function: var(--theme-color-transition-ease) !important;
-	transition-delay: 0ms !important;
+/* GPU-composited synchronized theme cross-fade via View Transitions API */
+html[data-theme-transition="true"] *,
+html[data-theme-transition="true"] *::before,
+html[data-theme-transition="true"] *::after {
+	view-transition-name: none !important;
+	transition-duration: 0ms !important;
+}
+
+html[data-theme-transition="true"] {
+	view-transition-name: root !important;
+}
+
+html[data-theme-transition="true"]::view-transition-old(root),
+html[data-theme-transition="true"]::view-transition-new(root) {
+	animation-duration: 320ms;
+	animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* Animation Utilities */
@@ -790,21 +788,6 @@ input {
 	}
 }
 
-@media print {
-	.prose .table-shell,
-	.prose .table-scroll {
-		margin: 1.25em 0;
-		overflow: visible;
-		border: 0;
-		border-radius: 0;
-	}
-
-	.prose .table-shell::before,
-	.prose .table-shell::after {
-		display: none;
-	}
-}
-
 img {
 	max-width: 100%;
 	height: auto;
@@ -1094,6 +1077,10 @@ hr {
 }
 
 @media (max-width: 720px) {
+	:root {
+		--hero-overlap: 56px;
+	}
+
 	body {
 		font-size: 16px;
 	}

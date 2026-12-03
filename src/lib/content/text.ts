@@ -9,6 +9,9 @@ function trimToLength(text: string, maxLength: number): string {
 export function stripMarkdownAndHtml(text: string): string {
 	return text
 		.replace(/<!--[\s\S]*?-->/g, ' ')
+		.replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ')
+		.replace(/^[ \t]*import\s+(?:[\s\S]*?\s+from\s+)?['"][^'"]+['"];?[ \t]*$/gm, ' ')
+		.replace(/^[ \t]*export\s+(?:default\s+|const\s+|let\s+|var\s+|function\s+|type\s+|interface\s+|\{)[^\n]*$/gm, ' ')
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/^#{1,6}\s+/gm, '')
 		.replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')

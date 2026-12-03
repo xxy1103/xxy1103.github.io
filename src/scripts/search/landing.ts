@@ -17,7 +17,7 @@ let cleanupCurrentLanding: (() => void) | null = null;
 function isIgnoredTextNode(node: Text): boolean {
 	const parent = node.parentElement;
 	return Boolean(
-		parent?.closest('script, style, button, .code-toolbar, .line-numbers, .last-updated-on, .pdf-print-heading'),
+		parent?.closest('script, style, button, .code-toolbar, .line-numbers, .last-updated-on'),
 	);
 }
 
