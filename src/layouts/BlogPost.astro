@@ -5,7 +5,9 @@ import FormattedDate from '../components/FormattedDate.astro';
 import HeroHeader from '../components/HeroHeader.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import PageShell from './PageShell.astro';
+import '../styles/post-m3.css';
 import { heroConfig, locale, profileConfig, siteTitle } from '../config';
+import { getTagPath } from '../lib/content/tag-path';
 import katexStylesheetUrl from 'katex/dist/katex.min.css?url';
 
 interface Heading {
@@ -45,12 +47,12 @@ const canonicalURL = new URL(Astro.url.pathname, siteURL).toString();
 // 严格文章契约统一使用配置中的默认背景图。
 const defaultHeroImage = heroConfig.postDefaultBackground;
 const displayHeroImageSrc = defaultHeroImage;
-const articleSection =
-	Array.isArray(categories) && categories.length > 0
-		? categories[0]
-		: typeof categories === 'string'
-			? categories
-			: undefined;
+const categoryList = Array.isArray(categories)
+	? categories
+	: typeof categories === 'string' && categories
+		? [categories]
+		: [];
+const articleSection = categoryList[0];
 const articleTags = Array.isArray(tags) ? tags : [];
 const authorName = profileConfig.name || siteTitle;
 const authorUrl = new URL('/about/', siteURL).toString();
@@ -100,168 +102,61 @@ const articleSchema = {
 				<link rel="stylesheet" href={katexStylesheetUrl} />
 			</>
 		)}
-		<style>
-			:global(mark.search-landing-highlight) {
-				background: var(--color-search-highlight-bg);
-				color: var(--color-search-highlight-text);
-				border-radius: 3px;
-				padding: 0 2px;
-				box-shadow: 0 0 0 2px var(--color-search-highlight-bg);
-			}
-
-			.stats-wrapper {
-				position: relative;
-				z-index: 1;
-				display: flow-root;
-				min-height: 50vh;
-				background-color: var(--color-bg);
-			}
-			
-            
-            /* Hero Meta Custom Styles */
-            .hero-meta {
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				gap: 0.8em;
-				font-size: 0.9em;
-				opacity: 0.9;
-				text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-                margin-top: 1em;
-                color: white;
-			}
-			
-			.meta-row {
-				display: flex;
-				gap: 1.5em;
-				align-items: center;
-				justify-content: center;
-			}
-			
-			.meta-item {
-				display: flex;
-				align-items: center;
-				gap: 0.4em;
-			}
-
-			/* 布局容器 */
-			.layout-container {
-				display: grid;
-				grid-template-columns: 1fr var(--layout-toc-width);
-				gap: var(--layout-post-gap);
-				max-width: var(--layout-post-width);
-				margin: calc(var(--hero-overlap) * -1) auto 0;
-				padding: 0 1em 2em;
-				position: relative;
-				z-index: 20;
-			}
-			
-			/* 内容卡片样式 */
-			.content-card {
-				box-sizing: border-box;
-				background: var(--color-surface);
-				border-radius: 16px;
-				box-shadow: var(--shadow-card);
-				padding: 2.25em;
-				min-height: 300px;
-				width: 100%;
-				animation: slideUp 0.5s ease-out forwards;
-				opacity: 0; /* 初始隐藏 */
-				transform: translateY(30px); /* 初始下移 */
-				min-width: 0; /* 修复：防止 Grid Item 被内部宽元素（如代码块）撑大 */
-			}
-
-			@keyframes slideUp {
-				to {
-					opacity: 1;
-					transform: translateY(0);
-				}
-			}
-
-			/* 响应式调整 */
-			@media (max-width: 1100px) { 
-				.layout-container {
-					grid-template-columns: 1fr; /* 单列布局 */
-					max-width: 960px;
-					gap: 24px;
-					padding: 0 0.75em 1.5em;
-				}
-				.content-card {
-					padding: 2.1em 1.6em;
-				}
-			}
-			
-				@media (max-width: 768px) {
-					.hero-meta {
-						font-size: 0.82em;
-						gap: 0.55em;
-						padding: 0 1em;
-						margin-top: 0.75em;
-					}
-
-					.layout-container {
-						padding: 0 0 1.5em;
-						gap: 0;
-					}
-
-				.meta-row {
-					gap: 0.85em;
-					flex-wrap: wrap;
-				}
-
-					.content-card {
-						padding: 1.2em 1em;
-						border-radius: 0;
-						box-sizing: border-box;
-					}
-
-				.meta-item svg {
-					width: 16px;
-					height: 16px;
-				}
-			}
-		</style>
 	</Fragment>
 	<!-- Hero Header with injected content -->
 	<HeroHeader 
-            text={title} 
-            backgroundImage={displayHeroImageSrc}
-            compact={true}
-        >
-            <div class="hero-meta">
-				{import.meta.env.DEV && draft && (
-					<div class="meta-row">
-						<DraftBadge {draft} overlay={true} />
+		text={title} 
+		backgroundImage={displayHeroImageSrc}
+		compact={true}
+	>
+		<div class="hero-meta post-hero-meta">
+			{import.meta.env.DEV && draft && (
+				<div class="meta-row">
+					<DraftBadge {draft} overlay={true} />
+				</div>
+			)}
+			<div class="meta-row">
+				<div class="meta-item">
+					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+					<FormattedDate date={pubDate} />
+				</div>
+				{wordCount && (
+					<div class="meta-item">
+						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bar-chart-2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+						<span>{wordCount} 字</span>
 					</div>
 				)}
-                <div class="meta-row">
-                    <div class="meta-item">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                        <FormattedDate date={pubDate} />
-                    </div>
-                </div>
-                <div class="meta-row">
-                    {wordCount && (
-                        <div class="meta-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bar-chart-2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                            <span>{wordCount} 字</span>
-                        </div>
-                    )}
-                    {readingTime && (
-                        <div class="meta-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-clock"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                            <span>{readingTime} 分钟</span>
-                        </div>
-                    )}
-                </div>
-            </div>
+				{readingTime && (
+					<div class="meta-item">
+						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-clock"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+						<span>{readingTime} 分钟</span>
+					</div>
+				)}
+			</div>
+		</div>
 	</HeroHeader>
 		
-	<div class="stats-wrapper">
+	<div class="stats-wrapper post-page">
 		<div class="layout-container">
 			<main class="content-card" transition:name="page-content">
 				<article data-pagefind-body>
 					<span data-pagefind-meta="title" class="sr-only">{title}</span>
+					{(categoryList.length > 0 || articleTags.length > 0) && (
+						<div class="post-taxonomy-bar" data-pagefind-ignore>
+							{categoryList.map((category) => (
+								<span class="post-category-chip">
+									<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+										<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+									</svg>
+									{category}
+								</span>
+							))}
+							{articleTags.map((tag) => (
+								<a href={getTagPath(tag)} class="post-tag-chip">#{tag}</a>
+							))}
+						</div>
+					)}
 					<div class="prose">
 						<slot />
 						{updatedDate && (
@@ -271,6 +166,18 @@ const articleSchema = {
 						)}
 					</div>
 				</article>
+				<nav class="post-footer-nav" aria-label="文章底部导航" data-pagefind-ignore>
+					<a href="/blog/" class="post-nav-btn post-nav-btn--tonal">
+						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<line x1="19" y1="12" x2="5" y2="12"></line>
+							<polyline points="12 19 5 12 12 5"></polyline>
+						</svg>
+						返回文章列表
+					</a>
+					<a href="/tags/" class="post-nav-btn post-nav-btn--outlined">
+						浏览所有标签
+					</a>
+				</nav>
 			</main>
 				
 			<TableOfContents {headings} />
@@ -325,4 +232,3 @@ const articleSchema = {
 		</script>
 	</Fragment>
 </PageShell>
-

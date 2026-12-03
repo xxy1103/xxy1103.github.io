@@ -159,7 +159,7 @@ function syncHeaderState(allowAnimate = true) {
 	syncLinks(mobileLinks);
 
 	const indicator = document.getElementById('nav-indicator');
-	if (!indicator || desktopLinks.length === 0 || isMobileViewport() || !current || !indicator.parentElement) {
+	if (!indicator || desktopLinks.length === 0 || window.innerWidth >= 1200 || isMobileViewport() || !current || !indicator.parentElement) {
 		if (indicator) indicator.style.opacity = '0';
 		return;
 	}

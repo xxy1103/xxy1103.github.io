@@ -69,12 +69,13 @@ export function setupToc(): ArticleNavigationController | null {
 	}
 
 	const header = document.querySelector<HTMLElement>('header');
+	const isDesktopRail = () => window.innerWidth >= 1200;
 	const updateHeaderHeight = () => {
-		const height = header?.getBoundingClientRect().height || 64;
+		const height = isDesktopRail() ? 0 : (header?.getBoundingClientRect().height || 64);
 		document.documentElement.style.setProperty('--header-height', `${Math.round(height)}px`);
 	};
 	const getBaseOffset = () => {
-		const headerHeight = header?.getBoundingClientRect().height || 64;
+		const headerHeight = isDesktopRail() ? 0 : (header?.getBoundingClientRect().height || 64);
 		const gap = Number.parseFloat(
 			getComputedStyle(document.documentElement).getPropertyValue('--anchor-gap'),
 		) || 16;

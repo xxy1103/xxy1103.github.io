@@ -59,6 +59,38 @@ function servePagefindInDevPlugin() {
 	};
 }
 
+/**
+ * In Astro 6 / Vite 6 dev mode, invalidate client/environment virtual `?astro&` modules
+ * when an `.astro` file changes so hard refreshes never serve stale `__vite__updateStyle` CSS.
+ * @returns {import('vite').Plugin}
+ */
+function invalidateAstroStyleModulesPlugin() {
+	return {
+		name: 'invalidate-astro-style-modules',
+		apply: 'serve',
+		configureServer(server) {
+			server.watcher.on('change', (file) => {
+				if (!file.endsWith('.astro')) return;
+				const normalizedFile = path.resolve(file).split(path.sep).join('/');
+				const prefix = `${normalizedFile}?astro&`;
+				const environments = /** @type {Record<string, { moduleGraph?: { idToModuleMap?: Map<string, any>; invalidateModule?: (mod: any) => void } }>} */ (
+					/** @type {unknown} */ (server.environments ?? {})
+				);
+
+				for (const env of Object.values(environments)) {
+					const moduleGraph = env?.moduleGraph;
+					if (!moduleGraph?.idToModuleMap || !moduleGraph.invalidateModule) continue;
+					for (const [id, mod] of moduleGraph.idToModuleMap) {
+						if (id.startsWith(prefix)) {
+							moduleGraph.invalidateModule(mod);
+						}
+					}
+				}
+			});
+		},
+	};
+}
+
 /** @returns {import('vite').Plugin} */
 function patchKatexFontDisplayPlugin() {
 	return {
@@ -129,7 +161,11 @@ export default defineConfig({
 		},
 	},
 	vite: {
-		plugins: [patchKatexFontDisplayPlugin(), servePagefindInDevPlugin()],
+		plugins: [
+			patchKatexFontDisplayPlugin(),
+			servePagefindInDevPlugin(),
+			invalidateAstroStyleModulesPlugin(),
+		],
 	},
 });
 
