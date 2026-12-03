@@ -1,0 +1,388 @@
+---
+interface Props {
+  defaultArch?: 'mha' | 'gqa' | 'mqa';
+}
+
+const { defaultArch = 'gqa' } = Astro.props;
+---
+
+<div class="rf-lab" data-roofline-lab data-default-arch={defaultArch}>
+  <div class="rf-head">
+    <div>
+      <div class="rf-sub">H100 SXM 参考标尺（3.35 TB/s HBM · 989 TFLOPs 峰值）</div>
+      <h4 class="rf-title">Decode 算术强度与 Roofline 模拟器</h4>
+    </div>
+  </div>
+
+  <div class="rf-controls">
+    <div class="rf-ctrl">
+      <span class="rf-label">注意力架构</span>
+      <div class="rf-seg" role="group" aria-label="注意力架构">
+        <button type="button" class="rf-seg-btn" data-rf-arch="mha">MHA (32 KV)</button>
+        <button type="button" class="rf-seg-btn" data-rf-arch="gqa">GQA (8 KV)</button>
+        <button type="button" class="rf-seg-btn" data-rf-arch="mqa">MQA (1 KV)</button>
+      </div>
+    </div>
+
+    <div class="rf-ctrl">
+      <span class="rf-label">KV 精度</span>
+      <div class="rf-seg" role="group" aria-label="KV 精度">
+        <button type="button" class="rf-seg-btn" data-rf-prec="bf16">BF16 (2B)</button>
+        <button type="button" class="rf-seg-btn" data-rf-prec="fp8">FP8 (1B)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rf-body">
+    <div class="rf-svg-wrap">
+      <svg class="rf-svg" viewBox="0 0 640 340" role="img" aria-label="Decode Roofline 曲线图">
+        <rect x="66" y="24" width="546" height="260" fill="#f7f9fc" stroke="#cbd5e1" stroke-width="1" />
+        <g data-rf-grid></g>
+        <path data-rf-curve fill="none" stroke="#203247" stroke-width="2.5" stroke-linecap="round" />
+        <line data-rf-ridge stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4" />
+        <text x="478" y="42" font-size="11" font-weight="600" fill="#203247">算力屋顶: 989 TFLOPs</text>
+        <text x="122" y="205" font-size="11" font-weight="600" fill="#475569" transform="rotate(-29 122 205)">HBM 带宽斜坡: 3.35 TB/s</text>
+
+        <g data-rf-ghosts></g>
+
+        <g data-rf-attn-dot>
+          <circle r="8" fill="#2563eb" stroke="#ffffff" stroke-width="2.2" />
+          <text font-size="12" font-weight="700" fill="#1d4ed8" dx="11" dy="5" data-rf-attn-label>GQA-8</text>
+        </g>
+
+        <text x="339" y="328" text-anchor="middle" font-size="12" font-weight="600" fill="#203247">
+          算术强度 Arithmetic Intensity (FLOPs / Byte，对数坐标)
+        </text>
+        <text x="18" y="154" text-anchor="middle" font-size="12" font-weight="600" fill="#203247" transform="rotate(-90 18 154)">
+          理论性能上限 (TFLOPs)
+        </text>
+      </svg>
+    </div>
+
+    <div class="rf-side">
+      <div class="rf-card">
+        <div class="rf-metric">
+          <span class="rf-metric-label">当前算术强度 (AI)</span>
+          <strong class="rf-metric-val"><span data-rf-ai-attn>4.0</span> FLOPs/Byte</strong>
+        </div>
+        <div class="rf-metric">
+          <span class="rf-metric-label">带宽受限理论性能上限</span>
+          <strong class="rf-metric-val"><span data-rf-perf-attn>13.4</span> TFLOPs</strong>
+        </div>
+        <div class="rf-metric">
+          <span class="rf-metric-label">相对 MHA (BF16) 理论加速</span>
+          <strong class="rf-metric-val rf-metric-accent" data-rf-speedup>4×</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .rf-lab {
+    background: #ffffff;
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin: 22px 0;
+    color: #203247;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    box-shadow: 0 3px 14px rgba(32, 50, 71, 0.04);
+  }
+
+  .rf-head {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e8eef6;
+  }
+
+  .rf-sub {
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .rf-title {
+    margin: 2px 0 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #203247;
+  }
+
+  .rf-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e8eef6;
+  }
+
+  .rf-ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rf-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .rf-seg {
+    display: flex;
+    gap: 4px;
+    background: #f7f9fc;
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .rf-seg-btn {
+    flex: 1 1 auto;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .rf-seg-btn.is-active {
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  .rf-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(200px, 1fr);
+    gap: 14px;
+    padding-top: 14px;
+    align-items: center;
+  }
+
+  @media (max-width: 760px) {
+    .rf-body {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .rf-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .rf-card {
+    background: #f7f9fc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rf-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .rf-metric-label {
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .rf-metric-val {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #203247;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rf-metric-accent {
+    color: #0f766e;
+  }
+</style>
+
+<script>
+  type ArchKey = 'mha' | 'gqa' | 'mqa';
+  const RF_ARCHS: Record<ArchKey, { label: string; aiBase: number }> = {
+    mha: { label: 'MHA', aiBase: 1 },
+    gqa: { label: 'GQA-8', aiBase: 4 },
+    mqa: { label: 'MQA-1', aiBase: 32 },
+  };
+
+  function isArchKey(val: string | undefined): val is ArchKey {
+    return val === 'mha' || val === 'gqa' || val === 'mqa';
+  }
+
+  function initRooflineLab(root: HTMLElement) {
+    if (!root || root.dataset.rfInit === '1') return;
+    root.dataset.rfInit = '1';
+
+    const state: { arch: ArchKey; prec: string } = {
+      arch: isArchKey(root.dataset.defaultArch) ? root.dataset.defaultArch : 'gqa',
+      prec: 'bf16',
+    };
+
+    const archBtns = root.querySelectorAll<HTMLButtonElement>('[data-rf-arch]');
+    const precBtns = root.querySelectorAll<HTMLButtonElement>('[data-rf-prec]');
+    const gridGroup = root.querySelector<SVGGElement>('[data-rf-grid]');
+    const curvePath = root.querySelector<SVGPathElement>('[data-rf-curve]');
+    const ridgeLine = root.querySelector<SVGLineElement>('[data-rf-ridge]');
+    const ghostGroup = root.querySelector<SVGGElement>('[data-rf-ghosts]');
+    const attnDot = root.querySelector<SVGGElement>('[data-rf-attn-dot]');
+    const attnLabel = root.querySelector<SVGTextElement>('[data-rf-attn-label]');
+    const aiAttnEl = root.querySelector<HTMLElement>('[data-rf-ai-attn]');
+    const perfAttnEl = root.querySelector<HTMLElement>('[data-rf-perf-attn]');
+    const speedupEl = root.querySelector<HTMLElement>('[data-rf-speedup]');
+
+    if (!gridGroup || !curvePath || !ridgeLine || !ghostGroup || !attnDot || !attnLabel || !aiAttnEl || !perfAttnEl || !speedupEl) return;
+
+    const PLOT = { x0: 66, y0: 24, w: 546, h: 260, aiMin: 0.5, aiMax: 1024, pMin: 1, pMax: 2000 };
+    const BW = 3.35;
+    const PEAK = 989;
+
+    function mapX(ai: number): number {
+      const t = (Math.log10(ai) - Math.log10(PLOT.aiMin)) / (Math.log10(PLOT.aiMax) - Math.log10(PLOT.aiMin));
+      return PLOT.x0 + Math.max(0, Math.min(1, t)) * PLOT.w;
+    }
+
+    function mapY(p: number): number {
+      const t = (Math.log10(p) - Math.log10(PLOT.pMin)) / (Math.log10(PLOT.pMax) - Math.log10(PLOT.pMin));
+      return PLOT.y0 + PLOT.h - Math.max(0, Math.min(1, t)) * PLOT.h;
+    }
+
+    function drawStatic() {
+      if (!gridGroup || !curvePath || !ridgeLine) return;
+      const ns = 'http://www.w3.org/2000/svg';
+      gridGroup.innerHTML = '';
+      [1, 4, 16, 32, 64, 128, 256, 512].forEach((v) => {
+        const x = mapX(v);
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', String(x));
+        line.setAttribute('x2', String(x));
+        line.setAttribute('y1', String(PLOT.y0));
+        line.setAttribute('y2', String(PLOT.y0 + PLOT.h));
+        line.setAttribute('stroke', '#e2e8f0');
+        gridGroup.appendChild(line);
+
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', String(x));
+        lbl.setAttribute('y', String(PLOT.y0 + PLOT.h + 16));
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('font-size', '10.5');
+        lbl.setAttribute('fill', '#64748b');
+        lbl.textContent = String(v);
+        gridGroup.appendChild(lbl);
+      });
+
+      [1, 10, 100, 1000].forEach((v) => {
+        const y = mapY(v);
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', String(PLOT.x0));
+        line.setAttribute('x2', String(PLOT.x0 + PLOT.w));
+        line.setAttribute('y1', String(y));
+        line.setAttribute('y2', String(y));
+        line.setAttribute('stroke', '#e2e8f0');
+        gridGroup.appendChild(line);
+
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', String(PLOT.x0 - 8));
+        lbl.setAttribute('y', String(y + 4));
+        lbl.setAttribute('text-anchor', 'end');
+        lbl.setAttribute('font-size', '10.5');
+        lbl.setAttribute('fill', '#64748b');
+        lbl.textContent = String(v);
+        gridGroup.appendChild(lbl);
+      });
+
+      const ridgeAI = PEAK / BW;
+      curvePath.setAttribute(
+        'd',
+        `M ${mapX(PLOT.aiMin)} ${mapY(BW * PLOT.aiMin)} L ${mapX(ridgeAI)} ${mapY(PEAK)} L ${mapX(PLOT.aiMax)} ${mapY(PEAK)}`
+      );
+      ridgeLine.setAttribute('x1', String(mapX(ridgeAI)));
+      ridgeLine.setAttribute('x2', String(mapX(ridgeAI)));
+      ridgeLine.setAttribute('y1', String(mapY(PEAK)));
+      ridgeLine.setAttribute('y2', String(PLOT.y0 + PLOT.h));
+    }
+
+    function render() {
+      if (!ghostGroup || !attnDot || !attnLabel || !aiAttnEl || !perfAttnEl || !speedupEl) return;
+      const s = state.prec === 'bf16' ? 2 : 1;
+      const aiScale = 2 / s;
+      const meta = RF_ARCHS[state.arch];
+
+      archBtns.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.rfArch === state.arch));
+      precBtns.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.rfPrec === state.prec));
+
+      const aiAttn = meta.aiBase * aiScale;
+      const perfAttn = Math.min(PEAK, BW * aiAttn);
+
+      const ns = 'http://www.w3.org/2000/svg';
+      ghostGroup.innerHTML = '';
+      Object.entries(RF_ARCHS).forEach(([key, m]) => {
+        if (key === state.arch) return;
+        const gAi = m.aiBase * aiScale;
+        const gPerf = Math.min(PEAK, BW * gAi);
+        const gx = mapX(gAi);
+        const gy = mapY(gPerf);
+
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', String(gx));
+        c.setAttribute('cy', String(gy));
+        c.setAttribute('r', '5');
+        c.setAttribute('fill', '#cbd5e1');
+        c.setAttribute('stroke', '#64748b');
+        c.setAttribute('stroke-width', '1.2');
+        ghostGroup.appendChild(c);
+
+        const t = document.createElementNS(ns, 'text');
+        t.setAttribute('x', String(gx + 9));
+        t.setAttribute('y', String(gy + 4));
+        t.setAttribute('font-size', '10.5');
+        t.setAttribute('fill', '#64748b');
+        t.textContent = `${m.label} (${gAi})`;
+        ghostGroup.appendChild(t);
+      });
+
+      attnDot.setAttribute('transform', `translate(${mapX(aiAttn)}, ${mapY(perfAttn)})`);
+      attnLabel.textContent = `${meta.label} (${aiAttn})`;
+
+      aiAttnEl.textContent = String(aiAttn);
+      perfAttnEl.textContent = perfAttn.toFixed(1);
+      speedupEl.textContent = `${aiAttn}×`;
+    }
+
+    archBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (isArchKey(btn.dataset.rfArch)) {
+          state.arch = btn.dataset.rfArch;
+          render();
+        }
+      })
+    );
+    precBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (btn.dataset.rfPrec) {
+          state.prec = btn.dataset.rfPrec;
+          render();
+        }
+      })
+    );
+
+    drawStatic();
+    render();
+  }
+
+  function bootRooflineLabs() {
+    document.querySelectorAll<HTMLElement>('[data-roofline-lab]').forEach(initRooflineLab);
+  }
+
+  bootRooflineLabs();
+  document.addEventListener('astro:page-load', bootRooflineLabs);
+</script>

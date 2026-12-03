@@ -54,7 +54,7 @@ function patchKatexFontDisplayPlugin() {
 export default defineConfig({
 	site: siteUrl,
 	integrations: [
-		mdx(),
+		mdx({ gfm: true }),
 		sitemap({
 			filter: (page) => {
 				const pathname = new URL(page).pathname;

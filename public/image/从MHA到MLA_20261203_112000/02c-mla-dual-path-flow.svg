@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 556" width="1200" height="556" role="img" aria-label="Prefill vs Decode 双计算路径几何对比图">
+  <defs>
+    <style>
+      .title { font: 700 19px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #203247; }
+      .col-t { font: 700 15.5px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .pill { font: 700 11.5px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .lbl { font: 700 12px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #203247; }
+      .dim { font: 700 11px ui-monospace, "SF Mono", Menlo, monospace; }
+      .sub { font: 500 11.5px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+      .op { font: 700 15px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+      .m-lbl { font: 700 11.5px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+    </style>
+    <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="at" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#0f766e" />
+    </marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#c2410c" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="556" fill="#f7f9fc" />
+  <text x="24" y="32" class="title">Prefill vs Decode：3D 分头展开 vs 2D 矩阵吸收（张量几何对比）</text>
+
+  <!-- ==================== LEFT PANEL: PREFILL ==================== -->
+  <rect x="24" y="48" width="564" height="490" rx="14" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" />
+  <path d="M 24 62 Q 24 48 38 48 L 574 48 Q 588 48 588 62 L 588 90 L 24 90 Z" fill="#eff6ff" />
+  <line x1="24" y1="90" x2="588" y2="90" stroke="#bfdbfe" stroke-width="1" />
+  <text x="42" y="74" class="col-t" fill="#1e40af">Prefill 路径 · 算力优先</text>
+  <rect x="424" y="58" width="146" height="22" rx="11" fill="#ffffff" stroke="#93c5fd" stroke-width="1" />
+  <text x="497" y="73" text-anchor="middle" class="pill" fill="#1d4ed8">展开成 16 层 3D</text>
+
+  <!-- Prefill Stage 1: 1 flat sheet -> 16-layer 3D stack -->
+  <text x="42" y="114" class="sub">① 先把扁平压缩包展开成 16 个头</text>
+
+  <!-- Flat c_KV + k_R input -->
+  <rect x="198" y="124" width="140" height="26" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+  <text x="268" y="141" text-anchor="middle" class="dim" fill="#0f766e">c_KV [N, 512]</text>
+  <rect x="340" y="124" width="52" height="26" rx="5" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.4" />
+  <text x="366" y="141" text-anchor="middle" class="dim" fill="#6d28d9">k_R 64</text>
+
+  <!-- Fan-out arrows (1 -> 16) -->
+  <path d="M 268 150 L 185 182" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ab)" />
+  <path d="M 268 150 L 395 182" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ab)" />
+  <rect x="234" y="156" width="128" height="20" rx="10" fill="#eff6ff" stroke="#bfdbfe" />
+  <text x="298" y="170" text-anchor="middle" class="pill" fill="#1d4ed8">× W_UK, W_UV</text>
+
+  <!-- 3D Stack K (4 offset layers) -->
+  <g transform="translate(112, 188)">
+    <rect x="15" y="0" width="124" height="32" rx="5" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.1" />
+    <rect x="10" y="5" width="124" height="32" rx="5" fill="#d9f2e7" stroke="#34d399" stroke-width="1.2" />
+    <rect x="5" y="10" width="124" height="32" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.2" />
+    <rect x="0" y="15" width="90" height="32" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.5" />
+    <rect x="90" y="15" width="34" height="32" rx="5" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5" />
+    <text x="45" y="35" text-anchor="middle" class="dim" fill="#0f766e">K_C 128</text>
+    <text x="107" y="35" text-anchor="middle" class="dim" fill="#6d28d9">64</text>
+    <text x="68" y="61" text-anchor="middle" class="sub">16 层 K [16, N, 192]</text>
+  </g>
+
+  <!-- 3D Stack V (4 offset layers) -->
+  <g transform="translate(334, 188)">
+    <rect x="15" y="0" width="104" height="32" rx="5" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.1" />
+    <rect x="10" y="5" width="104" height="32" rx="5" fill="#d9f2e7" stroke="#34d399" stroke-width="1.2" />
+    <rect x="5" y="10" width="104" height="32" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.2" />
+    <rect x="0" y="15" width="104" height="32" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.5" />
+    <text x="52" y="35" text-anchor="middle" class="dim" fill="#0f766e">V 128</text>
+    <text x="58" y="61" text-anchor="middle" class="sub">16 层 V [16, N, 128]</text>
+  </g>
+
+  <line x1="42" y1="262" x2="570" y2="262" stroke="#e2e8f0" stroke-dasharray="4 3" />
+
+  <!-- Prefill Stage 2: 3D Batched QK^T -->
+  <text x="42" y="282" class="sub">② 16 层各自算 QKᵀ（宽度 192）与 PV（宽度 128）</text>
+
+  <!-- 3D Q × 3D K^T -> 3D P -->
+  <g transform="translate(56, 294)">
+    <!-- 3D Q -->
+    <rect x="9" y="0" width="76" height="36" rx="4" fill="#eff6ff" stroke="#93c5fd" />
+    <rect x="4.5" y="4.5" width="76" height="36" rx="4" fill="#dceafe" stroke="#60a5fa" />
+    <rect x="0" y="9" width="76" height="36" rx="4" fill="#dceafe" stroke="#2563eb" stroke-width="1.4" />
+    <text x="38" y="31" text-anchor="middle" class="dim" fill="#1e40af">Q 192</text>
+
+    <text x="100" y="32" text-anchor="middle" class="op">×</text>
+
+    <!-- 3D K^T -->
+    <rect x="123" y="0" width="76" height="36" rx="4" fill="#ecfdf5" stroke="#6ee7b7" />
+    <rect x="118.5" y="4.5" width="76" height="36" rx="4" fill="#d9f2e7" stroke="#34d399" />
+    <rect x="114" y="9" width="76" height="36" rx="4" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+    <text x="152" y="31" text-anchor="middle" class="dim" fill="#0f766e">Kᵀ 192</text>
+
+    <line x1="208" y1="27" x2="232" y2="27" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ab)" />
+
+    <!-- 3D P -->
+    <rect x="247" y="0" width="60" height="36" rx="4" fill="#f1f5f9" stroke="#cbd5e1" />
+    <rect x="242.5" y="4.5" width="60" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8" />
+    <rect x="238" y="9" width="60" height="36" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.4" />
+    <text x="268" y="31" text-anchor="middle" class="dim" fill="#334155">P [N,N]</text>
+
+    <text x="318" y="32" text-anchor="middle" class="op">×</text>
+
+    <!-- 3D V -->
+    <rect x="341" y="0" width="64" height="36" rx="4" fill="#ecfdf5" stroke="#6ee7b7" />
+    <rect x="336.5" y="4.5" width="64" height="36" rx="4" fill="#d9f2e7" stroke="#34d399" />
+    <rect x="332" y="9" width="64" height="36" rx="4" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+    <text x="364" y="31" text-anchor="middle" class="dim" fill="#0f766e">V 128</text>
+
+    <line x1="414" y1="27" x2="438" y2="27" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ab)" />
+
+    <!-- 3D O -->
+    <rect x="451" y="0" width="52" height="36" rx="4" fill="#eff6ff" stroke="#93c5fd" />
+    <rect x="446.5" y="4.5" width="52" height="36" rx="4" fill="#dceafe" stroke="#60a5fa" />
+    <rect x="442" y="9" width="52" height="36" rx="4" fill="#dceafe" stroke="#2563eb" stroke-width="1.4" />
+    <text x="468" y="31" text-anchor="middle" class="dim" fill="#1e40af">128</text>
+  </g>
+
+  <text x="306" y="362" text-anchor="middle" class="sub">全程 16 层 3D 分头批量乘 → 拼成 [N, 2048] 过 W_O 输出</text>
+
+  <!-- Prefill Stage 3: Visual Cost Meters -->
+  <rect x="42" y="396" width="528" height="124" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" />
+  <text x="60" y="422" class="lbl" fill="#1e40af">硬件账单（专治 Compute-Bound）</text>
+
+  <text x="60" y="454" class="m-lbl">核心算力</text>
+  <rect x="132" y="442" width="280" height="14" rx="7" fill="#e2e8f0" />
+  <rect x="132" y="442" width="82" height="14" rx="7" fill="#2563eb" />
+  <text x="424" y="454" class="pill" fill="#1e40af">1× 基准（省算力）</text>
+
+  <text x="60" y="488" class="m-lbl">KV 形态</text>
+  <rect x="132" y="476" width="280" height="14" rx="7" fill="#e2e8f0" />
+  <rect x="132" y="476" width="280" height="14" rx="7" fill="#94a3b8" />
+  <text x="424" y="488" class="pill" fill="#475569">16 层展开（现场算完）</text>
+
+  <text x="60" y="510" class="sub">提示词并行算 O(N²) 次，守住 192 / 128 维小宽度最划算</text>
+
+  <!-- ==================== CENTER VS BADGE ==================== -->
+  <circle cx="599" cy="69" r="16" fill="#203247" />
+  <text x="599" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff" font-family="system-ui, sans-serif">VS</text>
+
+  <!-- ==================== RIGHT PANEL: DECODE ==================== -->
+  <rect x="610" y="48" width="566" height="490" rx="14" fill="#ffffff" stroke="#99f6e4" stroke-width="1.5" />
+  <path d="M 610 62 Q 610 48 624 48 L 1162 48 Q 1176 48 1176 62 L 1176 90 L 610 90 Z" fill="#f0fdfa" />
+  <line x1="610" y1="90" x2="1176" y2="90" stroke="#99f6e4" stroke-width="1" />
+  <text x="628" y="74" class="col-t" fill="#0f766e">Decode 路径 · 访存优先</text>
+  <rect x="1008" y="58" width="150" height="22" rx="11" fill="#fff7ed" stroke="#fdba74" stroke-width="1.1" />
+  <text x="1083" y="73" text-anchor="middle" class="pill" fill="#c2410c">扁平 2D（免展开）</text>
+
+  <!-- Decode Stage 1: Stretch Q, Keep Cache Locked -->
+  <text x="628" y="114" class="sub">① 只把当前 1 词的 Q 横向拉胖，历史缓存完全不动</text>
+
+  <!-- Left sub: q_C [16, 128] stretches to [16, 576] -->
+  <rect x="652" y="124" width="60" height="26" rx="5" fill="#dceafe" stroke="#2563eb" stroke-width="1.4" />
+  <text x="682" y="141" text-anchor="middle" class="dim" fill="#1e40af">q_C 128</text>
+  <rect x="714" y="124" width="34" height="26" rx="5" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.4" />
+  <text x="731" y="141" text-anchor="middle" class="dim" fill="#6d28d9">64</text>
+
+  <!-- Stretch trapezoid -->
+  <polygon points="652,150 712,150 852,188 652,188" fill="#dbeafe" fill-opacity="0.6" stroke="#93c5fd" stroke-dasharray="3 2" />
+  <text x="660" y="176" class="pill" fill="#1d4ed8">× W_UK 拉胖 4×</text>
+
+  <!-- Stretched Q [16, 576] -->
+  <rect x="652" y="188" width="200" height="28" rx="5" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+  <text x="752" y="206" text-anchor="middle" class="dim" fill="#1e40af">q_C·W_UK [16, 512]</text>
+  <rect x="854" y="188" width="34" height="28" rx="5" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5" />
+  <text x="871" y="206" text-anchor="middle" class="dim" fill="#6d28d9">64</text>
+  <text x="770" y="232" text-anchor="middle" class="sub">1 张 2D 扁矩阵 [16, 576]</text>
+
+  <!-- Right sub: HBM Locked Cache -->
+  <rect x="920" y="122" width="234" height="114" rx="10" fill="#f8fafc" stroke="#0f766e" stroke-width="1.3" stroke-dasharray="5 3" />
+  <text x="1037" y="140" text-anchor="middle" class="pill" fill="#0f766e">HBM 共享表 · 原封不动</text>
+  <rect x="938" y="152" width="160" height="44" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.5" />
+  <text x="1018" y="178" text-anchor="middle" class="dim" fill="#0f766e">c_KV [N, 512]</text>
+  <rect x="1100" y="152" width="36" height="44" rx="5" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5" />
+  <text x="1118" y="178" text-anchor="middle" class="dim" fill="#6d28d9">64</text>
+  <text x="1037" y="218" text-anchor="middle" class="sub">无头维度 · 仅读 576 维/词</text>
+
+  <line x1="628" y1="262" x2="1158" y2="262" stroke="#e2e8f0" stroke-dasharray="4 3" />
+
+  <!-- Decode Stage 2: Flat 2D Matrix Multiplications -->
+  <text x="628" y="282" class="sub">② 全程扁平 2D 矩阵直乘 → 末尾乘 1 次 W_UV 缩回 128</text>
+
+  <g transform="translate(632, 294)">
+    <!-- 2D Q [16, 576] -->
+    <rect x="0" y="12" width="84" height="24" rx="4" fill="#dceafe" stroke="#2563eb" stroke-width="1.4" />
+    <text x="42" y="28" text-anchor="middle" class="dim" fill="#1e40af">[16,576]</text>
+
+    <text x="95" y="29" text-anchor="middle" class="op">×</text>
+
+    <!-- 2D Cache^T [576, N] -->
+    <rect x="106" y="2" width="52" height="44" rx="4" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+    <text x="132" y="22" text-anchor="middle" class="dim" fill="#0f766e">Cacheᵀ</text>
+    <text x="132" y="36" text-anchor="middle" class="dim" fill="#0f766e">[576,N]</text>
+
+    <line x1="162" y1="24" x2="180" y2="24" stroke="#0f766e" stroke-width="1.8" marker-end="url(#at)" />
+
+    <!-- 2D P [16, N] -->
+    <rect x="184" y="14" width="58" height="20" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.4" />
+    <text x="213" y="28" text-anchor="middle" class="dim" fill="#334155">P[16,N]</text>
+
+    <text x="253" y="29" text-anchor="middle" class="op">×</text>
+
+    <!-- 2D c_KV [N, 512] -->
+    <rect x="264" y="4" width="60" height="40" rx="4" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+    <text x="294" y="22" text-anchor="middle" class="dim" fill="#0f766e">c_KV</text>
+    <text x="294" y="36" text-anchor="middle" class="dim" fill="#0f766e">[N,512]</text>
+
+    <line x1="328" y1="24" x2="346" y2="24" stroke="#0f766e" stroke-width="1.8" marker-end="url(#at)" />
+
+    <!-- 2D [16, 512] -->
+    <rect x="350" y="12" width="68" height="24" rx="4" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4" />
+    <text x="384" y="28" text-anchor="middle" class="dim" fill="#0f766e">[16,512]</text>
+
+    <!-- Shrink arrow x W_UV -->
+    <line x1="422" y1="24" x2="458" y2="24" stroke="#c2410c" stroke-width="1.8" marker-end="url(#ao)" />
+    <text x="440" y="16" text-anchor="middle" class="pill" fill="#c2410c">×W_UV</text>
+
+    <!-- Final [16, 128] -->
+    <rect x="462" y="12" width="58" height="24" rx="4" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5" />
+    <text x="491" y="28" text-anchor="middle" class="dim" fill="#c2410c">[16,128]</text>
+  </g>
+
+  <text x="893" y="362" text-anchor="middle" class="sub">0 次 KV 展开，仅最后乘 1 次 W_UV → 拼成 [1, 2048] 过 W_O 输出</text>
+
+  <!-- Decode Stage 3: Visual Cost Meters -->
+  <rect x="628" y="396" width="530" height="124" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.2" />
+  <text x="646" y="422" class="lbl" fill="#c2410c">硬件账单（专治 Memory-Bound）</text>
+
+  <text x="646" y="454" class="m-lbl">核心算力</text>
+  <rect x="718" y="442" width="280" height="14" rx="7" fill="#fed7aa" />
+  <rect x="718" y="442" width="280" height="14" rx="7" fill="#ea580c" />
+  <text x="1010" y="454" class="pill" fill="#c2410c">3.4×（算力本就闲着）</text>
+
+  <text x="646" y="488" class="m-lbl">KV 访存</text>
+  <rect x="718" y="476" width="280" height="14" rx="7" fill="#e2e8f0" />
+  <rect x="718" y="476" width="40" height="14" rx="7" fill="#0f766e" />
+  <text x="1010" y="488" class="pill" fill="#0f766e">~1/7（致命瓶颈直降）</text>
+
+  <text x="646" y="510" class="sub">用闲置算力白嫖 3.4×，换回最紧缺的 HBM 显存与带宽</text>
+</svg>

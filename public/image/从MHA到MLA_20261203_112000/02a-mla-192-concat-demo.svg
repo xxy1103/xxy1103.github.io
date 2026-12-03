@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="MLA 192 维拼接点积与后续简明流水线">
+  <defs>
+    <style>
+      .title { font: 700 20px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #203247; }
+      .sec { font: 700 15.5px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #203247; }
+      .cell { font: 700 13.5px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .sub { font: 500 12px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .sum { font: 700 14.5px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .st-t { font: 700 13px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .st-v { font: 700 15px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .st-n { font: 500 11.5px "PingFang SC", "Microsoft YaHei", sans-serif; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#64748b" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="300" fill="#f7f9fc" />
+  <text x="28" y="34" class="title">192 维怎么切开算、再合起来？（单头数值示例）</text>
+
+  <!-- Left Card -->
+  <rect x="28" y="50" width="560" height="226" rx="14" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.5" />
+  <text x="48" y="80" class="sec">① 前 128 维 + 后 64 维，对齐做点积</text>
+
+  <line x1="366" y1="96" x2="366" y2="226" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" />
+
+  <!-- q row -->
+  <text x="48" y="130" class="sec">q</text>
+  <g text-anchor="middle">
+    <rect x="80" y="104" width="74" height="40" rx="6" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+    <text x="117" y="129" class="cell" fill="#1e40af">0.4</text>
+    <rect x="160" y="104" width="74" height="40" rx="6" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+    <text x="197" y="129" class="cell" fill="#1e40af">-0.2</text>
+    <rect x="240" y="104" width="114" height="40" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-dasharray="4 3" />
+    <text x="297" y="129" class="sub" fill="#1d4ed8">… 前 128 维 …</text>
+
+    <rect x="378" y="104" width="68" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" />
+    <text x="412" y="129" class="cell" fill="#1d4ed8">0.5</text>
+    <rect x="452" y="104" width="118" height="40" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-dasharray="4 3" />
+    <text x="511" y="129" class="sub" fill="#1d4ed8">… 后 64 维 (+RoPE)</text>
+  </g>
+
+  <g text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">
+    <text x="117" y="162">×</text>
+    <text x="197" y="162">×</text>
+    <text x="412" y="162">×</text>
+  </g>
+
+  <!-- k row -->
+  <text x="48" y="198" class="sec">k</text>
+  <g text-anchor="middle">
+    <rect x="80" y="172" width="74" height="40" rx="6" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.5" />
+    <text x="117" y="197" class="cell" fill="#0f766e">0.6</text>
+    <rect x="160" y="172" width="74" height="40" rx="6" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.5" />
+    <text x="197" y="197" class="cell" fill="#0f766e">0.5</text>
+    <rect x="240" y="172" width="114" height="40" rx="6" fill="#ecfdf5" stroke="#6ee7b7" stroke-dasharray="4 3" />
+    <text x="297" y="197" class="sub" fill="#0f766e">… 前 128 维 …</text>
+
+    <rect x="378" y="172" width="68" height="40" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.5" />
+    <text x="412" y="197" class="cell" fill="#92400e">0.2</text>
+    <rect x="452" y="172" width="118" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-dasharray="4 3" />
+    <text x="511" y="197" class="sub" fill="#b45309">… 后 64 维 (+RoPE)</text>
+  </g>
+
+  <!-- Sums -->
+  <text x="217" y="252" text-anchor="middle" class="sum" fill="#0f766e">内容分 q_C·k_C = 12.4</text>
+  <text x="366" y="252" text-anchor="middle" class="sum" fill="#475569">+</text>
+  <text x="474" y="252" text-anchor="middle" class="sum" fill="#b45309">位置分 q_R·k_R = 3.6</text>
+
+  <!-- Right Card -->
+  <rect x="608" y="50" width="564" height="226" rx="14" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.5" />
+  <text x="628" y="80" class="sec">② 合起来之后，后续怎么变成输出？</text>
+
+  <!-- 4 compact boxes -->
+  <g text-anchor="middle">
+    <rect x="628" y="110" width="106" height="92" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+    <text x="681" y="136" class="st-t" fill="#203247">相加总分</text>
+    <text x="681" y="164" class="st-v" fill="#203247">16.0</text>
+    <text x="681" y="188" class="st-n" fill="#64748b">12.4 + 3.6</text>
+
+    <line x1="734" y1="156" x2="750" y2="156" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)" />
+
+    <rect x="756" y="110" width="106" height="92" rx="9" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5" />
+    <text x="809" y="136" class="st-t" fill="#b91c1c">除以缩放</text>
+    <text x="809" y="164" class="st-v" fill="#991b1b">÷ √192</text>
+    <text x="809" y="188" class="st-n" fill="#b91c1c">√(128+64)</text>
+
+    <line x1="862" y1="156" x2="878" y2="156" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)" />
+
+    <rect x="884" y="110" width="110" height="92" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+    <text x="939" y="136" class="st-t" fill="#203247">Softmax</text>
+    <text x="939" y="164" class="st-v" fill="#2563eb">p_j = 0.35</text>
+    <text x="939" y="188" class="st-n" fill="#64748b">归一化权重</text>
+
+    <line x1="994" y1="156" x2="1010" y2="156" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)" />
+
+    <rect x="1016" y="110" width="136" height="92" rx="9" fill="#ffedd5" stroke="#c2410c" stroke-width="1.6" />
+    <text x="1084" y="136" class="st-t" fill="#c2410c">× v_j → 输出</text>
+    <text x="1084" y="164" class="st-v" fill="#9a3412">[128 维]</text>
+    <text x="1084" y="188" class="st-n" fill="#9a3412">V 不碰后 64 维</text>
+  </g>
+
+  <text x="628" y="250" class="sub" fill="#475569">两段内积相加等价于一次 192 维打分；算出的权重最后只用来提取 128 维的 V。</text>
+</svg>

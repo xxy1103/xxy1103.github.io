@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 348" width="1200" height="348" role="img" aria-label="MLA 解耦 RoPE 双轨架构：显存缓存布局与 Decode 计算流">
+  <defs>
+    <style>
+      .title { font: 700 19px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #203247; }
+      .sub { font: 500 11.5px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+      .box-t { font: 700 12.5px ui-monospace, "SF Mono", Menlo, monospace; }
+      .box-s { font: 600 11px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .pill { font: 700 11.5px "PingFang SC", "Microsoft YaHei", sans-serif; }
+    </style>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#64748b" />
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#0f766e" />
+    </marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#7c3aed" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="348" fill="#f7f9fc" />
+  <text x="24" y="32" class="title">MLA 解耦 RoPE 双轨架构：显存缓存布局与 Decode 计算流</text>
+
+  <!-- Main Card -->
+  <rect x="24" y="46" width="1152" height="286" rx="14" fill="#ffffff" stroke="#99f6e4" stroke-width="1.6" />
+
+  <!-- Left Column: HBM Cache -->
+  <rect x="44" y="64" width="212" height="252" rx="10" fill="#f8fafc" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="5 3" />
+  <text x="150" y="86" text-anchor="middle" class="pill" fill="#0f766e">HBM 缓存 · 每词 1 行 [N, 576]</text>
+
+  <rect x="66" y="102" width="168" height="118" rx="8" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.6" />
+  <text x="150" y="152" text-anchor="middle" class="box-t" fill="#0f766e">c_KV [512]</text>
+  <text x="150" y="174" text-anchor="middle" class="box-s" fill="#0f766e">0 旋转 · K/V 共享</text>
+
+  <rect x="66" y="224" width="168" height="76" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6" />
+  <text x="150" y="256" text-anchor="middle" class="box-t" fill="#6d28d9">k_R [64]</text>
+  <text x="150" y="278" text-anchor="middle" class="box-s" fill="#7c3aed">写前已乘 ⟳ R_j</text>
+
+  <!-- Upper Track: Content -->
+  <rect x="282" y="64" width="224" height="22" rx="11" fill="#eff6ff" stroke="#bfdbfe" />
+  <text x="394" y="79" text-anchor="middle" class="pill" fill="#1d4ed8">上轨 · 内容通道（512 维 · 0 旋转）</text>
+
+  <rect x="290" y="100" width="92" height="34" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.4" />
+  <text x="336" y="122" text-anchor="middle" class="box-t" fill="#1e40af">q_C [128]</text>
+
+  <line x1="382" y1="117" x2="432" y2="117" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-b)" />
+  <text x="407" y="109" text-anchor="middle" class="box-s" fill="#1d4ed8">×W_UK</text>
+
+  <rect x="438" y="100" width="128" height="34" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.6" />
+  <text x="502" y="122" text-anchor="middle" class="box-t" fill="#1e40af">q_C·W_UK [512]</text>
+
+  <!-- Dot product (Content) -->
+  <path d="M 566 117 L 606 134" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-b)" />
+  <path d="M 234 148 L 606 142" fill="none" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-t)" />
+  <circle cx="624" cy="139" r="14" fill="#ffffff" stroke="#203247" stroke-width="1.6" />
+  <text x="624" y="144" text-anchor="middle" font-size="18" font-weight="700" fill="#203247">·</text>
+
+  <line x1="638" y1="139" x2="684" y2="139" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-b)" />
+  <rect x="690" y="122" width="92" height="34" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4" />
+  <text x="736" y="144" text-anchor="middle" class="pill" fill="#1e40af">内容分数</text>
+
+  <!-- Clean V branch -->
+  <line x1="234" y1="182" x2="432" y2="182" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-t)" />
+  <rect x="438" y="166" width="204" height="32" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4" />
+  <text x="540" y="187" text-anchor="middle" class="pill" fill="#0f766e">供 V 加权 ✓（纯净无旋转）</text>
+
+  <!-- Isolation Divider -->
+  <line x1="278" y1="212" x2="800" y2="212" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6 4" />
+  <rect x="432" y="202" width="224" height="20" rx="10" fill="#ffffff" stroke="#cbd5e1" />
+  <text x="544" y="216" text-anchor="middle" class="box-s" fill="#475569">物理隔离：下轨旋转绝不碰 V</text>
+
+  <!-- Lower Track: Position -->
+  <rect x="282" y="226" width="226" height="22" rx="11" fill="#f3e8ff" stroke="#ddd6fe" />
+  <text x="395" y="241" text-anchor="middle" class="pill" fill="#6d28d9">下轨 · 位置通道（64 维 · 专用 RoPE）</text>
+
+  <rect x="290" y="258" width="92" height="34" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.4" />
+  <text x="336" y="280" text-anchor="middle" class="box-t" fill="#1e40af">q_R [64]</text>
+
+  <line x1="382" y1="275" x2="432" y2="275" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#arr-p)" />
+
+  <rect x="438" y="258" width="136" height="34" rx="7" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5" />
+  <text x="506" y="280" text-anchor="middle" class="box-s" fill="#6d28d9">⟳ R_i（Decode 乘 1 次）</text>
+
+  <!-- k_R bypass track -->
+  <path d="M 234 300 L 594 300 L 608 280" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-p)" />
+  <text x="415" y="317" text-anchor="middle" class="sub">缓存 k_R 读出即用，免重算</text>
+
+  <!-- Dot product (Position) -->
+  <line x1="574" y1="275" x2="606" y2="275" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#arr-p)" />
+  <circle cx="624" cy="275" r="14" fill="#ffffff" stroke="#203247" stroke-width="1.6" />
+  <text x="624" y="280" text-anchor="middle" font-size="18" font-weight="700" fill="#203247">·</text>
+
+  <line x1="638" y1="275" x2="684" y2="275" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#arr-p)" />
+  <rect x="690" y="258" width="92" height="34" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.4" />
+  <text x="736" y="280" text-anchor="middle" class="pill" fill="#6d28d9">位置分数</text>
+
+  <!-- Right Column: Merge + Softmax -->
+  <path d="M 782 139 L 844 194" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-b)" />
+  <path d="M 782 275 L 844 222" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-p)" />
+
+  <circle cx="862" cy="208" r="18" fill="#f8fafc" stroke="#203247" stroke-width="1.8" />
+  <text x="862" y="214" text-anchor="middle" font-size="20" font-weight="700" fill="#203247">+</text>
+
+  <line x1="880" y1="208" x2="918" y2="208" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-s)" />
+
+  <rect x="924" y="185" width="102" height="46" rx="9" fill="#ffffff" stroke="#475569" stroke-width="1.5" />
+  <text x="975" y="206" text-anchor="middle" class="box-t" fill="#203247">÷ √192</text>
+  <text x="975" y="222" text-anchor="middle" class="box-s" fill="#64748b">128 + 64</text>
+
+  <line x1="1026" y1="208" x2="1058" y2="208" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-s)" />
+
+  <rect x="1064" y="188" width="92" height="40" rx="10" fill="#203247" />
+  <text x="1110" y="213" text-anchor="middle" class="pill" fill="#ffffff">Softmax</text>
+</svg>

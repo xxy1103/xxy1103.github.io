@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 500" width="1320" height="500" role="img" aria-label="MLA 解耦 RoPE 全流程：RoPE 何时乘入与读取免重算">
+  <defs>
+    <style>
+      .title { font: 700 22px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #203247; }
+      .zone-title { font: 700 15px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #203247; }
+      .zone-sub { font: 500 12px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+      .lbl { font: 700 13.5px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .dim { font: 500 11.5px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .edge { font: 600 11.5px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .rope-txt { font: 700 13px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #92400e; }
+    </style>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#64748b" />
+    </marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#7c3aed" />
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#d97706" />
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#c2410c" />
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1320" height="500" fill="#f7f9fc" />
+  <text x="24" y="40" class="title">MLA 解耦 RoPE 全流程：RoPE 在何时乘进去，为什么读取时不用再乘？</text>
+
+  <!-- ==================== Zone 1: Before Cache ==================== -->
+  <rect x="24" y="62" width="380" height="416" rx="14" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.5" />
+  <text x="42" y="90" class="zone-title">阶段一：写入 KV Cache 前</text>
+  <text x="42" y="110" class="zone-sub">历史 Token j 进入显存前算 1 次</text>
+
+  <!-- x_j -->
+  <rect x="42" y="176" width="66" height="84" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" />
+  <text x="75" y="213" text-anchor="middle" class="lbl" fill="#203247">x_j</text>
+  <text x="75" y="234" text-anchor="middle" class="dim" fill="#64748b">2048 维</text>
+
+  <!-- Upper: W_D -> c_KV (no RoPE) -->
+  <line x1="108" y1="196" x2="146" y2="164" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-p)" />
+  <rect x="152" y="136" width="76" height="52" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6" />
+  <text x="190" y="159" text-anchor="middle" class="lbl" fill="#5b21b6">× W_D</text>
+  <text x="190" y="177" text-anchor="middle" class="dim" fill="#6d28d9">降维压缩</text>
+
+  <line x1="228" y1="162" x2="258" y2="162" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-p)" />
+  <rect x="264" y="136" width="118" height="52" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6" />
+  <text x="323" y="158" text-anchor="middle" class="lbl" fill="#5b21b6">c_KV (512)</text>
+  <text x="323" y="177" text-anchor="middle" class="dim" fill="#0f766e">不乘 RoPE！</text>
+
+  <!-- Lower: W_KR -> x RoPE(R_j) -->
+  <line x1="108" y1="242" x2="146" y2="274" stroke="#d97706" stroke-width="2" marker-end="url(#arr-a)" />
+  <rect x="152" y="250" width="76" height="52" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6" />
+  <text x="190" y="273" text-anchor="middle" class="lbl" fill="#92400e">× W_KR</text>
+  <text x="190" y="291" text-anchor="middle" class="dim" fill="#b45309">64 维投影</text>
+
+  <line x1="228" y1="276" x2="254" y2="276" stroke="#d97706" stroke-width="2" marker-end="url(#arr-a)" />
+  <rect x="260" y="246" width="126" height="60" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.4" />
+  <text x="323" y="272" text-anchor="middle" class="rope-txt">★ × RoPE (R_j)</text>
+  <text x="323" y="293" text-anchor="middle" class="dim" fill="#92400e">写入前就乘好！</text>
+
+  <!-- Callout in Zone 1 -->
+  <rect x="42" y="346" width="344" height="106" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+  <text x="58" y="376" class="lbl" fill="#203247">① 历史位置旋转只发生在这里</text>
+  <text x="58" y="402" class="dim" fill="#475569">第 j 个词进入显存前就已经乘好 R_j，</text>
+  <text x="58" y="424" class="dim" fill="#475569">而 c_KV 全程保持纯净（供 K/V 共用）。</text>
+
+  <!-- ==================== Zone 2: KV Cache ==================== -->
+  <rect x="420" y="62" width="208" height="416" rx="14" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.5" />
+  <text x="438" y="90" class="zone-title">阶段二：KV Cache</text>
+  <text x="438" y="110" class="zone-sub">每 Token 存 1 条 576 维向量</text>
+
+  <!-- Dashed Cache Container -->
+  <rect x="438" y="126" width="172" height="202" rx="12" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="6 4" />
+
+  <rect x="452" y="138" width="144" height="58" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8" />
+  <text x="524" y="164" text-anchor="middle" class="lbl" fill="#5b21b6">c_KV（512 维）</text>
+  <text x="524" y="183" text-anchor="middle" class="dim" fill="#6d28d9">无 RoPE · K/V 共用</text>
+
+  <rect x="452" y="246" width="144" height="58" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" />
+  <text x="524" y="272" text-anchor="middle" class="lbl" fill="#92400e">k_R（64 维）</text>
+  <text x="524" y="291" text-anchor="middle" class="dim" fill="#b45309">已带 R_j · 全头共享</text>
+
+  <text x="524" y="226" text-anchor="middle" class="dim" fill="#5b21b6" font-weight="700">+ 拼成 [N, 576] 矩阵</text>
+
+  <!-- Arrows Zone 1 -> Zone 2 -->
+  <line x1="382" y1="162" x2="446" y2="162" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-p)" />
+  <line x1="386" y1="276" x2="446" y2="276" stroke="#d97706" stroke-width="2" marker-end="url(#arr-a)" />
+
+  <!-- Cache summary note -->
+  <rect x="438" y="346" width="172" height="106" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+  <text x="452" y="376" class="lbl" fill="#203247">存好后不再修改</text>
+  <text x="452" y="402" class="dim" fill="#475569">N 个历史 Token 堆成</text>
+  <text x="452" y="424" class="dim" fill="#475569">[N, 576] 二维缓存表。</text>
+
+  <!-- ==================== Zone 3: Decode Compute ==================== -->
+  <rect x="644" y="62" width="652" height="416" rx="14" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.5" />
+  <text x="664" y="90" class="zone-title">阶段三：Decode 读取与计算（历史缓存不再乘 RoPE）</text>
+  <text x="664" y="110" class="zone-sub">只有当前刚进来的新 Token q_R 需要乘一次 R_i，读出的历史 k_R 直接做点积</text>
+
+  <!-- Top Track: PV Weighted Sum (only c_KV) -->
+  <rect x="978" y="132" width="128" height="58" rx="9" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8" />
+  <text x="1042" y="157" text-anchor="middle" class="lbl" fill="#5b21b6">∑ p_j · c_KV</text>
+  <text x="1042" y="176" text-anchor="middle" class="dim" fill="#6d28d9">只用前 512 维，不碰 k_R</text>
+
+  <line x1="596" y1="158" x2="970" y2="158" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr-p)" />
+  <text x="772" y="149" text-anchor="middle" class="edge" fill="#6d28d9">PV 求和直读 c_KV [N, 512]</text>
+
+  <line x1="1106" y1="161" x2="1128" y2="161" stroke="#c2410c" stroke-width="2" marker-end="url(#arr-o)" />
+  <rect x="1134" y="132" width="68" height="58" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="1.8" />
+  <text x="1168" y="157" text-anchor="middle" class="lbl" fill="#c2410c">× W_UV</text>
+  <text x="1168" y="176" text-anchor="middle" class="dim" fill="#9a3412">升回 128</text>
+
+  <line x1="1202" y1="161" x2="1220" y2="161" stroke="#64748b" stroke-width="2" marker-end="url(#arr-s)" />
+  <rect x="1226" y="132" width="54" height="58" rx="8" fill="#dceafe" stroke="#2563eb" stroke-width="1.8" />
+  <text x="1253" y="166" text-anchor="middle" class="lbl" fill="#1d4ed8">输出</text>
+
+  <!-- Middle Track: QK Dot Product -->
+  <rect x="852" y="232" width="152" height="72" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.8" />
+  <text x="928" y="258" text-anchor="middle" class="lbl" fill="#203247">拼接点积打分</text>
+  <text x="928" y="278" text-anchor="middle" class="dim" fill="#0f766e">q̃_C·c_KV + q_R·k_R</text>
+  <text x="928" y="295" text-anchor="middle" class="dim" fill="#b45309">直接算！不用再乘 RoPE</text>
+
+  <!-- Cache c_KV & k_R into Dot Product -->
+  <path d="M 596 180 C 660 180, 680 250, 846 252" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-p)" />
+  <line x1="596" y1="276" x2="846" y2="276" stroke="#d97706" stroke-width="2" marker-end="url(#arr-a)" />
+  <text x="726" y="268" text-anchor="middle" class="edge" fill="#b45309">读出已带 R_j 的 k_R</text>
+
+  <!-- Dot Product -> Softmax -> PV Sum -->
+  <line x1="1004" y1="268" x2="1028" y2="268" stroke="#64748b" stroke-width="2" marker-end="url(#arr-s)" />
+  <rect x="1034" y="236" width="108" height="64" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" />
+  <text x="1088" y="263" text-anchor="middle" class="lbl" fill="#203247">Softmax</text>
+  <text x="1088" y="284" text-anchor="middle" class="dim" fill="#dc2626">÷ √(128 + 64)</text>
+
+  <line x1="1042" y1="236" x2="1042" y2="196" stroke="#64748b" stroke-width="2" marker-end="url(#arr-s)" />
+
+  <!-- Bottom Track: Current Token i (Query) -->
+  <rect x="662" y="330" width="94" height="52" rx="8" fill="#dceafe" stroke="#2563eb" stroke-width="1.6" />
+  <text x="709" y="353" text-anchor="middle" class="lbl" fill="#1d4ed8">q_C (128)</text>
+  <text x="709" y="371" text-anchor="middle" class="dim" fill="#1e40af">当前无 RoPE</text>
+
+  <line x1="756" y1="356" x2="778" y2="356" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-b)" />
+  <rect x="784" y="330" width="114" height="52" rx="8" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.6" />
+  <text x="841" y="353" text-anchor="middle" class="lbl" fill="#0f766e">× W_UK → q̃_C</text>
+  <text x="841" y="371" text-anchor="middle" class="dim" fill="#115e59">吸收变胖成 512</text>
+
+  <line x1="898" y1="330" x2="914" y2="310" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-s)" />
+
+  <!-- q_R -> x RoPE (R_i) -->
+  <rect x="662" y="398" width="94" height="56" rx="8" fill="#dceafe" stroke="#2563eb" stroke-width="1.6" />
+  <text x="709" y="423" text-anchor="middle" class="lbl" fill="#1d4ed8">q_R (64)</text>
+  <text x="709" y="442" text-anchor="middle" class="dim" fill="#1e40af">当前 1 个头</text>
+
+  <line x1="756" y1="426" x2="778" y2="426" stroke="#d97706" stroke-width="2" marker-end="url(#arr-a)" />
+  <rect x="784" y="396" width="150" height="60" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.4" />
+  <text x="859" y="422" text-anchor="middle" class="rope-txt">★ × RoPE (R_i)</text>
+  <text x="859" y="443" text-anchor="middle" class="dim" fill="#92400e">仅乘当前这 1 个词！</text>
+
+  <polyline points="934,426 968,426 968,310" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-a)" />
+</svg>
