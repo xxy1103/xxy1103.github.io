@@ -4,6 +4,7 @@ import { PagefindClient } from '../search/pagefind';
 const SEARCH_DEBOUNCE_MS = 100;
 const RESULT_LIMIT = 20;
 const PAGE_SIZE = 15;
+const DEFAULT_VISIBLE_TAGS = 12;
 
 type SearchMode = 'index' | 'detail';
 
@@ -85,9 +86,11 @@ export class TagSearchController {
 	private readonly pageNumbers: HTMLElement | null;
 	private readonly prevPageButton: HTMLButtonElement | null;
 	private readonly nextPageButton: HTMLButtonElement | null;
+	private readonly expandTagsButton: HTMLButtonElement | null;
 	private readonly originalPostIds: Set<string>;
 	private visibleCards: CardState[] = [];
 	private currentPage = 1;
+	private tagsExpanded = false;
 	private activeTag: string | null = null;
 	private query = '';
 	private timer: number | null = null;
@@ -109,6 +112,7 @@ export class TagSearchController {
 		this.pageNumbers = root.querySelector<HTMLElement>('#tag-page-numbers');
 		this.prevPageButton = root.querySelector<HTMLButtonElement>('#tag-prev-page');
 		this.nextPageButton = root.querySelector<HTMLButtonElement>('#tag-next-page');
+		this.expandTagsButton = root.querySelector<HTMLButtonElement>('#toggle-tags-expand');
 		this.cards = Array.from(root.querySelectorAll<HTMLElement>('.post-card-wrapper')).flatMap((card) => {
 			const id = card.dataset.postId;
 			const title = card.querySelector<HTMLElement>('.tag-post-title');
@@ -133,6 +137,7 @@ export class TagSearchController {
 		this.activeTag = mode === 'index' ? this.getHashTag() : null;
 		this.bindEvents();
 		this.syncActiveTagFromHash();
+		this.renderTagMatches();
 		this.renderInitialCards();
 	}
 
@@ -157,6 +162,10 @@ export class TagSearchController {
 		this.pageNumbers?.addEventListener('click', (event) => {
 			const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-page]');
 			if (button) this.goToPage(Number(button.dataset.page));
+		}, { signal });
+		this.expandTagsButton?.addEventListener('click', () => {
+			this.tagsExpanded = !this.tagsExpanded;
+			this.renderTagMatches();
 		}, { signal });
 		if (this.mode === 'index') {
 			this.tagPills.forEach((pill) => pill.addEventListener('click', (event) => this.handleTagClick(event, pill), { signal }));
@@ -328,17 +337,35 @@ export class TagSearchController {
 
 	private renderTagMatches() {
 		const query = this.query.toLowerCase();
+		const totalNamedTags = this.tagPills.filter((pill) => pill.dataset.tag !== 'all').length;
 		let visibleCount = 0;
+		let namedTagIndex = 0;
+
 		this.tagPills.forEach((pill) => {
-			if (pill.dataset.tag === 'all') {
+			const tag = pill.dataset.tag ?? '';
+			if (tag === 'all') {
 				pill.style.display = 'inline-flex';
 				return;
 			}
-			const matches = !query || (pill.dataset.tag ?? '').toLowerCase().includes(query);
-			pill.style.display = matches ? 'inline-flex' : 'none';
-			if (matches) visibleCount++;
+			const isSelected = pill.classList.contains('active-tag') || tag === this.activeTag;
+			const matchesQuery = query
+				? tag.toLowerCase().includes(query)
+				: this.tagsExpanded || namedTagIndex < DEFAULT_VISIBLE_TAGS || isSelected;
+			pill.style.display = matchesQuery ? 'inline-flex' : 'none';
+			if (query && matchesQuery) visibleCount += 1;
 			highlightTagName(pill, query);
+			namedTagIndex += 1;
 		});
+
+		if (this.expandTagsButton) {
+			const canCollapse = !query && totalNamedTags > DEFAULT_VISIBLE_TAGS;
+			this.expandTagsButton.hidden = !canCollapse;
+			this.expandTagsButton.setAttribute('aria-expanded', String(this.tagsExpanded));
+			this.expandTagsButton.textContent = this.tagsExpanded
+				? '收起标签 ▴'
+				: `展开全部 ${totalNamedTags} 个标签 ▾`;
+		}
+
 		if (this.tagStatus) this.tagStatus.textContent = query ? (visibleCount ? `匹配 ${visibleCount} 个标签` : '未找到匹配的标签') : '';
 	}
 

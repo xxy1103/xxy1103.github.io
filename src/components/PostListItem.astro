@@ -8,6 +8,8 @@ interface Props {
 	titleTag?: 'h2' | 'h3';
 	articleClass?: string;
 	titleClass?: string;
+	badge?: string;
+	badgeClass?: string;
 	excerptClass?: string;
 	showExcerpt?: boolean;
 	excerpt?: string;
@@ -25,6 +27,8 @@ const {
 	titleTag = 'h2',
 	articleClass = 'post-item',
 	titleClass = 'post-title',
+	badge,
+	badgeClass = 'post-badge',
 	excerptClass = 'post-excerpt',
 	showExcerpt = false,
 	excerpt = '',
@@ -42,6 +46,7 @@ const TitleTag = titleTag;
 
 <article class={articleClass}>
 	<TitleTag class={titleClass}>
+		{badge && <span class={badgeClass}>{badge}</span>}
 		<a href={`/blog/${post.id}/`}>{post.data.title}</a>
 		<DraftBadge draft={post.data.draft} />
 	</TitleTag>

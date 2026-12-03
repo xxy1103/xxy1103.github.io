@@ -1,0 +1,587 @@
+/* Material Design 3 (Indigo) shared styles for /tags/ and /tags/[tag]/ */
+
+.archive-card.archive-card-tag {
+	background: var(--md-surface-container-low);
+	border-radius: 28px;
+	border: 1px solid var(--md-outline-variant);
+	box-shadow: 0 2px 12px rgba(var(--shadow-color), 0.04);
+}
+
+.archive-card-tag .section-number {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var(--md-primary-container);
+	color: var(--md-on-primary-container);
+	font-size: 0.78rem;
+	font-weight: 600;
+}
+
+.archive-card-tag .section-title {
+	color: var(--md-on-surface);
+}
+
+.archive-card-tag .intro-text {
+	color: var(--md-on-surface-variant);
+	margin-bottom: 1.5rem;
+}
+
+.tags-workspace {
+	display: flex;
+	flex-direction: column;
+	gap: 1.75rem;
+}
+
+/* Back Link (tag detail page) */
+.back-btn-container {
+	margin-bottom: -0.5rem;
+}
+
+.back-link {
+	position: relative;
+	overflow: hidden;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	height: 36px;
+	padding: 0 1rem;
+	border-radius: 999px;
+	background: var(--md-surface-container);
+	color: var(--md-on-surface-variant);
+	border: 1px solid var(--md-outline-variant);
+	text-decoration: none;
+	font-size: 0.85rem;
+	font-weight: 500;
+	transition:
+		background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+		color 0.2s cubic-bezier(0.2, 0, 0, 1),
+		border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+		transform 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.back-link:hover {
+	background: var(--md-secondary-container);
+	color: var(--md-on-secondary-container);
+	border-color: transparent;
+}
+
+/* M3 Surface Container Control Panel */
+.tags-control-panel {
+	background: var(--md-surface-container);
+	border-radius: 24px;
+	padding: 1.4rem 1.6rem;
+	display: flex;
+	flex-direction: column;
+	gap: 1.15rem;
+}
+
+/* M3 Pill Search Bar */
+.search-box-wrapper {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	width: 100%;
+	max-width: 560px;
+	margin: 0 auto;
+}
+
+.search-box {
+	position: relative;
+	display: flex;
+	align-items: center;
+	width: 100%;
+}
+
+.search-box input {
+	width: 100%;
+	height: 48px;
+	padding: 0 3rem 0 2.9rem;
+	border-radius: 999px;
+	border: 1.5px solid transparent;
+	background: var(--md-surface-container-highest);
+	color: var(--md-on-surface);
+	font-size: 0.95rem;
+	outline: none;
+	box-sizing: border-box;
+	transition:
+		background-color 0.22s cubic-bezier(0.2, 0, 0, 1),
+		border-color 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.search-box input::placeholder {
+	color: var(--md-on-surface-variant);
+	opacity: 0.82;
+}
+
+.search-box input:focus {
+	background: var(--md-surface-container-low);
+	border-color: var(--md-primary);
+}
+
+.search-icon {
+	position: absolute;
+	left: 1rem;
+	width: 1.15rem;
+	height: 1.15rem;
+	color: var(--md-on-surface-variant);
+	pointer-events: none;
+	transition: color 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.search-box input:focus + .search-icon {
+	color: var(--md-primary);
+}
+
+.clear-btn {
+	position: absolute;
+	right: 0.65rem;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	border: none;
+	background: var(--md-surface-container);
+	color: var(--md-on-surface-variant);
+	border-radius: 999px;
+	cursor: pointer;
+	padding: 0;
+	transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.clear-btn:hover {
+	background: var(--md-secondary-container);
+	color: var(--md-on-secondary-container);
+}
+
+.tag-search-status {
+	min-height: 1.1rem;
+	margin: 0;
+	text-align: center;
+	color: var(--md-on-surface-variant);
+	font-size: 0.78rem;
+}
+
+/* Chips Header */
+.chips-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+}
+
+.chips-header-meta {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+}
+
+.chips-title {
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--md-on-surface-variant);
+	letter-spacing: 0.02em;
+}
+
+.tags-count-badge {
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: var(--md-on-surface-variant);
+	background: var(--md-surface-container-high);
+	padding: 2px 10px;
+	border-radius: 999px;
+}
+
+.tags-expand-btn {
+	border: none;
+	background: transparent;
+	color: var(--md-primary);
+	font-size: 0.82rem;
+	font-weight: 600;
+	padding: 0.35rem 0.75rem;
+	border-radius: 999px;
+	cursor: pointer;
+	transition: background-color 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tags-expand-btn:hover {
+	background: color-mix(in srgb, var(--md-primary) 10%, transparent);
+}
+
+/* Uniform M3 Filter Chips */
+.tags-cloud {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+.tag-pill {
+	position: relative;
+	overflow: hidden;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	height: 34px;
+	padding: 0 0.85rem;
+	box-sizing: border-box;
+	border-radius: 8px;
+	background: var(--md-surface-container-low);
+	border: 1px solid var(--md-outline-variant);
+	color: var(--md-on-surface-variant);
+	text-decoration: none;
+	font-size: 0.85rem;
+	font-weight: 500;
+	line-height: 1;
+	cursor: pointer;
+	user-select: none;
+	transition:
+		background-color 0.22s cubic-bezier(0.2, 0, 0, 1),
+		border-color 0.22s cubic-bezier(0.2, 0, 0, 1),
+		border-radius 0.22s cubic-bezier(0.2, 0, 0, 1),
+		color 0.22s cubic-bezier(0.2, 0, 0, 1),
+		transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tag-pill::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: currentColor;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tag-pill:hover {
+	color: var(--md-on-surface);
+}
+
+.tag-pill:hover::after {
+	opacity: 0.08;
+}
+
+.tag-pill:active {
+	transform: scale(0.96);
+}
+
+.tag-pill.active-tag {
+	border-radius: 12px;
+	background: var(--md-secondary-container);
+	border-color: transparent;
+	color: var(--md-on-secondary-container);
+	font-weight: 600;
+}
+
+.tag-pill.active-tag::before {
+	content: '✓';
+	font-size: 0.82rem;
+	font-weight: 700;
+}
+
+.tag-hash {
+	color: var(--md-primary);
+	font-weight: 600;
+}
+
+.tag-pill.active-tag .tag-hash {
+	color: var(--md-on-secondary-container);
+}
+
+.tag-name mark {
+	padding: 0 2px;
+	color: var(--md-on-primary-container);
+	background: var(--md-primary-container);
+	border-radius: 3px;
+}
+
+.tag-badge {
+	font-size: 0.72rem;
+	font-weight: 600;
+	line-height: 1.2;
+	padding: 2px 7px;
+	border-radius: 999px;
+	background: var(--md-surface-container-high);
+	color: var(--md-on-surface-variant);
+}
+
+.tag-pill.active-tag .tag-badge {
+	background: var(--md-surface-container-low);
+	color: var(--md-on-secondary-container);
+}
+
+/* Articles Explorer */
+.posts-explorer {
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+}
+
+.explorer-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 0 0.2rem;
+}
+
+.explorer-title {
+	font-size: 1.25rem;
+	font-weight: 700;
+	margin: 0;
+	color: var(--md-on-surface);
+}
+
+.posts-count-badge {
+	font-size: 0.78rem;
+	font-weight: 600;
+	padding: 3px 11px;
+	border-radius: 999px;
+	background: var(--md-primary-container);
+	color: var(--md-on-primary-container);
+}
+
+.article-search-status {
+	margin: -0.35rem 0 0;
+	padding: 0 0.2rem;
+	color: var(--md-on-surface-variant);
+	font-size: 0.8rem;
+	line-height: 1.3;
+}
+
+.article-search-status:empty {
+	display: none;
+}
+
+.tag-posts-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+/* M3 Filled Tonal Post Card */
+.tag-post-item {
+	position: relative;
+	overflow: hidden;
+	padding: 1.3rem 1.5rem;
+	background: var(--md-surface-container);
+	border-radius: 20px;
+	transition:
+		background-color 0.22s cubic-bezier(0.2, 0, 0, 1),
+		transform 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tag-post-item::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: currentColor;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tag-post-item:hover::after {
+	opacity: 0.04;
+}
+
+.tag-post-item:active {
+	transform: scale(0.994);
+}
+
+.tag-post-title {
+	font-size: 1.12rem;
+	font-weight: 700;
+	margin: 0 0 0.45rem 0;
+	line-height: 1.4;
+}
+
+.tag-post-title a {
+	color: var(--md-on-surface);
+	text-decoration: none;
+	transition: color 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tag-post-title a:hover {
+	color: var(--md-primary);
+}
+
+.tag-post-item .search-highlight {
+	color: var(--md-on-primary-container);
+	background: var(--md-primary-container);
+	border-radius: 3px;
+	padding: 0 3px;
+}
+
+.tag-post-excerpt {
+	color: var(--md-on-surface-variant);
+	font-size: 0.9rem;
+	line-height: 1.62;
+	margin: 0 0 0.85rem 0;
+}
+
+.tag-post-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.9rem;
+	font-size: 0.8rem;
+	color: var(--md-on-surface-variant);
+}
+
+.tag-meta-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.tag-meta-item svg {
+	width: 14px;
+	height: 14px;
+	opacity: 0.8;
+}
+
+.post-item-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	margin-left: auto;
+}
+
+.post-item-tag-badge {
+	font-size: 0.72rem;
+	font-weight: 500;
+	background: var(--md-surface-container-high);
+	color: var(--md-on-surface-variant);
+	padding: 2px 9px;
+	border-radius: 999px;
+}
+
+/* M3 Pill Pagination */
+.pagination {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	margin-top: 1.75rem;
+	padding-top: 1.25rem;
+	gap: 0.5rem;
+}
+
+.page-numbers {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.page-btn {
+	position: relative;
+	overflow: hidden;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 999px;
+	border: none;
+	background: var(--md-surface-container);
+	color: var(--md-on-surface);
+	font-size: 0.88rem;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+		color 0.2s cubic-bezier(0.2, 0, 0, 1),
+		transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.page-btn:hover:not(.disabled):not(.active) {
+	background: var(--md-surface-container-highest);
+}
+
+.page-btn:active:not(.disabled) {
+	transform: scale(0.94);
+}
+
+.page-btn.active {
+	background: var(--md-primary);
+	color: var(--md-on-primary);
+	font-weight: 600;
+}
+
+.page-btn.disabled {
+	opacity: 0.35;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+
+.page-ellipsis {
+	color: var(--md-on-surface-variant);
+	padding: 0 0.2rem;
+}
+
+/* Empty State */
+.empty-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 3.5rem 1.5rem;
+	background: var(--md-surface-container);
+	border-radius: 24px;
+	color: var(--md-on-surface-variant);
+	gap: 0.85rem;
+}
+
+.empty-state svg {
+	opacity: 0.65;
+}
+
+.empty-state p {
+	margin: 0;
+	font-size: 0.92rem;
+}
+
+@media (max-width: 720px) {
+	.archive-card.archive-card-tag {
+		border-radius: 0;
+		border-left: none;
+		border-right: none;
+	}
+
+	.tags-control-panel {
+		padding: 1.15rem 1rem;
+		border-radius: 20px;
+	}
+
+	.tag-post-item {
+		padding: 1.1rem 1.15rem;
+		border-radius: 16px;
+	}
+
+	.post-item-tags {
+		width: 100%;
+		margin-left: 0;
+		margin-top: 0.25rem;
+	}
+}
+
+@media (max-width: 480px) {
+	.pagination {
+		gap: 0.35rem;
+		justify-content: flex-start;
+		overflow-x: auto;
+		padding-bottom: 0.4rem;
+	}
+
+	.page-numbers {
+		gap: 0.25rem;
+		flex-shrink: 0;
+	}
+
+	.page-btn {
+		width: 34px;
+		height: 34px;
+		font-size: 0.84rem;
+	}
+}

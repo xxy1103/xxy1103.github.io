@@ -7,7 +7,7 @@
 :root {
 	--header-height: 64px;
 	--anchor-gap: 16px;
-	--layout-card-width: 960px;
+	--layout-card-width: clamp(960px, 68vw, 1180px);
 	--layout-post-width: 1180px;
 	--layout-toc-width: 230px;
 	--layout-post-gap: 36px;
@@ -110,6 +110,23 @@
 	--color-skill-bar-bg: #e0e0e0;
 	--color-gradient-start: #667eea;
 	--color-hobby-gradient: linear-gradient(135deg, #f8f9fa, #e9ecef);
+
+	/* Material Design 3 — Indigo Palette (Light) */
+	--md-surface: #f6f7fb;
+	--md-surface-container-low: #ffffff;
+	--md-surface-container: #eff1f9;
+	--md-surface-container-high: #e7eaf5;
+	--md-surface-container-highest: #dfe3f0;
+	--md-primary: #3949ab;
+	--md-on-primary: #ffffff;
+	--md-primary-container: #dde1ff;
+	--md-on-primary-container: #001159;
+	--md-secondary-container: #dbe1ff;
+	--md-on-secondary-container: #141b4d;
+	--md-on-surface: #191b23;
+	--md-on-surface-variant: #45464f;
+	--md-outline: #767680;
+	--md-outline-variant: #c6c5d0;
 }
 
 /* ═══════════════════════════════════════
@@ -197,6 +214,29 @@
 	--color-skill-bar-bg: #2d3244;
 	--color-gradient-start: #7b8cff;
 	--color-hobby-gradient: linear-gradient(135deg, #1e2230, #252836);
+
+	/* Material Design 3 — Indigo Palette (Dark) */
+	--md-surface: #11131a;
+	--md-surface-container-low: #191c25;
+	--md-surface-container: #1f232e;
+	--md-surface-container-high: #292e3b;
+	--md-surface-container-highest: #343948;
+	--md-primary: #b8c3ff;
+	--md-on-primary: #0c1f75;
+	--md-primary-container: #233591;
+	--md-on-primary-container: #dde1ff;
+	--md-secondary-container: #2c3563;
+	--md-on-secondary-container: #dde1ff;
+	--md-on-surface: #e4e5ef;
+	--md-on-surface-variant: #c5c6d4;
+	--md-outline: #8f909e;
+	--md-outline-variant: #454652;
+}
+
+@media (min-width: 1200px) {
+	:root {
+		--header-height: 0px;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

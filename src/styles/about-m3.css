@@ -1,0 +1,533 @@
+/* Material Design 3 (Indigo) Expressive Bento styles for /about/ */
+
+body[data-page-id='about'] .stats-wrapper {
+	position: relative;
+	z-index: 1;
+	display: flow-root;
+	min-height: 50vh;
+	background-color: var(--md-surface);
+}
+
+body[data-page-id='about'] .about-container {
+	background: var(--md-surface-container-low);
+	border-radius: 28px;
+	border: 1px solid var(--md-outline-variant);
+	box-shadow: 0 2px 12px rgba(var(--shadow-color), 0.04);
+	padding: 2.25rem 2rem;
+	margin-top: calc(var(--hero-overlap) * -1);
+}
+
+body[data-page-id='about'] .section-header {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5em;
+	margin-bottom: 0.45em;
+}
+
+body[data-page-id='about'] .section-number {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var(--md-primary-container);
+	color: var(--md-on-primary-container);
+	font-size: 0.78rem;
+	font-weight: 600;
+}
+
+body[data-page-id='about'] .section-title {
+	font-size: 1.8em;
+	font-weight: bold;
+	margin: 0;
+	color: var(--md-on-surface);
+}
+
+body[data-page-id='about'] .intro-text {
+	color: var(--md-on-surface-variant);
+	margin: 0 0 1.65rem;
+	font-size: 0.92rem;
+	line-height: 1.6;
+}
+
+/* M3 Expressive Bento Grid */
+body[data-page-id='about'] .about-bento {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+/* 1) Hero Identity Banner */
+body[data-page-id='about'] .bento-identity {
+	grid-column: span 12;
+	position: relative;
+	overflow: hidden;
+	border-radius: 24px;
+	padding: 2.25rem;
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--md-primary-container) 48%, var(--md-surface-container)) 0%,
+		var(--md-surface-container) 58%,
+		color-mix(in srgb, var(--md-secondary-container) 32%, var(--md-surface-container)) 100%
+	);
+}
+
+body[data-page-id='about'] .bento-identity::after {
+	content: '';
+	position: absolute;
+	top: -110px;
+	right: -90px;
+	width: 320px;
+	height: 320px;
+	border-radius: 50%;
+	background: radial-gradient(
+		circle,
+		color-mix(in srgb, var(--md-primary) 12%, transparent) 0%,
+		transparent 70%
+	);
+	pointer-events: none;
+}
+
+body[data-page-id='about'] .bento-identity-inner {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: 180px minmax(0, 1fr);
+	gap: 2rem;
+	align-items: center;
+}
+
+body[data-page-id='about'] .profile-media {
+	display: flex;
+	justify-content: center;
+}
+
+body[data-page-id='about'] .avatar {
+	width: 176px;
+	height: 176px;
+	border-radius: 50%;
+	object-fit: cover;
+	display: block;
+	border: 4px solid var(--md-surface-container-low);
+	box-shadow: 0 12px 28px rgba(var(--shadow-color), 0.14);
+}
+
+body[data-page-id='about'] .avatar-placeholder {
+	width: 176px;
+	height: 176px;
+	border-radius: 50%;
+	background: linear-gradient(135deg, var(--md-primary), var(--md-primary-container));
+	color: var(--md-on-primary);
+	display: grid;
+	place-items: center;
+	font-size: 3.6rem;
+	font-weight: 800;
+	border: 4px solid var(--md-surface-container-low);
+	box-shadow: 0 12px 28px rgba(var(--shadow-color), 0.14);
+}
+
+body[data-page-id='about'] .profile-content {
+	min-width: 0;
+}
+
+body[data-page-id='about'] .profile-heading-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 0.6rem;
+}
+
+body[data-page-id='about'] .profile-name {
+	margin: 0;
+	font-size: clamp(1.9rem, 3vw, 2.45rem);
+	font-weight: 800;
+	color: var(--md-on-surface);
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+}
+
+body[data-page-id='about'] .profile-location-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.3rem 0.78rem;
+	border-radius: 999px;
+	background: var(--md-surface-container-low);
+	border: 1px solid var(--md-outline-variant);
+	color: var(--md-on-surface-variant);
+	font-size: 0.8rem;
+	font-weight: 500;
+}
+
+body[data-page-id='about'] .profile-location-pill svg {
+	width: 13px;
+	height: 13px;
+	color: var(--md-primary);
+}
+
+body[data-page-id='about'] .profile-title-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.35rem 0.9rem;
+	border-radius: 999px;
+	background: var(--md-primary-container);
+	color: var(--md-on-primary-container);
+	font-size: 0.86rem;
+	font-weight: 600;
+}
+
+body[data-page-id='about'] .profile-bio-quote {
+	border-left: 3px solid var(--md-primary);
+	padding-left: 0.9rem;
+	color: var(--md-on-surface-variant);
+	font-size: 1rem;
+	line-height: 1.75;
+	margin: 1.1rem 0 1.45rem;
+	max-width: 64ch;
+}
+
+body[data-page-id='about'] .identity-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.65rem;
+}
+
+body[data-page-id='about'] .action-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	height: 40px;
+	padding: 0 1.15rem;
+	border-radius: 999px;
+	text-decoration: none;
+	font-size: 0.86rem;
+	font-weight: 600;
+	transition:
+		background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+		color 0.2s cubic-bezier(0.2, 0, 0, 1),
+		transform 0.18s cubic-bezier(0.2, 0, 0, 1),
+		box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+body[data-page-id='about'] .action-pill svg {
+	width: 16px;
+	height: 16px;
+}
+
+body[data-page-id='about'] .action-pill--filled {
+	background: var(--md-primary);
+	color: var(--md-on-primary);
+}
+
+body[data-page-id='about'] .action-pill--filled:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 6px 16px rgba(var(--shadow-color), 0.16);
+}
+
+body[data-page-id='about'] .action-pill--tonal {
+	background: var(--md-secondary-container);
+	color: var(--md-on-secondary-container);
+}
+
+body[data-page-id='about'] .action-pill--tonal:hover {
+	background: var(--md-primary-container);
+	color: var(--md-on-primary-container);
+	transform: translateY(-1px);
+}
+
+body[data-page-id='about'] .action-pill--outlined {
+	background: var(--md-surface-container-low);
+	color: var(--md-on-surface);
+	border: 1px solid var(--md-outline-variant);
+}
+
+body[data-page-id='about'] .action-pill--outlined:hover {
+	background: var(--md-surface-container-high);
+	transform: translateY(-1px);
+}
+
+/* 2) Focus Topics Card */
+body[data-page-id='about'] .bento-topics {
+	grid-column: span 7;
+	border-radius: 24px;
+	padding: 1.6rem 1.7rem;
+	background: var(--md-surface-container);
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+body[data-page-id='about'] .bento-card-header {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+body[data-page-id='about'] .bento-eyebrow {
+	display: inline-flex;
+	align-self: flex-start;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var(--md-surface-container-high);
+	color: var(--md-primary);
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+body[data-page-id='about'] .bento-card-title {
+	margin: 0;
+	font-size: 1.18rem;
+	font-weight: 700;
+	color: var(--md-on-surface);
+}
+
+body[data-page-id='about'] .bento-card-subtitle {
+	margin: 0;
+	font-size: 0.84rem;
+	color: var(--md-on-surface-variant);
+}
+
+body[data-page-id='about'] .topic-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.55rem;
+}
+
+body[data-page-id='about'] .topic-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	height: 36px;
+	padding: 0 0.9rem;
+	border-radius: 12px;
+	background: var(--md-surface-container-low);
+	border: 1px solid var(--md-outline-variant);
+	color: var(--md-on-surface-variant);
+	text-decoration: none;
+	font-size: 0.84rem;
+	font-weight: 500;
+	transition:
+		background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+		border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+		color 0.2s cubic-bezier(0.2, 0, 0, 1),
+		transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+}
+
+body[data-page-id='about'] .topic-chip:hover {
+	background: var(--md-surface-container-highest);
+	color: var(--md-on-surface);
+	transform: translateY(-1px);
+}
+
+body[data-page-id='about'] .topic-chip--featured {
+	background: var(--md-secondary-container);
+	border-color: transparent;
+	color: var(--md-on-secondary-container);
+	font-weight: 600;
+}
+
+body[data-page-id='about'] .topic-chip--featured:hover {
+	background: var(--md-primary-container);
+	color: var(--md-on-primary-container);
+}
+
+body[data-page-id='about'] .topic-chip-count {
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: var(--md-surface-container-high);
+	color: var(--md-on-surface-variant);
+	font-size: 0.72rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+body[data-page-id='about'] .topic-chip--featured .topic-chip-count {
+	background: var(--md-surface-container-low);
+	color: var(--md-on-secondary-container);
+}
+
+/* 3) Writing Snapshot Accent Card */
+body[data-page-id='about'] .bento-snapshot {
+	grid-column: span 5;
+	border-radius: 24px;
+	padding: 1.6rem 1.7rem;
+	background: var(--md-primary-container);
+	color: var(--md-on-primary-container);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 1.15rem;
+}
+
+body[data-page-id='about'] .snapshot-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+body[data-page-id='about'] .snapshot-title {
+	margin: 0;
+	font-size: 1.18rem;
+	font-weight: 700;
+	color: var(--md-on-primary-container);
+}
+
+body[data-page-id='about'] .snapshot-since-pill {
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--md-surface-container-low) 70%, transparent);
+	color: var(--md-on-primary-container);
+	font-size: 0.76rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+body[data-page-id='about'] .snapshot-metrics {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+}
+
+body[data-page-id='about'] .snapshot-metric-tile {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	background: color-mix(in srgb, var(--md-surface-container-low) 60%, transparent);
+	border-radius: 16px;
+	padding: 0.75rem 0.95rem;
+}
+
+body[data-page-id='about'] .snapshot-metric-label {
+	font-size: 0.84rem;
+	font-weight: 500;
+	opacity: 0.88;
+}
+
+body[data-page-id='about'] .snapshot-metric-value {
+	font-size: 1.05rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+body[data-page-id='about'] .snapshot-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	align-self: flex-start;
+	color: var(--md-on-primary-container);
+	text-decoration: none;
+	font-size: 0.86rem;
+	font-weight: 700;
+	padding: 0.35rem 0.75rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--md-surface-container-low) 45%, transparent);
+	transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+body[data-page-id='about'] .snapshot-link:hover {
+	background: var(--md-surface-container-low);
+	transform: translateX(2px);
+}
+
+/* 4) Connect & Site Strip */
+body[data-page-id='about'] .bento-connect {
+	grid-column: span 12;
+	border-radius: 22px;
+	padding: 1.25rem 1.6rem;
+	background: var(--md-surface-container);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+body[data-page-id='about'] .connect-info-group,
+body[data-page-id='about'] .connect-links-group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.65rem;
+}
+
+body[data-page-id='about'] .connect-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.4rem 0.85rem;
+	border-radius: 999px;
+	background: var(--md-surface-container-low);
+	border: 1px solid var(--md-outline-variant);
+	color: var(--md-on-surface-variant);
+	text-decoration: none;
+	font-size: 0.82rem;
+	font-weight: 500;
+	transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+body[data-page-id='about'] a.connect-chip:hover {
+	background: var(--md-secondary-container);
+	color: var(--md-on-secondary-container);
+	border-color: transparent;
+}
+
+body[data-page-id='about'] .connect-chip svg {
+	width: 14px;
+	height: 14px;
+	color: var(--md-primary);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+	body[data-page-id='about'] .bento-topics,
+	body[data-page-id='about'] .bento-snapshot {
+		grid-column: span 12;
+	}
+
+	body[data-page-id='about'] .bento-identity-inner {
+		grid-template-columns: 1fr;
+		gap: 1.4rem;
+		text-align: center;
+	}
+
+	body[data-page-id='about'] .profile-heading-row,
+	body[data-page-id='about'] .identity-actions {
+		justify-content: center;
+	}
+
+	body[data-page-id='about'] .profile-bio-quote {
+		border-left: none;
+		padding-left: 0;
+		margin-left: auto;
+		margin-right: auto;
+	}
+}
+
+@media (max-width: 720px) {
+	body[data-page-id='about'] .about-container {
+		padding: 1.4rem 1.1rem;
+		border-radius: 0;
+		border-left: none;
+		border-right: none;
+	}
+
+	body[data-page-id='about'] .bento-identity {
+		padding: 1.5rem 1.25rem;
+		border-radius: 20px;
+	}
+
+	body[data-page-id='about'] .avatar,
+	body[data-page-id='about'] .avatar-placeholder {
+		width: min(160px, 48vw);
+		height: min(160px, 48vw);
+		border-radius: 50%;
+	}
+
+	body[data-page-id='about'] .bento-connect {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}

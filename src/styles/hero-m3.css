@@ -1,0 +1,201 @@
+/* Material Design 3 (Indigo) Hero Header styles across all pages */
+
+.hero-header {
+	position: relative;
+	isolation: isolate;
+	z-index: 0;
+	width: 100%;
+	height: 100vh;
+	height: 100dvh;
+	min-height: 520px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #ffffff;
+	overflow: hidden;
+}
+
+.hero-bg {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-position: center;
+	background-size: cover;
+	background-repeat: no-repeat;
+	z-index: 0;
+	transition: transform 0.8s var(--ease-out-expo);
+}
+
+.hero-header.hero-compact {
+	height: 60vh;
+	height: 60dvh;
+	min-height: 360px;
+}
+
+/* compact 模式下背景层保持与主页一致的 100vh 高度，使 cover 按高度约束图片，调整窗口宽度时只裁切而不缩放 */
+.hero-header.hero-compact .hero-bg {
+	height: 100vh;
+	height: 100dvh;
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.hero-overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(0, 0, 0, 0.4);
+	z-index: 1;
+	transition: opacity 0.8s var(--ease-out-expo);
+}
+
+.hero-content {
+	position: relative;
+	z-index: 10;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	max-width: min(900px, 92vw);
+	padding: 2rem 1.5rem;
+	cursor: default;
+	box-sizing: border-box;
+}
+
+.hero-header.hero-compact .hero-content {
+	padding-bottom: 3.25rem;
+}
+
+.hero-title {
+	font-size: clamp(2rem, 4.2vw, 3rem);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	line-height: 1.32;
+	color: #ffffff;
+	text-shadow: 0 4px 24px rgba(10, 14, 34, 0.48);
+	margin: 0;
+}
+
+.hero-header.hero-compact .hero-title {
+	font-size: clamp(1.65rem, 3.4vw, 2.45rem);
+}
+
+.hero-subtitle {
+	display: inline-flex;
+	align-items: center;
+	opacity: 0;
+	margin: 1rem 0 0;
+	padding: 0.42rem 1.2rem;
+	border-radius: 999px;
+	background: rgba(17, 19, 26, 0.38);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	color: rgba(255, 255, 255, 0.92);
+	font-size: 0.95rem;
+	font-weight: 500;
+	letter-spacing: 0.015em;
+	animation: heroFadeInUp 0.9s cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+	animation-delay: 2.5s;
+}
+
+@keyframes heroFadeInUp {
+	0% {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* M3 Glass Scroll-Down Indicator */
+.scroll-down {
+	position: absolute;
+	bottom: 36px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 10;
+	width: 44px;
+	height: 44px;
+	border-radius: 999px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(17, 19, 26, 0.36);
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	color: #ffffff;
+	cursor: pointer;
+	animation: heroFloat 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+	transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.scroll-down:hover {
+	background: rgba(57, 73, 171, 0.52);
+	border-color: rgba(221, 225, 255, 0.45);
+}
+
+@keyframes heroFloat {
+	0%,
+	100% {
+		transform: translateX(-50%) translateY(0);
+	}
+	50% {
+		transform: translateX(-50%) translateY(-7px);
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.hero-header.hero-interactive:has(.hero-content:hover) .hero-bg {
+		transform: scale(1.05);
+	}
+
+	.hero-header.hero-interactive:has(.hero-content:hover) .hero-overlay {
+		opacity: 0.1;
+	}
+}
+
+@media (max-width: 720px) {
+	.hero-header {
+		min-height: 460px;
+	}
+
+	.hero-header.hero-compact {
+		height: 52vh;
+		height: 52dvh;
+		min-height: 260px;
+	}
+
+	.hero-content {
+		padding: 1.25rem 1rem;
+	}
+
+	.hero-header.hero-compact .hero-content {
+		padding-bottom: 2.5rem;
+	}
+
+	.hero-title,
+	.hero-header.hero-compact .hero-title {
+		font-size: clamp(1.3rem, 5.8vw, 1.8rem);
+		line-height: 1.35;
+	}
+
+	.hero-subtitle {
+		padding: 0.34rem 0.95rem;
+		font-size: 0.84rem;
+		margin-top: 0.75rem;
+	}
+
+	.scroll-down {
+		width: 40px;
+		height: 40px;
+		bottom: 28px;
+	}
+}
