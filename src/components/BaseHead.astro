@@ -250,5 +250,47 @@ const fullTitle =
     animation-timing-function: cubic-bezier(0.2, 0.0, 0.0, 1.0);
     z-index: 10;
   }
+
+  /* 移动端使用无缩放轻量渐变并平滑过渡 Hero 高度，避免触屏切页闪屏 */
+  @keyframes md3MobileSlideOut {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+  }
+
+  @keyframes md3MobileSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 900px) {
+    ::view-transition-old(page-content) {
+      animation: md3MobileSlideOut 0.18s cubic-bezier(0.3, 0.0, 0.8, 0.15) forwards;
+    }
+
+    ::view-transition-new(page-content) {
+      animation: md3MobileSlideIn 0.28s cubic-bezier(0.05, 0.7, 0.1, 1.0) forwards;
+    }
+
+    ::view-transition-old(hero),
+    ::view-transition-new(hero) {
+      object-fit: cover;
+    }
+
+    ::view-transition-old(hero) {
+      animation: md3FadeOut 0.28s ease forwards;
+    }
+  }
   
 </style>

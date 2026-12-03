@@ -521,12 +521,16 @@ header.site-header .internal-links a.active {
 	.mobile-nav-overlay {
 		position: fixed;
 		inset: 64px 0 0 0;
-		background: rgba(17, 19, 26, 0.42);
-		backdrop-filter: blur(3px);
+		background: rgba(17, 19, 26, 0.45);
 		opacity: 0;
 		visibility: hidden;
 		pointer-events: none;
 		transition: opacity 0.25s ease, visibility 0.25s ease;
+	}
+
+	header.site-header.mobile-menu-instant .mobile-nav-overlay,
+	header.site-header.mobile-menu-instant .mobile-nav-drawer {
+		transition: none !important;
 	}
 
 	.mobile-nav-drawer {

@@ -1208,6 +1208,11 @@ hr {
 }
 
 @media (hover: none) and (pointer: coarse) {
+	a,
+	button {
+		-webkit-tap-highlight-color: transparent;
+	}
+
 	.hover-scale:hover,
 	.tag-link:hover,
 	.home-tag-link:hover,
