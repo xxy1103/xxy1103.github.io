@@ -1,416 +1,306 @@
-// ====== Material Design 3 Emphasized Easing ======
-    // Asymmetric motion: leading edge is faster, trailing edge follows with overshoot
+const MOBILE_BREAKPOINT = 900;
+const DOT_SIZE = 4;
+const INDICATOR_DURATION_MS = 700;
 
-    // MD3 Emphasized Decelerate: used for the leading edge (arrives first)
-    function easeEmphasizedDecel(t: number): number {
-        // cubic-bezier(0.05, 0.7, 0.1, 1.0)
-        return cubicBezier(0.05, 0.7, 0.1, 1.0, t);
-    }
+let headerController: AbortController | null = null;
+let navResizeObserver: ResizeObserver | null = null;
+let activeAnimation: number | null = null;
+let pendingRecalc = false;
+let boundMainContent: HTMLElement | null = null;
+let boundPathname = '';
 
-    // MD3 Emphasized Accelerate: used for the trailing edge (departs with momentum)
-    function easeEmphasizedAccel(t: number): number {
-        // cubic-bezier(0.3, 0.0, 0.8, 0.15)
-        return cubicBezier(0.3, 0.0, 0.8, 0.15, t);
-    }
+function isMobileViewport(): boolean {
+	return window.innerWidth <= MOBILE_BREAKPOINT;
+}
 
-    // Spring-like settle for final dot formation
-    function easeSpringSettle(t: number): number {
-        // Attempt an underdamped spring feel
-        const decay = Math.exp(-6 * t);
-        return 1 - decay * Math.cos(4 * Math.PI * t);
-    }
+function getNormalizedPathname(): string {
+	return window.location.pathname.replace(/\/$/, '') || '/';
+}
 
-    // Attempt solving cubic-bezier (De Casteljau / Newton's method approximation)
-    function cubicBezier(p1x: number, p1y: number, p2x: number, p2y: number, t: number): number {
-        // Using Newton's method to find parameter for given t on x-axis
-        let guessT = t;
-        for (let i = 0; i < 8; i++) {
-            const x = sampleCurve(p1x, p2x, guessT) - t;
-            if (Math.abs(x) < 1e-6) break;
-            const dx = sampleCurveDerivative(p1x, p2x, guessT);
-            if (Math.abs(dx) < 1e-6) break;
-            guessT -= x / dx;
-        }
-        return sampleCurve(p1y, p2y, guessT);
-    }
+function sampleCurve(p1: number, p2: number, t: number): number {
+	return ((1 - 3 * p2 + 3 * p1) * t + (3 * p2 - 6 * p1)) * t * t + 3 * p1 * t;
+}
 
-    function sampleCurve(p1: number, p2: number, t: number): number {
-        return ((1 - 3 * p2 + 3 * p1) * t + (3 * p2 - 6 * p1)) * t * t + 3 * p1 * t;
-    }
+function sampleCurveDerivative(p1: number, p2: number, t: number): number {
+	return 3 * (1 - 3 * p2 + 3 * p1) * t * t + 2 * (3 * p2 - 6 * p1) * t + 3 * p1;
+}
 
-    function sampleCurveDerivative(p1: number, p2: number, t: number): number {
-        return (3 * (1 - 3 * p2 + 3 * p1)) * t * t + (2 * (3 * p2 - 6 * p1)) * t + 3 * p1;
-    }
+function cubicBezier(p1x: number, p1y: number, p2x: number, p2y: number, t: number): number {
+	let guessT = t;
+	for (let i = 0; i < 8; i++) {
+		const x = sampleCurve(p1x, p2x, guessT) - t;
+		if (Math.abs(x) < 1e-6) break;
+		const dx = sampleCurveDerivative(p1x, p2x, guessT);
+		if (Math.abs(dx) < 1e-6) break;
+		guessT -= x / dx;
+	}
+	return sampleCurve(p1y, p2y, guessT);
+}
 
-    // ====== Animation runner using rAF ======
-    let activeAnimation: number | null = null;
-    let resizeHandler: (() => void) | null = null;
-    let navResizeObserver: ResizeObserver | null = null;
-    let pendingRecalc = false;
-    const MOBILE_BREAKPOINT = 900;
+function easeEmphasizedDecel(t: number): number {
+	return cubicBezier(0.05, 0.7, 0.1, 1.0, t);
+}
 
-    function isMobileViewport() {
-        return window.innerWidth <= MOBILE_BREAKPOINT;
-    }
+function easeEmphasizedAccel(t: number): number {
+	return cubicBezier(0.3, 0.0, 0.8, 0.15, t);
+}
 
-    function animateIndicator(
-        indicator: HTMLElement,
-        fromLeft: number, fromRight: number,
-        toLeft: number, toRight: number,
-        movingRight: boolean,
-        getTargetEdges?: () => { left: number; right: number }
-    ) {
-        if (activeAnimation) cancelAnimationFrame(activeAnimation);
+function easeSpringSettle(t: number): number {
+	return 1 - Math.exp(-6 * t) * Math.cos(4 * Math.PI * t);
+}
 
-        const DURATION = 700; // ms total
-        const startTime = performance.now();
+function getIndicatorEdges(el: HTMLElement, containerRect: DOMRect) {
+	const rect = el.getBoundingClientRect();
+	const center = rect.left + rect.width / 2 - containerRect.left;
+	return { left: center - DOT_SIZE / 2, right: center + DOT_SIZE / 2 };
+}
 
-        // Phase split: leading edge is faster, trailing edge is slower
-        // Leading = the edge moving toward the target direction
-        // Trailing = the edge that follows behind
-        const DOT_SIZE = 4;
+function snapIndicator(indicator: HTMLElement, left: number) {
+	indicator.style.left = `${left}px`;
+	indicator.style.width = `${DOT_SIZE}px`;
+	indicator.style.borderRadius = `${DOT_SIZE}px`;
+}
 
-        function tick(now: number) {
-            const elapsed = now - startTime;
-            const rawT = Math.min(elapsed / DURATION, 1);
-            const target = getTargetEdges ? getTargetEdges() : { left: toLeft, right: toRight };
-            const finalLeft = (target.left + target.right) / 2 - DOT_SIZE / 2;
-            const finalRight = finalLeft + DOT_SIZE;
+function animateIndicator(
+	indicator: HTMLElement,
+	fromLeft: number,
+	fromRight: number,
+	toLeft: number,
+	toRight: number,
+	movingRight: boolean,
+) {
+	if (activeAnimation !== null) cancelAnimationFrame(activeAnimation);
 
-            // Phase 1: Expansion + travel (0 → 0.55)
-            // Phase 2: Contraction to dot (0.55 → 1.0)
-            let currentLeft: number, currentRight: number, radius: number;
+	const startTime = performance.now();
+	const finalLeft = (toLeft + toRight) / 2 - DOT_SIZE / 2;
+	const finalRight = finalLeft + DOT_SIZE;
+	const expandedLeft = movingRight
+		? fromLeft + (toLeft - fromLeft) * easeEmphasizedAccel(1)
+		: fromLeft + (toLeft - fromLeft) * easeEmphasizedDecel(1);
+	const expandedRight = movingRight
+		? fromRight + (toRight - fromRight) * easeEmphasizedDecel(1)
+		: fromRight + (toRight - fromRight) * easeEmphasizedAccel(1);
 
-            if (rawT < 0.55) {
-                // ---- Phase 1: Expand & slide ----
-                const phaseT = rawT / 0.55; // normalize 0→1
+	const tick = (now: number) => {
+		const rawT = Math.min((now - startTime) / INDICATOR_DURATION_MS, 1);
+		let currentLeft: number;
+		let currentRight: number;
+		let radius: number;
 
-                // Leading edge uses decelerate (arrives quickly)
-                const leadingProgress = easeEmphasizedDecel(phaseT);
-                // Trailing edge uses accelerate (leaves slowly, catches up late)
-                const trailingProgress = easeEmphasizedAccel(phaseT);
+		if (rawT < 0.55) {
+			const phaseT = rawT / 0.55;
+			const leadingProgress = easeEmphasizedDecel(phaseT);
+			const trailingProgress = easeEmphasizedAccel(phaseT);
 
-                if (movingRight) {
-                    // Right edge leads, left edge trails
-                    currentRight = fromRight + (target.right - fromRight) * leadingProgress;
-                    currentLeft = fromLeft + (target.left - fromLeft) * trailingProgress;
-                } else {
-                    // Left edge leads, right edge trails
-                    currentLeft = fromLeft + (target.left - fromLeft) * leadingProgress;
-                    currentRight = fromRight + (target.right - fromRight) * trailingProgress;
-                }
+			if (movingRight) {
+				currentRight = fromRight + (toRight - fromRight) * leadingProgress;
+				currentLeft = fromLeft + (toLeft - fromLeft) * trailingProgress;
+			} else {
+				currentLeft = fromLeft + (toLeft - fromLeft) * leadingProgress;
+				currentRight = fromRight + (toRight - fromRight) * trailingProgress;
+			}
 
-                // Dynamic border-radius: more rounded at ends, flatter when stretched
-                const width = currentRight - currentLeft;
-                const maxWidth = movingRight
-                    ? Math.abs(target.right - fromLeft)
-                    : Math.abs(fromRight - target.left);
-                const stretch = Math.min(width / DOT_SIZE, maxWidth / DOT_SIZE);
-                radius = Math.max(2, DOT_SIZE / 2 / Math.pow(stretch, 0.3));
+			const width = currentRight - currentLeft;
+			const maxWidth = movingRight ? Math.abs(toRight - fromLeft) : Math.abs(fromRight - toLeft);
+			const stretch = Math.min(width / DOT_SIZE, maxWidth / DOT_SIZE);
+			radius = Math.max(2, DOT_SIZE / 2 / Math.pow(stretch, 0.3));
+		} else {
+			const phaseT = (rawT - 0.55) / 0.45;
+			const springT = easeSpringSettle(phaseT);
+			currentLeft = expandedLeft + (finalLeft - expandedLeft) * springT;
+			currentRight = expandedRight + (finalRight - expandedRight) * springT;
+			radius = 2 + (DOT_SIZE / 2 - 2) * springT;
+		}
 
-            } else {
-                // ---- Phase 2: Settle into dot with spring ----
-                const phaseT = (rawT - 0.55) / 0.45; // normalize 0→1
-                const springT = easeSpringSettle(phaseT);
+		indicator.style.left = `${currentLeft}px`;
+		indicator.style.width = `${Math.max(currentRight - currentLeft, 2)}px`;
+		indicator.style.borderRadius = `${radius}px`;
 
-                // Edges converge from expanded position to final dot
-                const expandedLeft = movingRight
-                    ? fromLeft + (target.left - fromLeft) * easeEmphasizedAccel(1)
-                    : fromLeft + (target.left - fromLeft) * easeEmphasizedDecel(1);
-                const expandedRight = movingRight
-                    ? fromRight + (target.right - fromRight) * easeEmphasizedDecel(1)
-                    : fromRight + (target.right - fromRight) * easeEmphasizedAccel(1);
+		if (rawT < 1) {
+			activeAnimation = requestAnimationFrame(tick);
+			return;
+		}
 
-                currentLeft = expandedLeft + (finalLeft - expandedLeft) * springT;
-                currentRight = expandedRight + (finalRight - expandedRight) * springT;
+		snapIndicator(indicator, finalLeft);
+		activeAnimation = null;
+		if (pendingRecalc) {
+			pendingRecalc = false;
+			requestAnimationFrame(() => syncHeaderState(false));
+		}
+	};
 
-                // Radius returns to circle
-                radius = 2 + (DOT_SIZE / 2 - 2) * springT;
-            }
+	activeAnimation = requestAnimationFrame(tick);
+}
 
-            // Apply styles — use left + width for positioning
-            const width = Math.max(currentRight - currentLeft, 2);
-            indicator.style.left = `${currentLeft}px`;
-            indicator.style.width = `${width}px`;
-            indicator.style.borderRadius = `${radius}px`;
+function syncHeaderState(allowAnimate = true) {
+	const header = document.querySelector('header');
+	if (!header) return;
 
-            if (rawT < 1) {
-                activeAnimation = requestAnimationFrame(tick);
-            } else {
-                // Ensure final state is exact
-                indicator.style.left = `${finalLeft}px`;
-                indicator.style.width = `${DOT_SIZE}px`;
-                indicator.style.borderRadius = `${DOT_SIZE / 2}px`;
-                activeAnimation = null;
-                if (pendingRecalc) {
-                    pendingRecalc = false;
-                    scheduleHeaderUpdate();
-                }
-            }
-        }
+	const pathname = getNormalizedPathname();
+	const desktopLinks = document.querySelectorAll<HTMLAnchorElement>('.internal-links a');
+	const mobileLinks = document.querySelectorAll<HTMLAnchorElement>('.mobile-nav-link');
 
-        activeAnimation = requestAnimationFrame(tick);
-    }
+	const syncLinks = (links: NodeListOf<HTMLAnchorElement>) => {
+		let previous: HTMLAnchorElement | null = null;
+		let current: HTMLAnchorElement | null = null;
+		links.forEach((link) => {
+			const href = link.getAttribute('href') || '';
+			const isActive = href === '/'
+				? pathname === '/'
+				: pathname === href || pathname.startsWith(`${href}/`);
+			if (link.classList.contains('active') && !isActive) previous = link;
+			if (isActive) current = link;
+			link.classList.toggle('active', isActive);
+		});
+		return { previous, current };
+	};
 
-    // ====== Header state management ======
-    function updateHeaderState() {
-        const header = document.querySelector('header');
-        const indicator = document.getElementById('nav-indicator') as HTMLElement | null;
-        const desktopLinks = document.querySelectorAll('.internal-links a') as NodeListOf<HTMLAnchorElement>;
-        const mobileLinks = document.querySelectorAll('.mobile-nav-link') as NodeListOf<HTMLAnchorElement>;
-        if (!header) return;
+	const { previous, current } = syncLinks(desktopLinks);
+	syncLinks(mobileLinks);
 
-        // --- 1. Update active class based on current URL ---
-        const pathname = window.location.pathname.replace(/\/$/, '') || '/';
+	const indicator = document.getElementById('nav-indicator');
+	if (!indicator || desktopLinks.length === 0 || isMobileViewport() || !current || !indicator.parentElement) {
+		if (indicator) indicator.style.opacity = '0';
+		return;
+	}
 
-        const syncActiveState = (links: NodeListOf<HTMLAnchorElement>) => {
-            let oldActive: HTMLAnchorElement | null = null;
-            let newActive: HTMLAnchorElement | null = null;
+	indicator.style.opacity = '1';
+	const containerRect = indicator.parentElement.getBoundingClientRect();
+	const targetEdges = getIndicatorEdges(current, containerRect);
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            links.forEach((link) => {
-                const href = link.getAttribute('href') || '';
-                const isActive = href === '/'
-                    ? pathname === '/'
-                    : pathname === href || pathname.startsWith(href + '/');
+	if (allowAnimate && !reducedMotion && previous && previous !== current) {
+		const oldEdges = getIndicatorEdges(previous, containerRect);
+		pendingRecalc = false;
+		animateIndicator(
+			indicator,
+			oldEdges.left,
+			oldEdges.right,
+			targetEdges.left,
+			targetEdges.right,
+			targetEdges.left > oldEdges.left,
+		);
+	} else if (activeAnimation !== null) {
+		pendingRecalc = true;
+	} else {
+		pendingRecalc = false;
+		snapIndicator(indicator, targetEdges.left);
+	}
+}
 
-                if (link.classList.contains('active') && !isActive) oldActive = link;
-                if (isActive) newActive = link;
-                link.classList.toggle('active', isActive);
-            });
+function bindStickyHeader(header: HTMLElement, mainContent: HTMLElement | null, signal: AbortSignal) {
+	if (!header.classList.contains('transparent') || !mainContent) return;
+	const onScroll = () => {
+		header.classList.toggle('scrolled', mainContent.scrollTop > 50);
+	};
+	onScroll();
+	mainContent.addEventListener('scroll', onScroll, { passive: true, signal });
+}
 
-            return { oldActive, newActive };
-        };
+function bindThemeToggle(signal: AbortSignal) {
+	const toggle = document.getElementById('theme-toggle');
+	if (!toggle) return;
 
-        const desktopState = syncActiveState(desktopLinks);
-        syncActiveState(mobileLinks);
+	toggle.addEventListener('click', () => {
+		const html = document.documentElement;
+		const applyTheme = () => {
+			const current = html.getAttribute('data-theme') || 'light';
+			const next = current === 'dark' ? 'light' : 'dark';
+			html.setAttribute('data-theme', next);
+			localStorage.setItem('theme', next);
+		};
 
-        // --- 2. Animate the indicator (desktop only) ---
-        if (!indicator || desktopLinks.length === 0 || isMobileViewport()) {
-            if (indicator) indicator.style.opacity = '0';
-        } else {
-            const { oldActive, newActive } = desktopState;
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const startViewTransition = (document as Document & {
+			startViewTransition?: (updateCallback: () => void) => { finished: Promise<void> };
+		}).startViewTransition?.bind(document);
 
-            if (!newActive) {
-                indicator.style.opacity = '0';
-            } else {
-                indicator.style.opacity = '1';
-                const container = indicator.parentElement!;
-                const getEdges = (el: HTMLElement) => {
-                    const containerRect = container.getBoundingClientRect();
-                    const r = el.getBoundingClientRect();
-                    const center = r.left + r.width / 2 - containerRect.left;
-                    return { left: center - 2, right: center + 2 };
-                };
+		if (!startViewTransition || reducedMotion) {
+			applyTheme();
+			return;
+		}
 
-                const targetEdges = getEdges(newActive);
-                if (oldActive && oldActive !== newActive) {
-                    const oldEdges = getEdges(oldActive);
-                    const movingRight = targetEdges.left > oldEdges.left;
+		html.setAttribute('data-theme-transition', 'true');
+		try {
+			const transition = startViewTransition(applyTheme);
+			void transition.finished.finally(() => {
+				html.removeAttribute('data-theme-transition');
+			});
+		} catch {
+			html.removeAttribute('data-theme-transition');
+			applyTheme();
+		}
+	}, { signal });
+}
 
-                    pendingRecalc = false;
-                    animateIndicator(
-                        indicator,
-                        oldEdges.left,
-                        oldEdges.right,
-                        targetEdges.left,
-                        targetEdges.right,
-                        movingRight,
-                        () => getEdges(newActive)
-                    );
-                } else if (activeAnimation) {
-                    pendingRecalc = true;
-                } else {
-                    pendingRecalc = false;
-                    indicator.style.left = `${targetEdges.left}px`;
-                    indicator.style.width = '4px';
-                    indicator.style.borderRadius = '4px';
-                }
-            }
-        }
+function bindMobileMenu(header: HTMLElement, signal: AbortSignal) {
+	const menuBtn = document.getElementById('mobile-menu-btn') as HTMLButtonElement | null;
+	const overlay = document.getElementById('mobile-nav-overlay');
+	const drawer = document.getElementById('mobile-nav-drawer');
+	if (!menuBtn || !overlay || !drawer) return;
 
-        // --- 3. Sticky header scroll logic ---
-        if (header.classList.contains('transparent')) {
-            const mainContent = document.getElementById('main-content');
-            if (!mainContent) return;
+	const setOpen = (open: boolean) => {
+		const nextOpen = open && isMobileViewport();
+		header.classList.toggle('mobile-menu-open', nextOpen);
+		document.body.classList.toggle('mobile-menu-open', nextOpen);
+		menuBtn.setAttribute('aria-expanded', String(nextOpen));
+		overlay.setAttribute('aria-hidden', String(!nextOpen));
+		drawer.setAttribute('aria-hidden', String(!nextOpen));
+	};
 
-            const onScroll = () => {
-                if (mainContent.scrollTop > 50) {
-                    header.classList.add('scrolled');
-                } else {
-                    header.classList.remove('scrolled');
-                }
-            };
+	menuBtn.addEventListener('click', () => setOpen(!header.classList.contains('mobile-menu-open')), { signal });
+	overlay.addEventListener('click', () => setOpen(false), { signal });
+	window.addEventListener('resize', () => {
+		if (!isMobileViewport()) setOpen(false);
+	}, { signal });
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape') setOpen(false);
+	}, { signal });
+	document.querySelectorAll<HTMLAnchorElement>('.mobile-nav-link').forEach((link) => {
+		link.addEventListener('click', () => setOpen(false), { signal });
+	});
 
-            onScroll();
-            if ((mainContent as any).__scrollHandler) {
-                mainContent.removeEventListener('scroll', (mainContent as any).__scrollHandler);
-            }
+	setOpen(false);
+}
 
-            (mainContent as any).__scrollHandler = onScroll;
-            mainContent.addEventListener('scroll', onScroll, { passive: true });
-        }
-    }
+function setupHeader() {
+	const header = document.querySelector('header');
+	if (!header) return;
 
-    function scheduleHeaderUpdate() {
-        requestAnimationFrame(() => updateHeaderState());
-    }
+	const mainContent = document.getElementById('main-content');
+	const pathname = getNormalizedPathname();
+	if (mainContent === boundMainContent && pathname === boundPathname && headerController) {
+		return;
+	}
 
-    // ====== Theme Toggle ======
-    function initThemeToggle() {
-        const toggle = document.getElementById('theme-toggle');
-        if (!toggle) return;
+	headerController?.abort();
+	headerController = new AbortController();
+	const { signal } = headerController;
+	boundMainContent = mainContent;
+	boundPathname = pathname;
 
-        // Remove old listener to prevent stacking (due to transition:persist)
-        if ((toggle as any).__themeHandler) {
-            toggle.removeEventListener('click', (toggle as any).__themeHandler);
-        }
+	bindThemeToggle(signal);
+	bindMobileMenu(header, signal);
+	bindStickyHeader(header, mainContent, signal);
+	syncHeaderState(true);
 
-        const handler = () => {
-            const html = document.documentElement;
-            const applyTheme = () => {
-                const current = html.getAttribute('data-theme') || 'light';
-                const next = current === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', next);
-                localStorage.setItem('theme', next);
-            };
+	const reposition = () => requestAnimationFrame(() => syncHeaderState(false));
+	window.addEventListener('resize', reposition, { signal });
 
-            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const startViewTransition = (document as Document & {
-                startViewTransition?: (updateCallback: () => void) => { finished: Promise<void> };
-            }).startViewTransition?.bind(document);
+	if ('fonts' in document) {
+		void document.fonts.ready.then(() => {
+			if (!signal.aborted) reposition();
+		});
+	}
 
-            if (!startViewTransition || reducedMotion) {
-                applyTheme();
-                return;
-            }
+	navResizeObserver?.disconnect();
+	navResizeObserver = null;
+	const linksContainer = document.querySelector('.internal-links');
+	if (linksContainer && 'ResizeObserver' in window) {
+		navResizeObserver = new ResizeObserver(reposition);
+		navResizeObserver.observe(linksContainer);
+	}
+}
 
-            html.setAttribute('data-theme-transition', 'true');
-            try {
-                const transition = startViewTransition(applyTheme);
-                void transition.finished.finally(() => {
-                    html.removeAttribute('data-theme-transition');
-                });
-            } catch {
-                html.removeAttribute('data-theme-transition');
-                applyTheme();
-            }
-        };
-
-        (toggle as any).__themeHandler = handler;
-        toggle.addEventListener('click', handler);
-    }
-
-    // ====== Mobile Menu ======
-    function initMobileMenu() {
-        const header = document.querySelector('header');
-        const menuBtn = document.getElementById('mobile-menu-btn') as HTMLButtonElement | null;
-        const overlay = document.getElementById('mobile-nav-overlay');
-        const drawer = document.getElementById('mobile-nav-drawer');
-        const mobileLinks = document.querySelectorAll('.mobile-nav-link') as NodeListOf<HTMLAnchorElement>;
-
-        if (!header || !menuBtn || !overlay || !drawer) return;
-
-        const openMenu = () => {
-            if (!isMobileViewport()) return;
-            header.classList.add('mobile-menu-open');
-            document.body.classList.add('mobile-menu-open');
-            menuBtn.setAttribute('aria-expanded', 'true');
-            overlay.setAttribute('aria-hidden', 'false');
-            drawer.setAttribute('aria-hidden', 'false');
-        };
-
-        const closeMenu = () => {
-            header.classList.remove('mobile-menu-open');
-            document.body.classList.remove('mobile-menu-open');
-            menuBtn.setAttribute('aria-expanded', 'false');
-            overlay.setAttribute('aria-hidden', 'true');
-            drawer.setAttribute('aria-hidden', 'true');
-        };
-
-        const toggleMenu = () => {
-            if (header.classList.contains('mobile-menu-open')) {
-                closeMenu();
-            } else {
-                openMenu();
-            }
-        };
-
-        // Remove old listeners (persist-safe)
-        const menuBtnAny = menuBtn as any;
-        const overlayAny = overlay as any;
-        const windowAny = window as any;
-        const docAny = document as any;
-
-        if (menuBtnAny.__menuToggleHandler) {
-            menuBtn.removeEventListener('click', menuBtnAny.__menuToggleHandler);
-        }
-        if (overlayAny.__menuOverlayHandler) {
-            overlay.removeEventListener('click', overlayAny.__menuOverlayHandler);
-        }
-        if (windowAny.__menuResizeHandler) {
-            window.removeEventListener('resize', windowAny.__menuResizeHandler);
-        }
-        if (docAny.__menuKeyHandler) {
-            document.removeEventListener('keydown', docAny.__menuKeyHandler);
-        }
-
-        menuBtnAny.__menuToggleHandler = toggleMenu;
-        overlayAny.__menuOverlayHandler = closeMenu;
-        windowAny.__menuResizeHandler = () => {
-            if (!isMobileViewport()) {
-                closeMenu();
-            }
-        };
-        docAny.__menuKeyHandler = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                closeMenu();
-            }
-        };
-
-        menuBtn.addEventListener('click', menuBtnAny.__menuToggleHandler);
-        overlay.addEventListener('click', overlayAny.__menuOverlayHandler);
-        window.addEventListener('resize', windowAny.__menuResizeHandler);
-        document.addEventListener('keydown', docAny.__menuKeyHandler);
-
-        mobileLinks.forEach((link) => {
-            const linkAny = link as any;
-            if (linkAny.__menuLinkHandler) {
-                link.removeEventListener('click', linkAny.__menuLinkHandler);
-            }
-            linkAny.__menuLinkHandler = closeMenu;
-            link.addEventListener('click', linkAny.__menuLinkHandler);
-        });
-
-        closeMenu();
-    }
-
-    const applyHeaderBehaviors = () => {
-        initThemeToggle();
-        initMobileMenu();
-        updateHeaderState();
-
-        // Recalculate after fonts load to avoid layout shift offsets
-        if ('fonts' in document) {
-            document.fonts.ready.then(scheduleHeaderUpdate);
-        }
-
-        // Recalculate on resize (avoid stacking listeners due to persist)
-        if (resizeHandler) {
-            window.removeEventListener('resize', resizeHandler);
-        }
-        resizeHandler = () => scheduleHeaderUpdate();
-        window.addEventListener('resize', resizeHandler);
-
-        // Watch nav container size changes (font load, responsive changes)
-        const container = document.querySelector('.internal-links');
-        if (container && 'ResizeObserver' in window) {
-            if (navResizeObserver) {
-                navResizeObserver.disconnect();
-            }
-            navResizeObserver = new ResizeObserver(() => scheduleHeaderUpdate());
-            navResizeObserver.observe(container);
-        }
-    };
-
-    document.addEventListener('astro:page-load', applyHeaderBehaviors);
-    applyHeaderBehaviors();
+document.addEventListener('astro:page-load', setupHeader);
+setupHeader();
