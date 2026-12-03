@@ -39,14 +39,15 @@ const personSchema = {
     <style>
       .stats-wrapper {
         position: relative;
+        z-index: 1;
+        display: flow-root;
         min-height: 50vh;
         background-color: var(--color-bg);
-        transform: translateY(88px);
       }
 
       .about-container {
         background: transparent;
-        transform: translateY(-88px);
+        margin-top: calc(var(--hero-overlap) * -1);
       }
 
       .section-header {

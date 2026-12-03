@@ -25,9 +25,10 @@ const { number, title, intro, variant = 'tag', minHeight = false } = Astro.props
 <style>
 	.archive-section {
 		position: relative;
+		z-index: 1;
+		display: flow-root;
 		min-height: 50vh;
 		background-color: var(--color-bg);
-		transform: translateY(88px);
 	}
 
 	.archive-card {
@@ -38,7 +39,7 @@ const { number, title, intro, variant = 'tag', minHeight = false } = Astro.props
 			0 8px 24px rgba(0, 0, 0, 0.12),
 			0 0 0 1px var(--color-border-subtle);
 		padding: 2em;
-		transform: translateY(-88px);
+		margin-top: calc(var(--hero-overlap) * -1);
 	}
 
 	.archive-card-min-height {
