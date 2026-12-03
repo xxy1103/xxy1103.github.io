@@ -1,0 +1,264 @@
+---
+interface Props {
+  defaultLengthIndex?: number;
+}
+
+const { defaultLengthIndex = 4 } = Astro.props;
+---
+
+<div class="kvc-box" data-kv-compare data-default-idx={defaultLengthIndex}>
+  <div class="kvc-head">
+    <div>
+      <div class="kvc-sub">Anchor A 同规模对比（32 层 · H_q=32 · d=128 · BF16 · B=1）</div>
+      <div class="kvc-title">四种注意力架构 KV Cache 显存占用</div>
+    </div>
+    <div class="kvc-readout">
+      上下文长度 N = <strong data-kvc-n>64K</strong>
+    </div>
+  </div>
+
+  <div class="kvc-slider-wrap">
+    <input type="range" min="0" max="5" step="1" value={defaultLengthIndex} data-kvc-slider aria-label="上下文长度 N" />
+    <div class="kvc-ticks">
+      <span>4K</span><span>8K</span><span>16K</span><span>32K</span><span>64K</span><span>128K</span>
+    </div>
+  </div>
+
+  <div class="kvc-bars" data-kvc-bars>
+    <div class="kvc-row" data-row="mha">
+      <div class="kvc-meta">
+        <span class="kvc-name">MHA <small>(32 KV 头 · 100%)</small></span>
+        <strong class="kvc-val" data-val="mha">32.0 GiB</strong>
+      </div>
+      <div class="kvc-track">
+        <div class="kvc-fill kvc-mha" data-fill="mha" style="width: 40%"></div>
+      </div>
+    </div>
+
+    <div class="kvc-row" data-row="gqa">
+      <div class="kvc-meta">
+        <span class="kvc-name">GQA <small>(8 KV 头 · 25%)</small></span>
+        <strong class="kvc-val" data-val="gqa">8.0 GiB</strong>
+      </div>
+      <div class="kvc-track">
+        <div class="kvc-fill kvc-gqa" data-fill="gqa" style="width: 10%"></div>
+      </div>
+    </div>
+
+    <div class="kvc-row" data-row="mla">
+      <div class="kvc-meta">
+        <span class="kvc-name">MLA <small>(低秩压缩 · 14.1%)</small></span>
+        <strong class="kvc-val" data-val="mla">4.50 GiB</strong>
+      </div>
+      <div class="kvc-track">
+        <div class="kvc-fill kvc-mla" data-fill="mla" style="width: 5.6%"></div>
+      </div>
+    </div>
+
+    <div class="kvc-row" data-row="mqa">
+      <div class="kvc-meta">
+        <span class="kvc-name">MQA <small>(1 KV 头 · 3.1%)</small></span>
+        <strong class="kvc-val" data-val="mqa">1.00 GiB</strong>
+      </div>
+      <div class="kvc-track">
+        <div class="kvc-fill kvc-mqa" data-fill="mqa" style="width: 1.25%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kvc-foot">
+    <span>满刻度对应单卡 80 GiB 显存（仅计入单请求 KV Cache，未含模型权重与激活）</span>
+  </div>
+</div>
+
+<style>
+  .kvc-box {
+    background: #ffffff;
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin: 22px 0;
+    color: #203247;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    box-shadow: 0 3px 14px rgba(32, 50, 71, 0.04);
+  }
+
+  .kvc-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .kvc-sub {
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .kvc-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #203247;
+    margin-top: 2px;
+  }
+
+  .kvc-readout {
+    font-size: 13.5px;
+    color: #475569;
+    background: #f7f9fc;
+    border: 1px solid #e2e8f0;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .kvc-readout strong {
+    color: #2563eb;
+    font-size: 15px;
+  }
+
+  .kvc-slider-wrap {
+    margin-bottom: 16px;
+  }
+
+  .kvc-slider-wrap input[type="range"] {
+    width: 100%;
+    accent-color: #2563eb;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .kvc-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 4px;
+    padding: 0 2px;
+  }
+
+  .kvc-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .kvc-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .kvc-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+  }
+
+  .kvc-name {
+    font-weight: 600;
+    color: #203247;
+  }
+
+  .kvc-name small {
+    font-weight: 400;
+    color: #64748b;
+    font-size: 12px;
+  }
+
+  .kvc-val {
+    font-size: 13.5px;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kvc-track {
+    position: relative;
+    height: 14px;
+    background: #f1f5f9;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+
+  .kvc-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+
+  .kvc-mha { background: #2563eb; }
+  .kvc-mha.is-heavy { background: #dc2626; }
+  .kvc-gqa { background: #0f766e; }
+  .kvc-mla { background: #7c3aed; }
+  .kvc-mqa { background: #c2410c; }
+
+  .kvc-foot {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 11.5px;
+    color: #64748b;
+    text-align: right;
+  }
+</style>
+
+<script>
+  const KVC_LENGTHS = [4, 8, 16, 32, 64, 128];
+  const KVC_RATIOS: Record<string, number> = {
+    mha: 1,
+    gqa: 0.25,
+    mla: 576 / 4096,
+    mqa: 1 / 32,
+  };
+
+  function formatMem(gib: number): string {
+    if (gib >= 1) return `${gib.toFixed(gib >= 10 ? 1 : 2)} GiB`;
+    return `${(gib * 1024).toFixed(0)} MiB`;
+  }
+
+  function initKvCompare(root: HTMLElement) {
+    if (!root || root.dataset.kvcInit === '1') return;
+    root.dataset.kvcInit = '1';
+
+    const slider = root.querySelector<HTMLInputElement>('[data-kvc-slider]');
+    const nOut = root.querySelector<HTMLElement>('[data-kvc-n]');
+    if (!slider || !nOut) return;
+
+    function update() {
+      if (!slider || !nOut) return;
+      const idx = Math.max(0, Math.min(5, Number(slider.value) || 0));
+      const N = KVC_LENGTHS[idx];
+      nOut.textContent = `${N}K`;
+
+      // Anchor A: MHA BF16 = 0.5 GiB per 1K tokens across 32 layers
+      const mhaBaseGiB = N * 0.5;
+
+      Object.entries(KVC_RATIOS).forEach(([key, ratio]) => {
+        const gib = mhaBaseGiB * ratio;
+        const pct = Math.min(100, (gib / 80) * 100);
+        const valEl = root.querySelector<HTMLElement>(`[data-val="${key}"]`);
+        const fillEl = root.querySelector<HTMLElement>(`[data-fill="${key}"]`);
+        if (valEl) valEl.textContent = formatMem(gib);
+        if (fillEl) {
+          fillEl.style.width = `${Math.max(1.2, pct)}%`;
+          if (key === 'mha') {
+            fillEl.classList.toggle('is-heavy', gib >= 32);
+          }
+        }
+      });
+    }
+
+    slider.addEventListener('input', update);
+    update();
+  }
+
+  function bootKvCompare() {
+    document.querySelectorAll<HTMLElement>('[data-kv-compare]').forEach(initKvCompare);
+  }
+
+  bootKvCompare();
+  document.addEventListener('astro:page-load', bootKvCompare);
+</script>

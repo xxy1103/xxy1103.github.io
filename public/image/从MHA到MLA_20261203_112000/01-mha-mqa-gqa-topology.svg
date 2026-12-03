@@ -1,0 +1,334 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="MHA、MQA 与 GQA 投影宽度与头分组拓扑对比图">
+  <defs>
+    <style>
+      .title { font: 700 28px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #203247; }
+      .subtitle { font: 400 16px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+      .card-title { font: 700 22px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #203247; }
+      .card-sub { font: 600 14px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .sec-label { font: 700 14px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #475569; }
+      .mat-label { font: 700 13px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .small-note { font: 400 13px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #64748b; }
+      .head-txt { font: 700 12px "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .metric-big { font: 700 18px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #203247; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="900" fill="#f7f9fc" />
+
+  <!-- Header -->
+  <text x="50" y="54" class="title">MHA → MQA → GQA：投影宽度收缩与头分组拓扑</text>
+  <text x="50" y="84" class="subtitle">MQA 与 GQA 从线性投影 W_K / W_V 源头缩小输出维度，而非先算完 32 份再丢弃；组内多个 Q 头共享同一份 KV</text>
+
+  <!-- ==================== Column 1: MHA ==================== -->
+  <g transform="translate(50, 110)">
+    <rect width="475" height="735" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+    <rect width="475" height="68" rx="16" fill="#eff6ff" />
+    <rect y="52" width="475" height="16" fill="#eff6ff" />
+    <line x1="0" y1="68" x2="475" y2="68" stroke="#bfdbfe" stroke-width="1.2" />
+    <text x="24" y="34" class="card-title">1. MHA（多头注意力）</text>
+    <text x="24" y="56" class="card-sub">8 Q : 8 KV（Anchor A 为 32 Q : 32 KV）</text>
+
+    <!-- Layer 1: Projection Matrices -->
+    <text x="24" y="102" class="sec-label">① 投影矩阵宽度（直接决定生成多少头）</text>
+    <g transform="translate(24, 118)">
+      <!-- W_Q -->
+      <rect x="0" y="0" width="132" height="58" rx="8" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+      <text x="66" y="26" text-anchor="middle" class="mat-label" fill="#1d4ed8">W_Q</text>
+      <text x="66" y="45" text-anchor="middle" class="small-note" fill="#1e40af">[D, 32d]</text>
+
+      <!-- W_K -->
+      <rect x="148" y="0" width="132" height="58" rx="8" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.5" />
+      <text x="214" y="26" text-anchor="middle" class="mat-label" fill="#0f766e">W_K</text>
+      <text x="214" y="45" text-anchor="middle" class="small-note" fill="#115e59">[D, 32d]</text>
+
+      <!-- W_V -->
+      <rect x="296" y="0" width="132" height="58" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5" />
+      <text x="362" y="26" text-anchor="middle" class="mat-label" fill="#c2410c">W_V</text>
+      <text x="362" y="45" text-anchor="middle" class="small-note" fill="#9a3412">[D, 32d]</text>
+
+      <text x="214" y="80" text-anchor="middle" class="small-note">QKV 投影参数（Anchor A）：50.3M</text>
+    </g>
+
+    <line x1="24" y1="218" x2="451" y2="218" stroke="#e2e8f0" stroke-width="1" />
+
+    <!-- Layer 2: Head Wiring -->
+    <text x="24" y="246" class="sec-label">② 头间连线（一对一独占）</text>
+    <g transform="translate(34, 270)">
+      <!-- Wiring lines (8 vertical) -->
+      <g stroke="#94a3b8" stroke-width="2">
+        <line x1="21" y1="42" x2="21" y2="218" />
+        <line x1="73" y1="42" x2="73" y2="218" />
+        <line x1="125" y1="42" x2="125" y2="218" />
+        <line x1="177" y1="42" x2="177" y2="218" />
+        <line x1="229" y1="42" x2="229" y2="218" />
+        <line x1="281" y1="42" x2="281" y2="218" />
+        <line x1="333" y1="42" x2="333" y2="218" />
+        <line x1="385" y1="42" x2="385" y2="218" />
+      </g>
+      <!-- 8 Q heads -->
+      <g>
+        <rect x="0" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="21" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q0</text>
+        <rect x="52" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="73" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q1</text>
+        <rect x="104" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="125" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q2</text>
+        <rect x="156" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="177" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q3</text>
+        <rect x="208" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="229" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q4</text>
+        <rect x="260" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="281" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q5</text>
+        <rect x="312" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="333" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q6</text>
+        <rect x="364" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="385" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q7</text>
+      </g>
+      <!-- 8 KV pairs -->
+      <g transform="translate(0, 218)">
+        <rect x="0" y="0" width="42" height="28" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+        <text x="21" y="18" text-anchor="middle" class="head-txt" fill="#0f766e">K0</text>
+        <rect x="0" y="32" width="42" height="28" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4" />
+        <text x="21" y="50" text-anchor="middle" class="head-txt" fill="#c2410c">V0</text>
+
+        <rect x="52" y="0" width="42" height="28" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+        <text x="73" y="18" text-anchor="middle" class="head-txt" fill="#0f766e">K1</text>
+        <rect x="52" y="32" width="42" height="28" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4" />
+        <text x="73" y="50" text-anchor="middle" class="head-txt" fill="#c2410c">V1</text>
+
+        <rect x="104" y="0" width="42" height="28" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+        <text x="125" y="18" text-anchor="middle" class="head-txt" fill="#0f766e">K2</text>
+        <rect x="104" y="32" width="42" height="28" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4" />
+        <text x="125" y="50" text-anchor="middle" class="head-txt" fill="#c2410c">V2</text>
+
+        <rect x="156" y="0" width="42" height="28" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+        <text x="177" y="18" text-anchor="middle" class="head-txt" fill="#0f766e">K3</text>
+        <rect x="156" y="32" width="42" height="28" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4" />
+        <text x="177" y="50" text-anchor="middle" class="head-txt" fill="#c2410c">V3</text>
+
+        <rect x="208" y="0" width="42" height="28" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+        <text x="229" y="18" text-anchor="middle" class="head-txt" fill="#0f766e">K4</text>
+        <rect x="208" y="32" width="42" height="28" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4" />
+        <text x="229" y="50" text-anchor="middle" class="head-txt" fill="#c2410c">V4</text>
+
+        <rect x="260" y="0" width="42" height="28" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+        <text x="281" y="18" text-anchor="middle" class="head-txt" fill="#0f766e">K5</text>
+        <rect x="260" y="32" width="42" height="28" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4" />
+        <text x="281" y="50" text-anchor="middle" class="head-txt" fill="#c2410c">V5</text>
+
+        <rect x="312" y="0" width="42" height="28" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+        <text x="333" y="18" text-anchor="middle" class="head-txt" fill="#0f766e">K6</text>
+        <rect x="312" y="32" width="42" height="28" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4" />
+        <text x="333" y="50" text-anchor="middle" class="head-txt" fill="#c2410c">V6</text>
+
+        <rect x="364" y="0" width="42" height="28" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.4" />
+        <text x="385" y="18" text-anchor="middle" class="head-txt" fill="#0f766e">K7</text>
+        <rect x="364" y="32" width="42" height="28" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.4" />
+        <text x="385" y="50" text-anchor="middle" class="head-txt" fill="#c2410c">V7</text>
+      </g>
+    </g>
+
+    <!-- Layer 3: KV Cache Size -->
+    <g transform="translate(24, 588)">
+      <rect width="427" height="122" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+      <text x="16" y="28" class="sec-label">③ KV Cache 体积（Anchor A · 128K）</text>
+      <text x="16" y="56" class="metric-big" fill="#dc2626">100%（64.0 GiB）</text>
+      <rect x="16" y="72" width="395" height="16" rx="8" fill="#e2e8f0" />
+      <rect x="16" y="72" width="395" height="16" rx="8" fill="#2563eb" />
+      <text x="16" y="108" class="small-note">表达能力最强，但显存与 Decode 带宽开销最大</text>
+    </g>
+  </g>
+
+  <!-- ==================== Column 2: MQA ==================== -->
+  <g transform="translate(562, 110)">
+    <rect width="475" height="735" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+    <rect width="475" height="68" rx="16" fill="#fff7ed" />
+    <rect y="52" width="475" height="16" fill="#fff7ed" />
+    <line x1="0" y1="68" x2="475" y2="68" stroke="#fed7aa" stroke-width="1.2" />
+    <text x="24" y="34" class="card-title">2. MQA（多查询注意力）</text>
+    <text x="24" y="56" class="card-sub">8 Q : 1 KV（Anchor A 为 32 Q : 1 KV）</text>
+
+    <!-- Layer 1: Projection Matrices -->
+    <text x="24" y="102" class="sec-label">① 投影矩阵宽度（W_K / W_V 极度收缩）</text>
+    <g transform="translate(24, 118)">
+      <!-- W_Q -->
+      <rect x="0" y="0" width="132" height="58" rx="8" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+      <text x="66" y="26" text-anchor="middle" class="mat-label" fill="#1d4ed8">W_Q</text>
+      <text x="66" y="45" text-anchor="middle" class="small-note" fill="#1e40af">[D, 32d]</text>
+
+      <!-- W_K shrunk -->
+      <rect x="158" y="0" width="22" height="58" rx="5" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.5" />
+      <rect x="180" y="0" width="100" height="58" rx="5" fill="none" stroke="#cbd5e1" stroke-dasharray="4 3" />
+      <text x="169" y="34" text-anchor="middle" class="head-txt" fill="#0f766e">K</text>
+      <text x="230" y="34" text-anchor="middle" class="small-note">[D, 1d]</text>
+
+      <!-- W_V shrunk -->
+      <rect x="296" y="0" width="22" height="58" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5" />
+      <rect x="318" y="0" width="110" height="58" rx="5" fill="none" stroke="#cbd5e1" stroke-dasharray="4 3" />
+      <text x="307" y="34" text-anchor="middle" class="head-txt" fill="#c2410c">V</text>
+      <text x="372" y="34" text-anchor="middle" class="small-note">[D, 1d]</text>
+
+      <text x="214" y="80" text-anchor="middle" class="small-note">QKV 投影参数（Anchor A）：17.8M</text>
+    </g>
+
+    <line x1="24" y1="218" x2="451" y2="218" stroke="#e2e8f0" stroke-width="1" />
+
+    <!-- Layer 2: Head Wiring -->
+    <text x="24" y="246" class="sec-label">② 头间连线（全部 Q 共享唯一 KV）</text>
+    <g transform="translate(34, 270)">
+      <!-- Wiring lines (8 converging to center 203) -->
+      <g stroke="#94a3b8" stroke-width="1.8" fill="none">
+        <path d="M 21 42 C 21 140, 203 120, 203 218" />
+        <path d="M 73 42 C 73 140, 203 120, 203 218" />
+        <path d="M 125 42 C 125 140, 203 120, 203 218" />
+        <path d="M 177 42 C 177 140, 203 120, 203 218" />
+        <path d="M 229 42 C 229 140, 203 120, 203 218" />
+        <path d="M 281 42 C 281 140, 203 120, 203 218" />
+        <path d="M 333 42 C 333 140, 203 120, 203 218" />
+        <path d="M 385 42 C 385 140, 203 120, 203 218" />
+      </g>
+      <!-- 8 Q heads -->
+      <g>
+        <rect x="0" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="21" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q0</text>
+        <rect x="52" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="73" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q1</text>
+        <rect x="104" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="125" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q2</text>
+        <rect x="156" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="177" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q3</text>
+        <rect x="208" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="229" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q4</text>
+        <rect x="260" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="281" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q5</text>
+        <rect x="312" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="333" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q6</text>
+        <rect x="364" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="385" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q7</text>
+      </g>
+      <!-- 1 Shared KV pair -->
+      <g transform="translate(173, 218)">
+        <rect x="0" y="0" width="60" height="28" rx="6" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.8" />
+        <text x="30" y="18" text-anchor="middle" class="head-txt" fill="#0f766e">K0</text>
+        <rect x="0" y="32" width="60" height="28" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.8" />
+        <text x="30" y="50" text-anchor="middle" class="head-txt" fill="#c2410c">V0</text>
+      </g>
+    </g>
+
+    <!-- Layer 3: KV Cache Size -->
+    <g transform="translate(24, 588)">
+      <rect width="427" height="122" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+      <text x="16" y="28" class="sec-label">③ KV Cache 体积（Anchor A · 128K）</text>
+      <text x="16" y="56" class="metric-big" fill="#c2410c">3.1%（2.0 GiB，压缩 32×）</text>
+      <rect x="16" y="72" width="395" height="16" rx="8" fill="#e2e8f0" />
+      <rect x="16" y="72" width="14" height="16" rx="7" fill="#c2410c" />
+      <text x="16" y="108" class="small-note">显存最省，但共享过狠导致表达受限、容易掉点</text>
+    </g>
+  </g>
+
+  <!-- ==================== Column 3: GQA ==================== -->
+  <g transform="translate(1075, 110)">
+    <rect width="475" height="735" rx="16" fill="#ffffff" stroke="#0f766e" stroke-width="2" />
+    <rect width="475" height="68" rx="16" fill="#ecfdf5" />
+    <rect y="52" width="475" height="16" fill="#ecfdf5" />
+    <line x1="0" y1="68" x2="475" y2="68" stroke="#a7f3d0" stroke-width="1.2" />
+    <text x="24" y="34" class="card-title">3. GQA（分组查询注意力）</text>
+    <text x="24" y="56" class="card-sub">8 Q : 2 KV（Anchor A 为 32 Q : 8 KV，每组 4 个 Q）</text>
+
+    <!-- Layer 1: Projection Matrices -->
+    <text x="24" y="102" class="sec-label">① 投影矩阵宽度（适度收缩，兼顾质量）</text>
+    <g transform="translate(24, 118)">
+      <!-- W_Q -->
+      <rect x="0" y="0" width="132" height="58" rx="8" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+      <text x="66" y="26" text-anchor="middle" class="mat-label" fill="#1d4ed8">W_Q</text>
+      <text x="66" y="45" text-anchor="middle" class="small-note" fill="#1e40af">[D, 32d]</text>
+
+      <!-- W_K 1/4 -->
+      <rect x="158" y="0" width="44" height="58" rx="6" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.5" />
+      <rect x="202" y="0" width="78" height="58" rx="5" fill="none" stroke="#cbd5e1" stroke-dasharray="4 3" />
+      <text x="180" y="28" text-anchor="middle" class="head-txt" fill="#0f766e">W_K</text>
+      <text x="241" y="34" text-anchor="middle" class="small-note">[D, 8d]</text>
+
+      <!-- W_V 1/4 -->
+      <rect x="296" y="0" width="44" height="58" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5" />
+      <rect x="340" y="0" width="88" height="58" rx="5" fill="none" stroke="#cbd5e1" stroke-dasharray="4 3" />
+      <text x="318" y="28" text-anchor="middle" class="head-txt" fill="#c2410c">W_V</text>
+      <text x="384" y="34" text-anchor="middle" class="small-note">[D, 8d]</text>
+
+      <text x="214" y="80" text-anchor="middle" class="small-note">QKV 投影参数（Anchor A）：25.2M</text>
+    </g>
+
+    <line x1="24" y1="218" x2="451" y2="218" stroke="#e2e8f0" stroke-width="1" />
+
+    <!-- Layer 2: Head Wiring -->
+    <text x="24" y="246" class="sec-label">② 头间连线（组内 4 个 Q 共享 1 份 KV）</text>
+    <g transform="translate(34, 270)">
+      <!-- Group frames -->
+      <rect x="-8" y="-10" width="212" height="298" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4" />
+      <rect x="208" y="-10" width="206" height="298" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5 4" />
+
+      <!-- Wiring Group 0 -> center 99 -->
+      <g stroke="#0f766e" stroke-width="1.8" fill="none" opacity="0.75">
+        <path d="M 21 42 C 21 135, 99 125, 99 218" />
+        <path d="M 73 42 C 73 135, 99 125, 99 218" />
+        <path d="M 125 42 C 125 135, 99 125, 99 218" />
+        <path d="M 177 42 C 177 135, 99 125, 99 218" />
+      </g>
+      <!-- Wiring Group 1 -> center 307 -->
+      <g stroke="#0f766e" stroke-width="1.8" fill="none" opacity="0.75">
+        <path d="M 229 42 C 229 135, 307 125, 307 218" />
+        <path d="M 281 42 C 281 135, 307 125, 307 218" />
+        <path d="M 333 42 C 333 135, 307 125, 307 218" />
+        <path d="M 385 42 C 385 135, 307 125, 307 218" />
+      </g>
+
+      <!-- 8 Q heads -->
+      <g>
+        <rect x="0" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="21" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q0</text>
+        <rect x="52" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="73" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q1</text>
+        <rect x="104" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="125" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q2</text>
+        <rect x="156" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="177" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q3</text>
+        <rect x="208" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="229" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q4</text>
+        <rect x="260" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="281" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q5</text>
+        <rect x="312" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="333" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q6</text>
+        <rect x="364" y="0" width="42" height="42" rx="7" fill="#dceafe" stroke="#2563eb" stroke-width="1.5" />
+        <text x="385" y="25" text-anchor="middle" class="head-txt" fill="#1d4ed8">Q7</text>
+      </g>
+
+      <!-- 2 Grouped KV pairs -->
+      <g transform="translate(72, 218)">
+        <rect x="0" y="0" width="54" height="28" rx="6" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.8" />
+        <text x="27" y="18" text-anchor="middle" class="head-txt" fill="#0f766e">K0</text>
+        <rect x="0" y="32" width="54" height="28" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.8" />
+        <text x="27" y="50" text-anchor="middle" class="head-txt" fill="#c2410c">V0</text>
+      </g>
+      <g transform="translate(280, 218)">
+        <rect x="0" y="0" width="54" height="28" rx="6" fill="#d9f2e7" stroke="#0f766e" stroke-width="1.8" />
+        <text x="27" y="18" text-anchor="middle" class="head-txt" fill="#0f766e">K1</text>
+        <rect x="0" y="32" width="54" height="28" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="1.8" />
+        <text x="27" y="50" text-anchor="middle" class="head-txt" fill="#c2410c">V1</text>
+      </g>
+    </g>
+
+    <!-- Layer 3: KV Cache Size -->
+    <g transform="translate(24, 588)">
+      <rect width="427" height="122" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+      <text x="16" y="28" class="sec-label">③ KV Cache 体积（Anchor A · 128K）</text>
+      <text x="16" y="56" class="metric-big" fill="#0f766e">25%（16.0 GiB，压缩 4×）</text>
+      <rect x="16" y="72" width="395" height="16" rx="8" fill="#e2e8f0" />
+      <rect x="16" y="72" width="99" height="16" rx="8" fill="#0f766e" />
+      <text x="16" y="108" class="small-note">主流开源模型标配：质量接近 MHA，速度逼近 MQA</text>
+    </g>
+  </g>
+
+  <!-- Footer Note -->
+  <text x="50" y="876" class="small-note">注：投影参数量仅计入 W_Q + W_K + W_V（不含 W_O）；Anchor A 为 D=4096, H_q=32, d=128, L=32, BF16, B=1。</text>
+</svg>
