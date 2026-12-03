@@ -148,34 +148,34 @@ body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post
 }
 
 body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(1) {
-	transition-delay: 0.1s;
+	transition-delay: 0.035s;
 }
 body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(2) {
-	transition-delay: 0.2s;
+	transition-delay: 0.07s;
 }
 body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(3) {
-	transition-delay: 0.3s;
+	transition-delay: 0.105s;
 }
 body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(4) {
-	transition-delay: 0.4s;
+	transition-delay: 0.14s;
 }
 body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(5) {
-	transition-delay: 0.5s;
+	transition-delay: 0.175s;
 }
 body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(6) {
-	transition-delay: 0.6s;
+	transition-delay: 0.21s;
 }
 body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(7) {
-	transition-delay: 0.7s;
+	transition-delay: 0.245s;
 }
 body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(8) {
-	transition-delay: 0.8s;
+	transition-delay: 0.28s;
 }
 body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(9) {
-	transition-delay: 0.9s;
+	transition-delay: 0.315s;
 }
 body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(10) {
-	transition-delay: 1s;
+	transition-delay: 0.35s;
 }
 
 body[data-page-id='home'] .home-posts-list .home-post-item {
@@ -185,9 +185,9 @@ body[data-page-id='home'] .home-posts-list .home-post-item {
 	background: var(--md-surface-container);
 	border-radius: 20px;
 	transition:
-		opacity 0.5s ease-out,
-		transform 0.5s ease-out,
-		background-color 0.22s cubic-bezier(0.2, 0, 0, 1);
+		opacity 0.38s var(--md-motion-emphasized-decel),
+		transform 0.42s var(--md-motion-emphasized-decel),
+		background-color 0.22s var(--md-motion-emphasized);
 }
 
 body[data-page-id='home'] .home-posts-list .home-post-item::after {

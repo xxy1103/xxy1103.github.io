@@ -237,11 +237,11 @@
 	cursor: pointer;
 	user-select: none;
 	transition:
-		background-color 0.22s cubic-bezier(0.2, 0, 0, 1),
-		border-color 0.22s cubic-bezier(0.2, 0, 0, 1),
-		border-radius 0.22s cubic-bezier(0.2, 0, 0, 1),
-		color 0.22s cubic-bezier(0.2, 0, 0, 1),
-		transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+		background-color 0.22s var(--md-motion-emphasized),
+		border-color 0.22s var(--md-motion-emphasized),
+		border-radius 300ms var(--md-motion-spring-fast),
+		color 0.22s var(--md-motion-emphasized),
+		transform 240ms var(--md-motion-spring-fast);
 }
 
 .tag-pill::after {
@@ -267,7 +267,7 @@
 }
 
 .tag-pill.active-tag {
-	border-radius: 12px;
+	border-radius: 999px;
 	background: var(--md-secondary-container);
 	border-color: transparent;
 	color: var(--md-on-secondary-container);

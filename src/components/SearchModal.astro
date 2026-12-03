@@ -87,12 +87,8 @@
 
 <style>
     :root {
-        /* Material Design easing (standard / decelerate / accelerate) */
-        --md-ease-standard: cubic-bezier(0.4, 0.0, 0.2, 1);
-        --md-ease-decelerate: cubic-bezier(0.0, 0.0, 0.2, 1);
-        --md-ease-accelerate: cubic-bezier(0.4, 0.0, 1, 1);
-        --search-enter-duration: 300ms;
-        --search-exit-duration: 320ms;
+        --search-enter-duration: 360ms;
+        --search-exit-duration: 200ms;
     }
 
     .search-modal {
@@ -109,7 +105,7 @@
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        transition: opacity var(--search-exit-duration) var(--md-ease-accelerate),
+        transition: opacity var(--search-exit-duration) var(--md-motion-emphasized-accel),
                     visibility 0s linear var(--search-exit-duration);
     }
 
@@ -117,14 +113,14 @@
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
-        transition: opacity var(--search-enter-duration) var(--md-ease-decelerate);
+        transition: opacity 220ms var(--md-motion-emphasized);
     }
 
     .search-modal.closing {
         opacity: 0;
         visibility: visible;
         pointer-events: none;
-        transition: opacity var(--search-exit-duration) var(--md-ease-accelerate);
+        transition: opacity var(--search-exit-duration) var(--md-motion-emphasized-accel);
     }
 
     .search-overlay {
@@ -133,20 +129,20 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0, 0, 0, 0.5);
+        background: rgba(17, 19, 26, 0.5);
         backdrop-filter: blur(4px);
         opacity: 0;
-        transition: opacity var(--search-exit-duration) var(--md-ease-accelerate);
+        transition: opacity var(--search-exit-duration) var(--md-motion-emphasized-accel);
     }
 
     .search-modal.active .search-overlay {
         opacity: 1;
-        transition: opacity var(--search-enter-duration) var(--md-ease-decelerate);
+        transition: opacity 240ms var(--md-motion-emphasized);
     }
 
     .search-modal.closing .search-overlay {
         opacity: 0;
-        transition: opacity var(--search-exit-duration) var(--md-ease-accelerate);
+        transition: opacity var(--search-exit-duration) var(--md-motion-emphasized-accel);
     }
 
     .search-container {
@@ -155,42 +151,43 @@
         max-width: 680px;
         max-height: 85vh;
         margin: 0 1em;
-        background: var(--color-search-bg);
-        border-radius: 12px;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        background: var(--md-surface-container-low);
+        border: 1px solid var(--md-outline-variant);
+        border-radius: 28px;
+        box-shadow: 0 24px 64px -12px rgba(var(--shadow-color), 0.28);
         display: flex;
         flex-direction: column;
         /* Exit State */
-        transform: translateY(-18px) scale(0.98);
+        transform: translateY(-14px) scale(0.92);
         opacity: 0;
         transition:
-            transform var(--search-exit-duration) var(--md-ease-accelerate),
-            opacity var(--search-exit-duration) var(--md-ease-accelerate);
+            transform var(--search-exit-duration) var(--md-motion-emphasized-accel),
+            opacity var(--search-exit-duration) var(--md-motion-emphasized-accel);
         overflow: hidden;
         will-change: transform, opacity;
     }
 
     .search-modal.active .search-container {
-        /* Entrance State */
+        /* Entrance State (M3 Container Transform with Spatial Spring) */
         transform: translateY(0) scale(1);
         opacity: 1;
         transition:
-            transform var(--search-enter-duration) var(--md-ease-decelerate),
-            opacity 260ms var(--md-ease-standard);
+            transform var(--search-enter-duration) var(--md-motion-spring-spatial),
+            opacity 200ms var(--md-motion-emphasized);
     }
 
     .search-modal.closing .search-container {
-        transform: translateY(-12px) scale(0.99);
+        transform: translateY(-10px) scale(0.95);
         opacity: 0;
         transition:
-            transform var(--search-exit-duration) var(--md-ease-accelerate),
-            opacity var(--search-exit-duration) var(--md-ease-accelerate);
+            transform var(--search-exit-duration) var(--md-motion-emphasized-accel),
+            opacity var(--search-exit-duration) var(--md-motion-emphasized-accel);
     }
 
     .search-header {
-        padding: 1.25em;
-        border-bottom: 1px solid var(--color-border);
-        background: var(--color-search-bg);
+        padding: 1.15rem 1.25rem;
+        border-bottom: 1px solid var(--md-outline-variant);
+        background: var(--md-surface-container-low);
         z-index: 10;
     }
 
@@ -198,24 +195,22 @@
         display: flex;
         align-items: center;
         gap: 0.75em;
-        background: var(--color-surface-input);
-        border-radius: 8px;
-        padding: 0.85em 1em;
-        border: 1px solid transparent;
+        background: var(--md-surface-container-highest);
+        border-radius: 999px;
+        padding: 0.78rem 1.1rem;
+        border: 1.5px solid transparent;
         transition:
-            background-color 0.2s,
-            border-color 0.2s,
-            box-shadow 0.2s;
+            background-color 0.22s var(--md-motion-emphasized),
+            border-color 0.22s var(--md-motion-emphasized);
     }
 
     .search-input-wrapper:focus-within {
-        background: var(--color-search-bg);
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.1);
+        background: var(--md-surface-container-low);
+        border-color: var(--md-primary);
     }
 
     .search-icon {
-        color: var(--color-text-muted);
+        color: var(--md-on-surface-variant);
         flex-shrink: 0;
     }
 
@@ -223,34 +218,34 @@
         flex: 1;
         border: none;
         background: transparent;
-        font-size: 1.1em;
-        color: var(--color-text);
+        font-size: 1.05em;
+        color: var(--md-on-surface);
         outline: none;
     }
 
     .search-input::placeholder {
-        color: var(--color-text-muted);
+        color: var(--md-on-surface-variant);
     }
 
     .search-close {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 28px;
-        height: 28px;
+        width: 30px;
+        height: 30px;
         border: none;
-        background: transparent;
-        color: var(--color-text-muted);
+        background: var(--md-surface-container);
+        color: var(--md-on-surface-variant);
         cursor: pointer;
-        border-radius: 6px;
+        border-radius: 999px;
         transition:
-            background-color 0.2s,
-            color 0.2s;
+            background-color 0.2s var(--md-motion-emphasized),
+            color 0.2s var(--md-motion-emphasized);
     }
 
     .search-close:hover {
-        background: var(--color-tag-bg);
-        color: var(--color-text-secondary);
+        background: var(--md-secondary-container);
+        color: var(--md-on-secondary-container);
     }
 
     .search-results {

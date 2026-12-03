@@ -84,10 +84,12 @@ const {
 		<SearchModal />
 		<slot name="overlay" />
 		<script>
+			import { setupM3Ripple } from '../scripts/m3-ripple';
 			import { runCurrentPageEnhancements } from '../scripts/pages/registry';
 			import { setupMainScrollRestoration } from '../scripts/scroll-restoration';
 
 			setupMainScrollRestoration();
+			setupM3Ripple();
 
 			const runtimeWindow = window as Window & {
 				__globalPageEnhancementsHandler?: () => void;
