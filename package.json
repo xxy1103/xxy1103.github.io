@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "build:astro": "astro build",
     "deploy": "wrangler deploy",
     "preview": "astro preview",
@@ -26,8 +26,9 @@
     "@astrojs/mdx": "^5.0.6",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
+    "@fontsource-variable/outfit": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "astro": "^6.4.8",
-    "fuse.js": "^7.1.0",
     "katex": "^0.16.28",
     "mermaid": "^11.16.0",
     "rehype-katex": "^7.0.1",
@@ -40,6 +41,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
+    "pagefind": "^1.6.0",
     "typescript": "^5.9.2",
     "vitest": "^3.2.7",
     "wrangler": "4.110.0",

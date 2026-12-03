@@ -1,21 +1,20 @@
 import { reduceSearchState, type SearchState } from '../../lib/search/types';
 import { SearchDialog } from './dialog';
-import { SearchEngine } from './engine';
-import { SearchIndexRepository } from './repository';
+import { PagefindClient } from './pagefind';
 import { SearchView } from './view';
 
 const SEARCH_DEBOUNCE_MS = 100;
 
 export class SearchController {
 	private readonly abortController = new AbortController();
-	private readonly repository = new SearchIndexRepository();
+	private readonly client = new PagefindClient();
 	private readonly view: SearchView;
 	private readonly dialog: SearchDialog;
-	private engine: SearchEngine | null = null;
+	private ready = false;
 	private state: SearchState = { status: 'idle' };
-	private documentCount = 0;
 	private selectedIndex = -1;
 	private searchTimer: number | null = null;
+	private searchSeq = 0;
 	private destroyed = false;
 
 	constructor(private readonly root: HTMLElement) {
@@ -27,8 +26,8 @@ export class SearchController {
 
 	open(trigger?: HTMLElement | null) {
 		this.dialog.open(trigger);
-		if (this.engine) {
-			this.runSearch(this.view.input.value.trim());
+		if (this.ready) {
+			void this.runSearch(this.view.input.value.trim());
 			return;
 		}
 		void this.loadIndex();
@@ -36,6 +35,7 @@ export class SearchController {
 
 	destroy() {
 		this.destroyed = true;
+		this.searchSeq += 1;
 		this.abortController.abort();
 		if (this.searchTimer !== null) window.clearTimeout(this.searchTimer);
 		this.dialog.destroy();
@@ -63,7 +63,7 @@ export class SearchController {
 		this.selectedIndex = -1;
 		this.view.input.removeAttribute('aria-activedescendant');
 		if (this.searchTimer !== null) window.clearTimeout(this.searchTimer);
-		this.searchTimer = window.setTimeout(() => this.runSearch(query), SEARCH_DEBOUNCE_MS);
+		this.searchTimer = window.setTimeout(() => void this.runSearch(query), SEARCH_DEBOUNCE_MS);
 	}
 
 	private handleInputKeydown(event: KeyboardEvent) {
@@ -101,19 +101,20 @@ export class SearchController {
 	}
 
 	private async loadIndex(retry = false) {
+		const seq = ++this.searchSeq;
 		const query = this.view.input.value.trim();
 		this.state = reduceSearchState(this.state, { type: 'load-start', query });
 		this.render();
 		try {
-			const documents = await this.repository.load({ retry });
-			if (this.destroyed) return;
-			this.documentCount = documents.length;
-			this.engine = new SearchEngine(documents);
+			await this.client.init({ retry });
+			if (this.destroyed || seq !== this.searchSeq) return;
+			this.ready = true;
 			const latestQuery = this.view.input.value.trim();
-			const hits = latestQuery ? this.engine.search(latestQuery) : [];
+			const hits = latestQuery ? await this.client.search(latestQuery) : [];
+			if (this.destroyed || seq !== this.searchSeq) return;
 			this.state = reduceSearchState(this.state, { type: 'load-success', query: latestQuery, hits });
 		} catch (error) {
-			if (this.destroyed) return;
+			if (this.destroyed || seq !== this.searchSeq) return;
 			const message = error instanceof Error ? error.message : '搜索索引加载失败';
 			this.state = reduceSearchState(this.state, { type: 'load-error', query: this.view.input.value.trim(), message });
 		}
@@ -121,22 +122,37 @@ export class SearchController {
 		this.render();
 	}
 
-	private runSearch(query: string) {
-		if (!this.engine) {
+	private async runSearch(query: string) {
+		if (!this.ready) {
 			if (this.state.status !== 'loading' && this.state.status !== 'error') void this.loadIndex();
 			return;
 		}
-		const hits = query ? this.engine.search(query) : [];
-		this.state = reduceSearchState(this.state, { type: 'search-complete', query, hits });
+		const seq = ++this.searchSeq;
+		if (!query) {
+			this.state = reduceSearchState(this.state, { type: 'search-complete', query: '', hits: [] });
+			this.selectedIndex = -1;
+			this.render();
+			return;
+		}
+		try {
+			const hits = await this.client.search(query);
+			if (this.destroyed || seq !== this.searchSeq) return;
+			this.state = reduceSearchState(this.state, { type: 'search-complete', query, hits });
+		} catch (error) {
+			if (this.destroyed || seq !== this.searchSeq) return;
+			const message = error instanceof Error ? error.message : '搜索查询失败';
+			this.state = reduceSearchState(this.state, { type: 'load-error', query, message });
+		}
 		this.selectedIndex = -1;
 		this.render();
 	}
 
 	private render() {
-		this.view.render(this.state, this.documentCount, () => void this.loadIndex(true));
+		this.view.render(this.state, () => void this.loadIndex(true));
 	}
 
 	private resetAfterClose() {
+		this.searchSeq += 1;
 		this.state = reduceSearchState(this.state, { type: 'reset' });
 		this.selectedIndex = -1;
 		this.view.reset();

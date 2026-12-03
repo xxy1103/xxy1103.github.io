@@ -36,7 +36,7 @@ export class SearchView {
 		);
 	}
 
-	render(state: SearchState, documentCount: number, onRetry: RetryHandler) {
+	render(state: SearchState, onRetry: RetryHandler) {
 		if (state.status === 'idle' || (state.status === 'ready' && !state.query)) {
 			this.renderTemplate('idle');
 			this.announce('输入关键词开始搜索');
@@ -53,11 +53,6 @@ export class SearchView {
 			if (message) message.textContent = state.message;
 			this.results.querySelector<HTMLButtonElement>('[data-search-retry]')?.addEventListener('click', onRetry, { once: true });
 			this.announce(`${state.message}，可以重试`);
-			return;
-		}
-		if (documentCount === 0) {
-			this.renderTemplate('empty-index');
-			this.announce('暂无可搜索文章');
 			return;
 		}
 		if (state.hits.length === 0) {
@@ -111,7 +106,7 @@ export class SearchView {
 
 		const title = document.createElement('div');
 		title.className = 'search-result-title';
-		appendHighlightedText(title, hit.document.title, hit.titleRanges);
+		appendHighlightedText(title, hit.title, hit.titleRanges);
 		const excerpt = document.createElement('div');
 		excerpt.className = 'search-result-excerpt';
 		appendHighlightedText(excerpt, hit.snippet.text, hit.snippet.ranges);

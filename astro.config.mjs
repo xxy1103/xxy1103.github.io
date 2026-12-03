@@ -1,17 +1,62 @@
 // @ts-check
 
+import fs from 'node:fs';
+import path from 'node:path';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import remarkBlockquoteLineBreaks from './src/plugins/remark-blockquote-line-breaks.mjs';
 import remarkHexoImages from './src/plugins/remark-hexo-images.mjs';
-import remarkSearchBlocks from './src/plugins/remark-search-blocks';
 import remarkMath from 'remark-math';
 import rehypeImageCaptions from './src/plugins/rehype-image-captions.mjs';
 import rehypeKatex from 'rehype-katex';
 import rehypeLazyImages from './src/plugins/rehype-lazy-images.mjs';
 import rehypeResponsiveTables from './src/plugins/rehype-responsive-tables.mjs';
 import { siteUrl } from './src/config/site';
+
+/** @type {Record<string, string>} */
+const PAGEFIND_MIME_TYPES = {
+	'.js': 'application/javascript; charset=utf-8',
+	'.mjs': 'application/javascript; charset=utf-8',
+	'.json': 'application/json; charset=utf-8',
+	'.css': 'text/css; charset=utf-8',
+	'.wasm': 'application/wasm',
+};
+
+/** @returns {import('vite').Plugin} */
+function servePagefindInDevPlugin() {
+	const pagefindDir = path.resolve(process.cwd(), 'dist/pagefind');
+	return {
+		name: 'serve-pagefind-in-dev',
+		apply: 'serve',
+		configureServer(server) {
+			server.middlewares.use('/pagefind', (req, res, next) => {
+				if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+				let urlPath = '/';
+				try {
+					urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+				} catch {
+					res.statusCode = 400;
+					res.end();
+					return;
+				}
+				const relPath = urlPath.replace(/^\/+/, '');
+				const filePath = path.resolve(pagefindDir, relPath);
+				if (!filePath.startsWith(pagefindDir + path.sep) && filePath !== pagefindDir) {
+					res.statusCode = 403;
+					res.end();
+					return;
+				}
+				if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+					return next();
+				}
+				const ext = path.extname(filePath).toLowerCase();
+				res.setHeader('Content-Type', PAGEFIND_MIME_TYPES[ext] ?? 'application/octet-stream');
+				fs.createReadStream(filePath).pipe(res);
+			});
+		},
+	};
+}
 
 /** @returns {import('vite').Plugin} */
 function patchKatexFontDisplayPlugin() {
@@ -70,7 +115,7 @@ export default defineConfig({
 	},
 	markdown: {
 		// 支持 Hexo 相对图片路径 image/xxx/ 自动转换为 /image/xxx/
-		remarkPlugins: [remarkHexoImages, remarkMath, remarkBlockquoteLineBreaks, remarkSearchBlocks],
+		remarkPlugins: [remarkHexoImages, remarkMath, remarkBlockquoteLineBreaks],
 		// 使用 KaTeX 渲染数学公式，图片懒加载
 		rehypePlugins: [rehypeKatex, rehypeLazyImages, rehypeImageCaptions, rehypeResponsiveTables],
 		// 使用双主题支持代码高亮
@@ -83,7 +128,7 @@ export default defineConfig({
 		},
 	},
 	vite: {
-		plugins: [patchKatexFontDisplayPlugin()],
+		plugins: [patchKatexFontDisplayPlugin(), servePagefindInDevPlugin()],
 	},
 });
 
