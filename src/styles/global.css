@@ -123,6 +123,10 @@
 	--md-on-primary-container: #001159;
 	--md-secondary-container: #dbe1ff;
 	--md-on-secondary-container: #141b4d;
+	--md-tertiary: #734b8f;
+	--md-on-tertiary: #ffffff;
+	--md-tertiary-container: #f2daff;
+	--md-on-tertiary-container: #2e0842;
 	--md-on-surface: #191b23;
 	--md-on-surface-variant: #45464f;
 	--md-outline: #767680;
@@ -227,6 +231,10 @@
 	--md-on-primary-container: #dde1ff;
 	--md-secondary-container: #2c3563;
 	--md-on-secondary-container: #dde1ff;
+	--md-tertiary: #dfb8ff;
+	--md-on-tertiary: #421e5b;
+	--md-tertiary-container: #5b3772;
+	--md-on-tertiary-container: #f6d9ff;
 	--md-on-surface: #e4e5ef;
 	--md-on-surface-variant: #c5c6d4;
 	--md-outline: #8f909e;

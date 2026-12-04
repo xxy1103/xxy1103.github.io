@@ -1,24 +1,36 @@
 ---
+import { Image } from 'astro:assets';
 import ContentCard from '../components/ContentCard.astro';
+import DraftBadge from '../components/DraftBadge.astro';
+import FormattedDate from '../components/FormattedDate.astro';
 import HeroHeader from '../components/HeroHeader.astro';
 import PageShell from '../layouts/PageShell.astro';
-import PostListItem from '../components/PostListItem.astro';
-import SectionHeader from '../components/SectionHeader.astro';
 import '../styles/home-m3.css';
-import { heroConfig, locale, siteDescription, siteTitle } from '../config';
-import { getBlogPosts } from '../lib/content/blog';
+import { heroConfig, locale, profileConfig, siteDescription, siteTitle } from '../config';
+import { getBlogPosts, getTagStats } from '../lib/content/blog';
+import { getTagPath } from '../lib/content/tag-path';
 import { extractExcerpt } from '../lib/content/text';
 
 const posts = await getBlogPosts();
+const tagStats = await getTagStats();
 const siteURL = Astro.site ?? Astro.url;
 const postCount = posts.length;
 const wordCount = posts.reduce((acc, post) => acc + (post.body ? post.body.length : 0), 0);
-const tagCount = new Set(posts.flatMap((post) => post.data.tags || [])).size;
+const tagCount = tagStats.length;
 const sortedAscPosts = [...posts].sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
 const startDate = postCount > 0 ? sortedAscPosts[0].data.pubDate : null;
-const recentPosts = posts.slice(0, 10);
-const hasPosts = postCount > 0;
+const startYear = startDate ? startDate.getFullYear() : new Date().getFullYear();
+
+const featuredPost = posts[0] ?? null;
+const gridPosts = posts.slice(1, 7);
+const topTags = tagStats.slice(0, 8);
+const latestDate = featuredPost?.data.pubDate ?? null;
+
+const profile = profileConfig;
+const profileAvatar = profile.avatar;
+const profileInitial = profile.name.trim().charAt(0).toUpperCase() || 'U';
 const homeHero = heroConfig.home;
+
 const webSiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -29,19 +41,17 @@ const webSiteSchema = {
   inLanguage: locale,
 };
 
-function formatWordCount(count: number) {
+function formatCompactWords(count: number) {
   if (count > 10000) {
-    return `${(count / 10000).toFixed(2)} 万`;
+    return `${Math.round(count / 10000)}万`;
   }
   return count.toString();
 }
 
-function formatDate(date: Date) {
-  return date.toLocaleDateString('zh-CN', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
+function getPrimaryCategory(categories?: string | string[]) {
+  if (Array.isArray(categories) && categories.length > 0) return categories[0];
+  if (typeof categories === 'string' && categories) return categories;
+  return '随笔';
 }
 ---
 
@@ -62,82 +72,217 @@ function formatDate(date: Date) {
   <div class="stats-wrapper">
     <ContentCard id="stats-card">
       <div class="stats-container">
-        <SectionHeader
-          number="01"
-          title="文章"
-          intro={hasPosts
-            ? `从 ${formatDate(startDate!)} 的第一篇文章开始，本站已经更新了......`
-            : '当前模板未附带文章内容，你可以在 src/content/blog/ 中添加 Markdown 文章后自动显示统计与列表。'}
-        />
+        <!-- Row 1: M3 Expressive Asymmetric Bento Grid -->
+        <div class="home-bento">
+          {featuredPost ? (
+            <article class="bento-spotlight">
+              <div class="spotlight-top">
+                <span class="spotlight-badge">
+                  <span class="spotlight-dot" aria-hidden="true"></span>
+                  最新首发
+                </span>
+                <span class="spotlight-meta">
+                  <FormattedDate date={featuredPost.data.pubDate} /> · {getPrimaryCategory(featuredPost.data.categories)}
+                </span>
+              </div>
 
-        <div class="stats-grid">
-          <div class="stat-item">
-            <div class="stat-content">
-              <span class="stat-value">{postCount} 篇</span>
-              <span class="stat-label">文章</span>
+              <div class="spotlight-body">
+                <h2 class="spotlight-title">
+                  <a href={`/blog/${featuredPost.id}/`}>{featuredPost.data.title}</a>
+                  <DraftBadge draft={featuredPost.data.draft} />
+                </h2>
+                <p class="spotlight-excerpt">
+                  {extractExcerpt(featuredPost.body ?? '', 140)}
+                </p>
+              </div>
+
+              <div class="spotlight-footer">
+                <div class="spotlight-tags">
+                  {(featuredPost.data.tags || []).slice(0, 4).map((tag) => (
+                    <a href={getTagPath(tag)} class="spotlight-tag">#{tag}</a>
+                  ))}
+                </div>
+                <a
+                  href={`/blog/${featuredPost.id}/`}
+                  class="spotlight-fab"
+                  aria-label={`阅读最新文章：${featuredPost.data.title}`}
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                  </svg>
+                </a>
+              </div>
+            </article>
+          ) : (
+            <div class="bento-spotlight">
+              <div class="spotlight-top">
+                <span class="spotlight-badge">
+                  <span class="spotlight-dot" aria-hidden="true"></span>
+                  开始写作
+                </span>
+              </div>
+              <div class="spotlight-body">
+                <h2 class="spotlight-title">这里还没有文章</h2>
+                <p class="spotlight-excerpt">
+                  请在 <code>src/content/blog/</code> 新建 Markdown 或 MDX 文件后自动展示精选内容。
+                </p>
+              </div>
             </div>
-            <div class="stat-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-              </svg>
+          )}
+
+          <div class="bento-side-stack">
+            <!-- Author Mini Widget -->
+            <div class="bento-author">
+              <div class="author-head">
+                {profileAvatar ? (
+                  typeof profileAvatar === 'string' ? (
+                    <img
+                      class="bento-avatar"
+                      src={profileAvatar}
+                      alt={profile.name}
+                      width="96"
+                      height="96"
+                      loading="eager"
+                    />
+                  ) : (
+                    <Image
+                      class="bento-avatar"
+                      src={profileAvatar}
+                      alt={profile.name}
+                      width={96}
+                      height={96}
+                      fit="cover"
+                      format="webp"
+                      quality={80}
+                      loading="eager"
+                    />
+                  )
+                ) : (
+                  <div class="bento-avatar-placeholder" aria-label={profile.name}>{profileInitial}</div>
+                )}
+
+                <div class="author-identity">
+                  <div class="author-name-row">
+                    <span class="author-name">{profile.name}</span>
+                    {profile.location && <span class="author-location">{profile.location}</span>}
+                  </div>
+                  {profile.title && <div class="author-role">{profile.title}</div>}
+                </div>
+              </div>
+
+              {profile.bio && <p class="author-bio">“{profile.bio}”</p>}
+
+              <div class="author-footer">
+                <span class="author-freshness">
+                  {latestDate ? (
+                    <>
+                      最近更新于 <FormattedDate date={latestDate} />
+                    </>
+                  ) : (
+                    '等待第一篇文章'
+                  )}
+                </span>
+                <a href="/about/" class="author-about-btn">关于我 →</a>
+              </div>
             </div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-content">
-              <span class="stat-value">{formatWordCount(wordCount)}</span>
-              <span class="stat-label">字数</span>
-            </div>
-            <div class="stat-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 20h9"></path>
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-              </svg>
-            </div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-content">
-              <span class="stat-value">{tagCount} 个</span>
-              <span class="stat-label">标签</span>
-            </div>
-            <div class="stat-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                <line x1="7" y1="7" x2="7.01" y2="7"></line>
-              </svg>
+
+            <!-- Display Stats Widget (Lilac Tertiary Accent) -->
+            <div class="bento-snapshot">
+              <div class="snapshot-top">
+                <span class="snapshot-eyebrow">Site Snapshot</span>
+                <span class="snapshot-since">Since {startYear}</span>
+              </div>
+
+              <div class="snapshot-tiles">
+                <div class="snapshot-tile">
+                  <span class="stat-value">{postCount}</span>
+                  <span class="stat-label">篇文章</span>
+                </div>
+                <div class="snapshot-tile">
+                  <span class="stat-value">{formatCompactWords(wordCount)}</span>
+                  <span class="stat-label">总字数</span>
+                </div>
+                <div class="snapshot-tile">
+                  <span class="stat-value">{tagCount}</span>
+                  <span class="stat-label">个标签</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="recent-posts-section">
-          <SectionHeader number="02" title="最近更新" intro={hasPosts ? '最新发布的 10 篇文章' : '暂无文章可展示'} />
+        <!-- Row 2: Topic Discovery Strip -->
+        {topTags.length > 0 && (
+          <section class="home-topics-section" aria-labelledby="home-topics-title">
+            <div class="home-section-bar">
+              <div class="home-section-title-group">
+                <span class="home-section-badge">Topics</span>
+                <h2 class="home-section-heading" id="home-topics-title">热门主题直达</h2>
+              </div>
+              <a href="/tags/" class="topics-more-link">探索全部 {tagCount} 个标签 →</a>
+            </div>
 
-          {recentPosts.length > 0 ? (
+            <div class="home-topic-chips">
+              {topTags.map(([tag, count], index) => (
+                <a
+                  href={getTagPath(tag)}
+                  class:list={['home-topic-chip', { 'home-topic-chip--featured': index < 2 }]}
+                >
+                  <span>#{tag}</span>
+                  <span class="home-topic-count">{count}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Row 3: 2-Column Recent Updates Card Grid -->
+        <section class="recent-posts-section" aria-labelledby="home-recent-title">
+          <div class="home-section-bar">
+            <div class="home-section-title-group">
+              <span class="home-section-badge">Recent</span>
+              <h2 class="home-section-heading" id="home-recent-title">近期更新</h2>
+            </div>
+            {gridPosts.length > 0 && (
+              <span class="recent-hint">精选展示 {gridPosts.length} 篇（其余详见文章归档）</span>
+            )}
+          </div>
+
+          {gridPosts.length > 0 ? (
             <>
               <div class="home-posts-list">
-                {recentPosts.map((post, index) => (
-                  <PostListItem
-                    post={post}
-                    titleTag="h3"
-                    articleClass="home-post-item"
-                    titleClass="home-post-title"
-                    badge={index === 0 ? '最新' : undefined}
-                    badgeClass="home-post-latest-badge"
-                    showExcerpt={true}
-                    excerpt={extractExcerpt(post.body ?? '', 100)}
-                    excerptClass="home-post-excerpt"
-                    metaContainerClass="home-post-meta"
-                    metaItemClass="home-post-meta-item"
-                    metaTagsClass="home-post-tags"
-                    tagLinkClass="home-tag-link hover-scale"
-                    tagLimit={3}
-                  />
+                {gridPosts.map((post) => (
+                  <article class="home-post-item">
+                    <div>
+                      <div class="grid-post-top">
+                        <span class="grid-post-cat">{getPrimaryCategory(post.data.categories)}</span>
+                        <span class="grid-post-date">
+                          <FormattedDate date={post.data.pubDate} />
+                        </span>
+                      </div>
+                      <h3 class="home-post-title">
+                        <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                        <DraftBadge draft={post.data.draft} />
+                      </h3>
+                      <p class="home-post-excerpt">
+                        {extractExcerpt(post.body ?? '', 105)}
+                      </p>
+                    </div>
+
+                    {(post.data.tags || []).length > 0 && (
+                      <div class="home-post-tags">
+                        {(post.data.tags || []).slice(0, 3).map((tag) => (
+                          <a href={getTagPath(tag)} class="home-tag-link">#{tag}</a>
+                        ))}
+                      </div>
+                    )}
+                  </article>
                 ))}
               </div>
+
               <div class="blog-link-wrapper">
-                <a href="/blog" class="blog-link">
+                <a href="/blog/" class="blog-link">
                   <span>{postCount > 0 ? `查看全部 ${postCount} 篇文章` : '查看全部文章'}</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -146,14 +291,13 @@ function formatDate(date: Date) {
                 </a>
               </div>
             </>
-          ) : (
+          ) : !featuredPost ? (
             <p class="empty-state">
               这里还没有文章。请在 <code>src/content/blog/</code> 新建 <code>.md</code> 或 <code>.mdx</code> 文件。
             </p>
-          )}
-        </div>
+          ) : null}
+        </section>
       </div>
     </ContentCard>
   </div>
-
 </PageShell>
