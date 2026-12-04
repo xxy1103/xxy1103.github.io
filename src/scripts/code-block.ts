@@ -24,19 +24,15 @@ export function setupCodeBlocks() {
 		try {
 			await navigator.clipboard.writeText(code.textContent ?? '');
 			button.classList.add('copied');
-			const copyIcon = button.querySelector<HTMLElement>('.icon-copy');
-			const checkIcon = button.querySelector<HTMLElement>('.icon-check');
-			if (copyIcon) copyIcon.style.display = 'none';
-			if (checkIcon) checkIcon.style.display = 'block';
+			button.setAttribute('aria-label', '已复制代码');
 
 			const previousTimer = resetTimers.get(button);
 			if (previousTimer !== undefined) window.clearTimeout(previousTimer);
 			const timer = window.setTimeout(() => {
 				resetTimers.delete(button);
 				button.classList.remove('copied');
-				if (copyIcon) copyIcon.style.display = 'block';
-				if (checkIcon) checkIcon.style.display = 'none';
-			}, 2000);
+				button.setAttribute('aria-label', '复制代码');
+			}, 1600);
 			resetTimers.set(button, timer);
 		} catch (error) {
 			console.error('Failed to copy:', error);

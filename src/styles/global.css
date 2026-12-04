@@ -72,7 +72,7 @@
 	--color-code-inline-bg: linear-gradient(135deg, #f8f9fa 0%, #f0f1f3 100%);
 	--color-code-inline-text: #d63384;
 	--color-code-inline-border: rgba(0, 0, 0, 0.06);
-	--color-code-block-bg: #ffffff;
+	--color-code-block-bg: #f8f9fd;
 	--color-code-block-text: #374151;
 	--color-code-block-border: rgba(0, 0, 0, 0.08);
 	--color-code-block-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
@@ -180,7 +180,7 @@
 	--color-code-inline-bg: linear-gradient(135deg, #252836 0%, #1e2230 100%);
 	--color-code-inline-text: #f472b6;
 	--color-code-inline-border: rgba(255, 255, 255, 0.06);
-	--color-code-block-bg: #161822;
+	--color-code-block-bg: #141721;
 	--color-code-block-text: #d1d5db;
 	--color-code-block-border: rgba(255, 255, 255, 0.06);
 	--color-code-block-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
@@ -504,11 +504,7 @@ body.lightbox-open #main-content {
 	visibility: hidden;
 	pointer-events: none;
 	backdrop-filter: blur(0px);
-	transition:
-		background-color 0.28s cubic-bezier(0.3, 0, 0.8, 0.15),
-		backdrop-filter 0.28s cubic-bezier(0.3, 0, 0.8, 0.15),
-		opacity 0.2s ease,
-		visibility 0.2s ease;
+	transition: none;
 }
 
 .lightbox-overlay.active {
@@ -533,6 +529,19 @@ body.lightbox-open #main-content {
 		backdrop-filter 0.28s cubic-bezier(0.3, 0, 0.8, 0.15);
 }
 
+.lightbox-overlay.closing-fade {
+	background-color: rgba(10, 12, 18, 0);
+	backdrop-filter: blur(0px);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition:
+		background-color 0.2s ease,
+		backdrop-filter 0.2s ease,
+		opacity 0.2s ease,
+		visibility 0.2s ease;
+}
+
 .lightbox-stage {
 	flex: 1 1 auto;
 	min-height: 0;
@@ -547,6 +556,8 @@ body.lightbox-open #main-content {
 
 .lightbox-overlay.is-morphing .lightbox-stage {
 	overflow: visible;
+	position: relative;
+	z-index: 10003;
 }
 
 .lightbox-image {
@@ -609,11 +620,7 @@ body.lightbox-open #main-content {
 
 .lightbox-overlay.closing .lightbox-close {
 	opacity: 0;
-	transition:
-		opacity 0.14s cubic-bezier(0.3, 0, 0.8, 0.15),
-		background-color 0.2s ease,
-		color 0.2s ease,
-		transform 0.15s ease;
+	transition: opacity 0.06s ease;
 }
 
 .lightbox-close:hover {
@@ -644,7 +651,7 @@ body.lightbox-open #main-content {
 
 .lightbox-overlay.closing .lightbox-footer {
 	opacity: 0;
-	transition: opacity 0.14s cubic-bezier(0.3, 0, 0.8, 0.15);
+	transition: opacity 0.06s ease;
 }
 
 .lightbox-caption {
@@ -899,161 +906,222 @@ img {
 
 /* 行内代码 */
 code {
-	padding: 2px 8px;
-	background: var(--color-code-inline-bg);
-	border-radius: 6px;
+	padding: 0.16em 0.48em;
+	background: color-mix(in srgb, var(--md-primary-container) 56%, var(--md-surface-container));
+	border-radius: 8px;
 	font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
 	font-size: 0.875em;
-	color: var(--color-code-inline-text);
-	border: 1px solid var(--color-code-inline-border);
+	font-weight: 500;
+	color: var(--md-on-primary-container);
+	border: 1px solid color-mix(in srgb, var(--md-primary) 18%, transparent);
 }
 
 /* ═══════════════════════════════════════════════════════════
-   代码块 - 极简现代设计（白色主题）
-   设计理念：干净、专注、优雅的阅读体验
+   代码块 - Material Design 3 Tonal Surface（Indigo + Lilac）
    ═══════════════════════════════════════════════════════════ */
 
 .code-block-wrapper {
 	position: relative;
-	margin: 2em 0;
-	border-radius: 12px;
+	margin: 1.75em 0;
+	border-radius: 20px;
 	overflow: hidden;
 	background: var(--color-code-block-bg);
-	box-shadow: var(--color-code-block-shadow);
-	border: 1px solid var(--color-code-block-border);
-	transition: transform 0.2s ease, box-shadow 0.2s ease;
+	border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
+	box-shadow: none;
+	transition: var(--theme-transition);
 }
 
 .code-block-wrapper:hover {
-	transform: translateY(-2px);
-	box-shadow: var(--color-code-block-shadow-hover);
+	border-color: color-mix(in srgb, var(--md-outline) 50%, transparent);
 }
 
-/* 浮动工具栏 - 右上角 */
+/* 独立顶栏 Header Bar */
 .code-toolbar {
-	position: absolute;
-	top: 12px;
-	right: 12px;
-	z-index: 10;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	height: 42px;
+	padding: 0 12px 0 16px;
+	background: var(--md-surface-container);
+	border-bottom: 1px solid color-mix(in srgb, var(--md-outline-variant) 42%, transparent);
+	transition: var(--theme-transition);
 }
 
-/* 语言标签 - 默认显示 */
+.code-meta {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+/* 语言标识与圆点 */
 .code-lang {
 	display: inline-flex;
 	align-items: center;
-	font-size: 10px;
+	gap: 7px;
+	font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
+	font-size: 12px;
 	font-weight: 600;
-	color: var(--color-code-toolbar-text);
+	letter-spacing: 0.05em;
 	text-transform: uppercase;
-	letter-spacing: 0.5px;
-	padding: 6px 12px;
-	border-radius: 6px;
-	background: var(--color-code-toolbar-bg);
-	border: 1px solid var(--color-code-toolbar-border);
-	backdrop-filter: blur(8px);
-	-webkit-backdrop-filter: blur(8px);
-	transition: opacity 0.2s ease, transform 0.2s ease;
+	color: var(--md-on-surface);
 }
 
-/* 复制按钮 - 默认隐藏 */
+.code-lang-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--md-primary);
+	flex-shrink: 0;
+}
+
+.code-lang-dot--tertiary {
+	background: var(--md-tertiary);
+}
+
+.code-line-count {
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: var(--md-on-surface-variant);
+	opacity: 0.85;
+	padding-left: 10px;
+	border-left: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
+}
+
+/* 复制胶囊按钮 - M3 Fade Through + 丁香紫反馈 */
 .code-copy-btn {
-	position: absolute;
-	top: 0;
-	right: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 32px;
-	height: 32px;
-	padding: 0;
-	border: none;
-	background: var(--color-code-toolbar-bg);
-	border: 1px solid var(--color-code-toolbar-border);
-	border-radius: 6px;
+	position: relative;
+	display: inline-grid;
+	place-items: center;
+	height: 28px;
+	padding: 0 11px;
+	border-radius: 999px;
+	border: 1px solid transparent;
+	background: color-mix(in srgb, var(--md-on-surface) 4%, transparent);
+	color: var(--md-on-surface-variant);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
 	cursor: pointer;
-	color: var(--color-code-toolbar-text);
-	backdrop-filter: blur(8px);
-	-webkit-backdrop-filter: blur(8px);
-	transition: opacity 0.2s ease, transform 0.2s ease,
-		background-color 0.4s cubic-bezier(0.2, 0, 0, 1),
-		color 0.4s cubic-bezier(0.2, 0, 0, 1),
-		border-color 0.4s cubic-bezier(0.2, 0, 0, 1);
-	opacity: 0;
-	transform: scale(0.9);
-	pointer-events: none;
-}
-
-/* Hover 状态：隐藏语言，显示复制按钮 */
-.code-block-wrapper:hover .code-lang {
-	opacity: 0;
-	transform: scale(0.9);
-	pointer-events: none;
-}
-
-.code-block-wrapper:hover .code-copy-btn {
-	opacity: 1;
-	transform: scale(1);
-	pointer-events: auto;
+	user-select: none;
+	transition:
+		background-color 220ms cubic-bezier(0.05, 0.7, 0.1, 1),
+		color 220ms cubic-bezier(0.05, 0.7, 0.1, 1),
+		border-color 220ms cubic-bezier(0.05, 0.7, 0.1, 1),
+		transform 140ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .code-copy-btn:hover {
-	background: var(--color-code-toolbar-hover);
-	color: var(--color-text);
+	background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+	color: var(--md-on-surface);
 }
 
-.code-copy-btn.copied {
-	color: #22c55e;
-	background: rgba(34, 197, 94, 0.1);
+.code-copy-btn:active {
+	transform: scale(0.96);
 }
 
-.code-copy-btn svg {
-	width: 16px;
-	height: 16px;
-	transition: transform 0.2s ease;
+.code-copy-btn.copied,
+.code-copy-btn.copied:hover {
+	background: var(--md-tertiary-container);
+	color: var(--md-on-tertiary-container);
+	border-color: color-mix(in srgb, var(--md-tertiary) 30%, transparent);
 }
 
-.code-copy-btn:hover svg {
-	transform: scale(1.1);
+.code-copy-state {
+	grid-area: 1 / 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	white-space: nowrap;
+	transition:
+		opacity 180ms cubic-bezier(0.2, 0, 0, 1),
+		transform 180ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.code-copy-btn:active svg {
-	transform: scale(0.95);
+.code-copy-state svg {
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+}
+
+.code-copy-state--idle {
+	opacity: 1;
+	transform: scale(1);
+}
+
+.code-copy-state--copied {
+	opacity: 0;
+	transform: scale(0.84);
+	pointer-events: none;
+}
+
+.code-copy-btn.copied .code-copy-state--idle {
+	opacity: 0;
+	transform: scale(0.84);
+	pointer-events: none;
+}
+
+.code-copy-btn.copied .code-copy-state--copied {
+	opacity: 1;
+	transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.code-copy-btn,
+	.code-copy-state {
+		transition: none;
+	}
 }
 
 /* 代码块主体容器 */
 .code-body {
 	display: flex;
 	overflow-x: auto;
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in srgb, var(--md-outline) 35%, transparent) transparent;
 }
 
-/* 行号区域 - 优雅设计 */
+.code-body::-webkit-scrollbar {
+	height: 8px;
+}
+
+.code-body::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.code-body::-webkit-scrollbar-thumb {
+	background: color-mix(in srgb, var(--md-outline) 35%, transparent);
+	border-radius: 999px;
+	border: 2px solid transparent;
+	background-clip: padding-box;
+}
+
+/* 行号区域 - Tabular 数字对齐 */
 .line-numbers {
 	flex-shrink: 0;
-	padding: 1.25rem 0;
-	/* Removed background to match main area */
-	border-right: 1px solid var(--color-line-numbers-border);
+	padding: 16px 0;
+	border-right: 1px solid color-mix(in srgb, var(--md-outline-variant) 28%, transparent);
 	text-align: right;
 	user-select: none;
 	font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
 	font-size: 14px;
-	/* Matched 14px */
-	line-height: 1.6;
-	/* Matched 1.6 */
-	color: var(--color-line-numbers-text);
+	line-height: 1.65;
+	font-variant-numeric: tabular-nums;
+	color: var(--md-on-surface-variant);
+	opacity: 0.42;
 }
 
 .line-numbers span {
 	display: block;
-	padding: 0 8px 0 12px;
-	/* Reduced right padding */
-	transition: color 0.15s ease;
+	padding: 0 12px 0 16px;
 }
 
-/* 代码块主体 - 白色主题 */
+/* 代码块主体 */
 pre {
 	margin: 0;
-	padding: 1.25rem 1em 1.25rem 0.5em;
-	/* Reduced left padding */
+	padding: 16px 20px 16px 16px;
 	background: transparent;
 	overflow-x: auto;
 	flex: 1;
@@ -1065,7 +1133,7 @@ pre>code {
 	display: block;
 	font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
 	font-size: 14px;
-	line-height: 1.6;
+	line-height: 1.65;
 	color: var(--color-code-block-text);
 	white-space: pre;
 	tab-size: 4;
@@ -1074,7 +1142,7 @@ pre>code {
 /* Shiki/Astro 代码高亮适配 */
 pre.astro-code {
 	background: transparent !important;
-	padding: 1.25em 1.5em;
+	padding: 16px 20px 16px 16px;
 	border-radius: 0;
 }
 
@@ -1215,7 +1283,7 @@ hr {
 
 	.code-block-wrapper {
 		margin: 1.25em 0;
-		border-radius: 10px;
+		border-radius: 16px;
 	}
 
 	.mermaid-diagram {
@@ -1250,23 +1318,12 @@ hr {
 
 	pre,
 	pre.astro-code {
-		padding: 1rem 0.9rem !important;
+		padding: 14px !important;
 	}
 
 	.code-toolbar {
-		top: 8px;
-		right: 8px;
-	}
-
-	.code-lang {
-		display: none;
-	}
-
-	.code-copy-btn,
-	.code-block-wrapper:hover .code-copy-btn {
-		opacity: 1;
-		transform: scale(1);
-		pointer-events: auto;
+		height: 38px;
+		padding: 0 10px 0 14px;
 	}
 }
 
@@ -1305,24 +1362,6 @@ hr {
 	.prose img:hover {
 		transform: none;
 		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-	}
-
-	.code-block-wrapper:hover .code-lang {
-		opacity: 1;
-		transform: none;
-		pointer-events: auto;
-	}
-
-	.code-copy-btn {
-		opacity: 1;
-		transform: scale(1);
-		pointer-events: auto;
-	}
-
-	.code-block-wrapper:hover .code-copy-btn {
-		opacity: 1;
-		transform: scale(1);
-		pointer-events: auto;
 	}
 }
 

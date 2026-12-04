@@ -27,6 +27,8 @@ function extractText(node) {
 	return node.children.map(extractText).join('');
 }
 
+const SHELL_LANGS = new Set(['bash', 'sh', 'zsh', 'shell', 'console']);
+
 function buildSvgIcon(className, children) {
 	return {
 		type: 'element',
@@ -37,11 +39,10 @@ function buildSvgIcon(className, children) {
 			viewBox: '0 0 24 24',
 			fill: 'none',
 			stroke: 'currentColor',
-			strokeWidth: '2',
+			strokeWidth: className === 'icon-check' ? '2.5' : '2',
 			strokeLinecap: 'round',
 			strokeLinejoin: 'round',
 			ariaHidden: 'true',
-			...(className === 'icon-check' ? { style: 'display:none', strokeWidth: '2.5' } : {}),
 		},
 		children,
 	};
@@ -58,28 +59,54 @@ function buildCopyButton() {
 			ariaLabel: '复制代码',
 		},
 		children: [
-			buildSvgIcon('icon-copy', [
-				{
-					type: 'element',
-					tagName: 'rect',
-					properties: { x: '9', y: '9', width: '13', height: '13', rx: '2', ry: '2' },
-					children: [],
-				},
-				{
-					type: 'element',
-					tagName: 'path',
-					properties: { d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' },
-					children: [],
-				},
-			]),
-			buildSvgIcon('icon-check', [
-				{
-					type: 'element',
-					tagName: 'polyline',
-					properties: { points: '20 6 9 17 4 12' },
-					children: [],
-				},
-			]),
+			{
+				type: 'element',
+				tagName: 'span',
+				properties: { className: ['code-copy-state', 'code-copy-state--idle'] },
+				children: [
+					buildSvgIcon('icon-copy', [
+						{
+							type: 'element',
+							tagName: 'rect',
+							properties: { x: '9', y: '9', width: '13', height: '13', rx: '2', ry: '2' },
+							children: [],
+						},
+						{
+							type: 'element',
+							tagName: 'path',
+							properties: { d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' },
+							children: [],
+						},
+					]),
+					{
+						type: 'element',
+						tagName: 'span',
+						properties: {},
+						children: [{ type: 'text', value: '复制' }],
+					},
+				],
+			},
+			{
+				type: 'element',
+				tagName: 'span',
+				properties: { className: ['code-copy-state', 'code-copy-state--copied'], ariaHidden: 'true' },
+				children: [
+					buildSvgIcon('icon-check', [
+						{
+							type: 'element',
+							tagName: 'polyline',
+							properties: { points: '20 6 9 17 4 12' },
+							children: [],
+						},
+					]),
+					{
+						type: 'element',
+						tagName: 'span',
+						properties: {},
+						children: [{ type: 'text', value: '已复制' }],
+					},
+				],
+			},
 		],
 	};
 }
@@ -110,6 +137,9 @@ export function rehypeCodeBlocks() {
 			const text = extractText(codeChild ?? node);
 			const lineCount = Math.max(1, text.replace(/\n$/, '').split('\n').length);
 
+			const isShell = SHELL_LANGS.has(language.toLowerCase());
+			const langDotClasses = isShell ? ['code-lang-dot', 'code-lang-dot--tertiary'] : ['code-lang-dot'];
+
 			parent.children[index] = {
 				type: 'element',
 				tagName: 'div',
@@ -122,9 +152,35 @@ export function rehypeCodeBlocks() {
 						children: [
 							{
 								type: 'element',
-								tagName: 'span',
-								properties: { className: ['code-lang'] },
-								children: [{ type: 'text', value: language.toUpperCase() }],
+								tagName: 'div',
+								properties: { className: ['code-meta'] },
+								children: [
+									{
+										type: 'element',
+										tagName: 'span',
+										properties: { className: ['code-lang'] },
+										children: [
+											{
+												type: 'element',
+												tagName: 'span',
+												properties: { className: langDotClasses, ariaHidden: 'true' },
+												children: [],
+											},
+											{
+												type: 'element',
+												tagName: 'span',
+												properties: {},
+												children: [{ type: 'text', value: language.toUpperCase() }],
+											},
+										],
+									},
+									{
+										type: 'element',
+										tagName: 'span',
+										properties: { className: ['code-line-count'] },
+										children: [{ type: 'text', value: `${lineCount} 行` }],
+									},
+								],
 							},
 							buildCopyButton(),
 						],
