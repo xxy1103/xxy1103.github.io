@@ -318,6 +318,17 @@
 	gap: 0.9rem;
 }
 
+.posts-explorer.is-transitioning {
+	will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.posts-explorer {
+		transition: none !important;
+		transform: none !important;
+	}
+}
+
 .explorer-header {
 	display: flex;
 	align-items: center;
