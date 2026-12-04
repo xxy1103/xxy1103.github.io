@@ -242,28 +242,6 @@ body[data-page-id='blog-list'] .page-ellipsis {
 	font-size: 0.9rem;
 }
 
-/* Scroll Reveal */
-body[data-page-id='blog-list'] .scroll-reveal {
-	opacity: 1;
-	transform: translateY(0);
-	transition:
-		opacity 0.6s cubic-bezier(0.05, 0.7, 0.1, 1),
-		transform 0.6s cubic-bezier(0.05, 0.7, 0.1, 1);
-}
-
-body[data-page-id='blog-list'] .scroll-reveal.reveal-pending {
-	opacity: 0;
-	transform: translateY(30px);
-	transition:
-		opacity 0.6s cubic-bezier(0.05, 0.7, 0.1, 1),
-		transform 0.6s cubic-bezier(0.05, 0.7, 0.1, 1);
-}
-
-body[data-page-id='blog-list'] .scroll-reveal.visible {
-	opacity: 1;
-	transform: translateY(0);
-}
-
 /* Empty State */
 body[data-page-id='blog-list'] .blog-empty-state {
 	margin: 1.2em 0;

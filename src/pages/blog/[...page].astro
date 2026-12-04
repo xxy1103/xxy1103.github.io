@@ -119,23 +119,21 @@ if (last > 1) paginationList.push(last);
     <div class="blog-posts-list">
       {page.data.length > 0 ? (
         page.data.map((post, index) => (
-          <div class="scroll-reveal">
-            <PostListItem
-              post={post}
-              titleTag="h2"
-              articleClass="blog-post-item"
-              titleClass="blog-post-title"
-              badge={page.currentPage === 1 && index === 0 ? '最新' : undefined}
-              badgeClass="blog-post-latest-badge"
-              excerptClass="blog-post-excerpt"
-              showExcerpt={true}
-              excerpt={extractExcerpt(post.body || '', 160)}
-              metaContainerClass="blog-post-meta"
-              metaItemClass="blog-post-meta-item"
-              metaTagsClass="blog-post-tags"
-              tagLinkClass="blog-tag-link hover-scale"
-            />
-          </div>
+          <PostListItem
+            post={post}
+            titleTag="h2"
+            articleClass="blog-post-item"
+            titleClass="blog-post-title"
+            badge={page.currentPage === 1 && index === 0 ? '最新' : undefined}
+            badgeClass="blog-post-latest-badge"
+            excerptClass="blog-post-excerpt"
+            showExcerpt={true}
+            excerpt={extractExcerpt(post.body || '', 160)}
+            metaContainerClass="blog-post-meta"
+            metaItemClass="blog-post-meta-item"
+            metaTagsClass="blog-post-tags"
+            tagLinkClass="blog-tag-link hover-scale"
+          />
         ))
       ) : (
         <p class="blog-empty-state">
