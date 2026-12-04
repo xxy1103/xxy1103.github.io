@@ -8,15 +8,16 @@ interface Props {
 	intro?: string;
 	variant?: 'blog' | 'tag';
 	minHeight?: boolean;
+	hideHeader?: boolean;
 }
 
-const { number, title, intro, variant = 'tag', minHeight = false } = Astro.props;
+const { number, title, intro, variant = 'tag', minHeight = false, hideHeader = false } = Astro.props;
 ---
 
 <div class="archive-section">
 	<ContentCard id="stats-card">
 		<div class:list={['archive-card', `archive-card-${variant}`, { 'archive-card-min-height': minHeight }] }>
-			<SectionHeader {number} {title} {intro} />
+			{!hideHeader && <SectionHeader {number} {title} {intro} />}
 			<slot />
 		</div>
 	</ContentCard>
