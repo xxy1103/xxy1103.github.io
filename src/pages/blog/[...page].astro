@@ -1,9 +1,9 @@
 ---
 import type { GetStaticPaths, Page } from 'astro';
 import ArchiveCard from '../../components/ArchiveCard.astro';
+import DraftBadge from '../../components/DraftBadge.astro';
 import HeroHeader from '../../components/HeroHeader.astro';
 import PageShell from '../../layouts/PageShell.astro';
-import PostListItem from '../../components/PostListItem.astro';
 import '../../styles/blog-m3.css';
 import { heroConfig, siteTitle } from '../../config';
 import { getBlogPosts, type BlogPost } from '../../lib/content/blog';
@@ -12,7 +12,8 @@ import {
   getBlogPagePath,
   getBlogPageUrls,
 } from '../../lib/content/blog-page-path';
-import { extractExcerpt } from '../../lib/content/text';
+import { getTagPath } from '../../lib/content/tag-path';
+import { extractExcerpt, stripMarkdownAndHtml } from '../../lib/content/text';
 
 export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
   const posts = await getBlogPosts();
@@ -26,7 +27,7 @@ export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
             data: [],
             start: 0,
             end: 0,
-            size: 15,
+            size: 12,
             total: 0,
             currentPage: 1,
             lastPage: 1,
@@ -37,7 +38,7 @@ export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
     ];
   }
 
-  return paginate(posts, { pageSize: 15 }).map((entry) => {
+  return paginate(posts, { pageSize: 12 }).map((entry) => {
     const currentPage = entry.props.page.currentPage;
     const lastPage = entry.props.page.lastPage;
     return {
@@ -57,7 +58,26 @@ export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
   });
 };
 
+type YearStat = {
+  year: number;
+  count: number;
+  percent: number;
+};
+
 const { page } = Astro.props as { page: Page<BlogPost> };
+const allPosts = await getBlogPosts();
+const yearCounts = new Map<number, number>();
+for (const post of allPosts) {
+  const y = post.data.pubDate.getFullYear();
+  yearCounts.set(y, (yearCounts.get(y) ?? 0) + 1);
+}
+const yearSpectrum: YearStat[] = Array.from(yearCounts.entries())
+  .sort((a, b) => b[0] - a[0])
+  .map(([year, count]) => ({
+    year,
+    count,
+    percent: allPosts.length > 0 ? Math.round((count / allPosts.length) * 1000) / 10 : 0,
+  }));
 const siteURL = Astro.site ?? Astro.url;
 const hasPosts = page.total > 0;
 const blogHero = heroConfig.blog;
@@ -89,6 +109,54 @@ if (rangeStart > 2) paginationList.push('...');
 for (let i = rangeStart; i <= rangeEnd; i += 1) paginationList.push(i);
 if (rangeEnd < last - 1) paginationList.push('...');
 if (last > 1) paginationList.push(last);
+
+function formatCompactDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()} · ${month}.${day}`;
+}
+
+function estimateReadingMinutes(body: string): number {
+  const plain = stripMarkdownAndHtml(body || '');
+  const cjk = (plain.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) ?? []).length;
+  const latin = plain
+    .replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.ceil((cjk + latin) / 300));
+}
+
+function getPrimaryLabel(post: BlogPost): string {
+  const firstCategory = post.data.categories?.[0]?.trim();
+  if (firstCategory) {
+    return firstCategory;
+  }
+  const firstTag = post.data.tags?.[0]?.trim();
+  if (firstTag) {
+    return firstTag;
+  }
+  return '随笔';
+}
+
+function hashLabel(label: string): number {
+  let hash = 0;
+  for (let i = 0; i < label.length; i += 1) {
+    hash = (hash * 31 + label.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
+const CARD_TONES = ['indigo', 'lilac', 'slate'] as const;
+const SPECTRUM_TONES = ['indigo', 'lilac', 'secondary', 'muted'] as const;
+
+function getCardTone(label: string) {
+  return CARD_TONES[hashLabel(label) % CARD_TONES.length];
+}
+
+function getSpectrumToneClass(index: number) {
+  return SPECTRUM_TONES[index % SPECTRUM_TONES.length];
+}
 ---
 
 <PageShell
@@ -110,37 +178,114 @@ if (last > 1) paginationList.push(last);
 
   <ArchiveCard
     variant="blog"
-    number={`Page ${page.currentPage}`}
     title="所有文章"
-    intro={hasPosts
-      ? `这里收录了所有的 ${page.total} 篇文章 (第 ${page.currentPage} / ${page.lastPage} 页)`
-      : '当前没有文章内容。请在 src/content/blog/ 添加 .md/.mdx 文件后重新构建。'}
+    hideHeader={true}
   >
-    <div class="blog-posts-list">
-      {page.data.length > 0 ? (
-        page.data.map((post, index) => (
-          <PostListItem
-            post={post}
-            titleTag="h2"
-            articleClass="blog-post-item"
-            titleClass="blog-post-title"
-            badge={page.currentPage === 1 && index === 0 ? '最新' : undefined}
-            badgeClass="blog-post-latest-badge"
-            excerptClass="blog-post-excerpt"
-            showExcerpt={true}
-            excerpt={extractExcerpt(post.body || '', 160)}
-            metaContainerClass="blog-post-meta"
-            metaItemClass="blog-post-meta-item"
-            metaTagsClass="blog-post-tags"
-            tagLinkClass="blog-tag-link hover-scale"
-          />
-        ))
-      ) : (
-        <p class="blog-empty-state">
-          暂无文章。请在 <code>src/content/blog/</code> 添加内容后再查看此页。
+    <div class="blog-archive-header">
+      <div class="blog-archive-heading">
+        <span class="blog-eyebrow-pill">Page {page.currentPage}</span>
+        <h2 class="blog-archive-title">所有文章</h2>
+        <p class="blog-archive-subtitle">
+          {hasPosts
+            ? '按发布时间倒序归档，按年份有序浏览全部文章。'
+            : '当前没有文章内容。请在 src/content/blog/ 添加 .md/.mdx 文件后重新构建。'}
         </p>
+      </div>
+
+      {hasPosts && (
+        <div class="blog-archive-actions">
+          <span class="blog-stat-pill">共 {page.total} 篇</span>
+          <span class="blog-stat-pill">第 {page.currentPage} / {page.lastPage} 页</span>
+          <a href="/tags/" class="blog-shortcut-pill">
+            <span>按标签筛选</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
       )}
     </div>
+
+    {yearSpectrum.length > 0 && (
+      <div class="blog-spectrum-bar">
+        <div class="blog-spectrum-head">
+          <span class="blog-spectrum-title">年度写作分布光谱</span>
+          <div class="blog-spectrum-legend">
+            {yearSpectrum.map((item, idx) => {
+              const toneCls = getSpectrumToneClass(idx);
+              return (
+                <span class="blog-spectrum-legend-item">
+                  <i class={`blog-spectrum-dot blog-spectrum-dot--${toneCls}`} aria-hidden="true"></i>
+                  <span>{item.year} ({item.count})</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+        <div class="blog-spectrum-track" aria-hidden="true">
+          {yearSpectrum.map((item, idx) => {
+            const toneCls = getSpectrumToneClass(idx);
+            return (
+              <div
+                class={`blog-spectrum-seg blog-spectrum-seg--${toneCls}`}
+                style={`flex: ${item.count} 0 0%`}
+                title={`${item.year} 年：${item.count} 篇 (${item.percent}%)`}
+              ></div>
+            );
+          })}
+        </div>
+      </div>
+    )}
+
+    {page.data.length > 0 ? (
+      <div class="blog-posts-grid">
+        {page.data.map((post) => {
+          const primaryLabel = getPrimaryLabel(post);
+          const tone = getCardTone(primaryLabel);
+          const excerpt = extractExcerpt(post.body || '', 140);
+          const visibleTags = (post.data.tags ?? []).slice(0, 3);
+          const readingMinutes = estimateReadingMinutes(post.body || '');
+          return (
+            <article class={`blog-tonal-card blog-tonal-card--${tone}`}>
+              <div class="blog-tonal-content">
+                <div class="blog-tonal-meta">
+                  <span class="blog-domain-chip">{primaryLabel}</span>
+                  <time class="blog-tonal-date" datetime={post.data.pubDate.toISOString()}>
+                    {formatCompactDate(post.data.pubDate)}
+                  </time>
+                  <span class="blog-tonal-sep" aria-hidden="true">·</span>
+                  <span class="blog-tonal-read">{readingMinutes} min</span>
+                </div>
+
+                <h3 class="blog-card-title">
+                  <a href={`/blog/${post.id}/`} class="blog-card-link">
+                    {post.data.title}
+                  </a>
+                  <DraftBadge draft={post.data.draft} />
+                </h3>
+
+                <div class="blog-tonal-hairline" aria-hidden="true"></div>
+
+                {excerpt && <p class="blog-card-excerpt">{excerpt}</p>}
+              </div>
+
+              <div class="blog-tonal-bottom">
+                <div class="blog-card-tags">
+                  {visibleTags.map((tag) => (
+                    <a href={getTagPath(tag)} class="blog-tag-pill">
+                      #{tag}
+                    </a>
+                  ))}
+                </div>
+                <span class="blog-tonal-cta" aria-hidden="true">↗</span>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    ) : (
+      <p class="blog-empty-state">
+        暂无文章。请在 <code>src/content/blog/</code> 添加内容后再查看此页。
+      </p>
+    )}
 
     {page.lastPage > 1 && (
       <div class="pagination">
