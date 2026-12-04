@@ -5,6 +5,10 @@ const SEARCH_DEBOUNCE_MS = 100;
 const RESULT_LIMIT = 20;
 const PAGE_SIZE = 15;
 const DEFAULT_VISIBLE_TAGS = 12;
+const SHARED_AXIS_EXIT_MS = 105;
+const SHARED_AXIS_ENTER_MS = 245;
+const EASE_EMPHASIZED_ACCELERATE = 'cubic-bezier(0.3, 0, 0.8, 0.15)';
+const EASE_EMPHASIZED_DECELERATE = 'cubic-bezier(0.05, 0.7, 0.1, 1)';
 
 type SearchMode = 'index' | 'detail';
 
@@ -87,6 +91,7 @@ export class TagSearchController {
 	private readonly prevPageButton: HTMLButtonElement | null;
 	private readonly nextPageButton: HTMLButtonElement | null;
 	private readonly expandTagsButton: HTMLButtonElement | null;
+	private readonly transitionTarget: HTMLElement;
 	private readonly originalPostIds: Set<string>;
 	private visibleCards: CardState[] = [];
 	private currentPage = 1;
@@ -94,6 +99,10 @@ export class TagSearchController {
 	private activeTag: string | null = null;
 	private query = '';
 	private timer: number | null = null;
+	private transitionToken = 0;
+	private exitTimer: number | null = null;
+	private enterTimer: number | null = null;
+	private enterRaf: number | null = null;
 
 	constructor(private readonly root: Document, private readonly mode: SearchMode) {
 		const input = root.querySelector<HTMLInputElement>('#tag-search');
@@ -101,6 +110,7 @@ export class TagSearchController {
 		if (!input || !list) throw new Error('标签搜索界面结构不完整');
 		this.input = input;
 		this.list = list;
+		this.transitionTarget = root.querySelector<HTMLElement>('.posts-explorer') ?? list;
 		this.tagPills = Array.from(root.querySelectorAll<HTMLElement>('.tag-pill'));
 		this.tagStatus = root.querySelector<HTMLElement>('#tag-search-status');
 		this.articleStatus = root.querySelector<HTMLElement>('#article-search-status');
@@ -144,6 +154,81 @@ export class TagSearchController {
 	destroy() {
 		this.abortController.abort();
 		if (this.timer !== null) window.clearTimeout(this.timer);
+		this.cancelTransition(true);
+	}
+
+	private prefersReducedMotion(): boolean {
+		return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	}
+
+	private cancelTransition(resetStyles = false) {
+		this.transitionToken += 1;
+		if (this.exitTimer !== null) {
+			window.clearTimeout(this.exitTimer);
+			this.exitTimer = null;
+		}
+		if (this.enterTimer !== null) {
+			window.clearTimeout(this.enterTimer);
+			this.enterTimer = null;
+		}
+		if (this.enterRaf !== null) {
+			window.cancelAnimationFrame(this.enterRaf);
+			this.enterRaf = null;
+		}
+		if (resetStyles) {
+			this.transitionTarget.classList.remove('is-transitioning');
+			this.transitionTarget.style.transition = '';
+			this.transitionTarget.style.opacity = '';
+			this.transitionTarget.style.transform = '';
+		}
+	}
+
+	private runSharedAxisTransition(updateDom: () => void) {
+		this.cancelTransition(false);
+		const token = this.transitionToken;
+		if (this.prefersReducedMotion()) {
+			this.transitionTarget.classList.remove('is-transitioning');
+			this.transitionTarget.style.transition = '';
+			this.transitionTarget.style.opacity = '';
+			this.transitionTarget.style.transform = '';
+			updateDom();
+			return;
+		}
+
+		this.transitionTarget.classList.add('is-transitioning');
+		this.transitionTarget.style.transition =
+			`opacity ${SHARED_AXIS_EXIT_MS}ms ${EASE_EMPHASIZED_ACCELERATE}, transform ${SHARED_AXIS_EXIT_MS}ms ${EASE_EMPHASIZED_ACCELERATE}`;
+		this.transitionTarget.style.opacity = '0';
+		this.transitionTarget.style.transform = 'translateY(-8px)';
+
+		this.exitTimer = window.setTimeout(() => {
+			this.exitTimer = null;
+			if (token !== this.transitionToken) return;
+
+			this.transitionTarget.style.transition = 'none';
+			updateDom();
+			this.transitionTarget.style.opacity = '0';
+			this.transitionTarget.style.transform = 'translateY(14px)';
+			void this.transitionTarget.offsetWidth;
+
+			this.enterRaf = window.requestAnimationFrame(() => {
+				this.enterRaf = null;
+				if (token !== this.transitionToken) return;
+				this.transitionTarget.style.transition =
+					`opacity ${SHARED_AXIS_ENTER_MS}ms ${EASE_EMPHASIZED_DECELERATE}, transform ${SHARED_AXIS_ENTER_MS}ms ${EASE_EMPHASIZED_DECELERATE}`;
+				this.transitionTarget.style.opacity = '1';
+				this.transitionTarget.style.transform = 'translateY(0)';
+
+				this.enterTimer = window.setTimeout(() => {
+					this.enterTimer = null;
+					if (token !== this.transitionToken) return;
+					this.transitionTarget.classList.remove('is-transitioning');
+					this.transitionTarget.style.transition = '';
+					this.transitionTarget.style.opacity = '';
+					this.transitionTarget.style.transform = '';
+				}, SHARED_AXIS_ENTER_MS + 16);
+			});
+		}, SHARED_AXIS_EXIT_MS);
 	}
 
 	private bindEvents() {
@@ -174,6 +259,7 @@ export class TagSearchController {
 	}
 
 	private handleInput() {
+		this.cancelTransition(true);
 		this.query = this.input.value.trim();
 		const clearBtn = this.root.querySelector<HTMLElement>('#clear-search');
 		if (clearBtn) {
@@ -258,9 +344,13 @@ export class TagSearchController {
 	private goToPage(page: number) {
 		const lastPage = Math.max(1, Math.ceil(this.visibleCards.length / PAGE_SIZE));
 		if (!Number.isInteger(page) || page < 1 || page > lastPage || page === this.currentPage) return;
-		this.currentPage = page;
-		this.renderCardPage(this.visibleCards);
-		this.list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		if (this.transitionTarget.getBoundingClientRect().top < 80) {
+			this.transitionTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+		this.runSharedAxisTransition(() => {
+			this.currentPage = page;
+			this.renderCardPage(this.visibleCards);
+		});
 	}
 
 	private renderPagination(lastPage: number) {
@@ -373,16 +463,21 @@ export class TagSearchController {
 		event.preventDefault();
 		const tag = pill.dataset.tag;
 		if (!tag) return;
-		if (tag === 'all') {
-			this.activeTag = null;
-		} else {
-			this.activeTag = this.activeTag === tag ? null : tag;
-		}
+		const nextTag = tag === 'all' ? null : this.activeTag === tag ? null : tag;
+		if (nextTag === this.activeTag) return;
+		this.activeTag = nextTag;
 		const historyUpdate = createTagFilterHistoryUpdate(window.history.state, this.activeTag);
 		window.history.replaceState(historyUpdate.state, '', historyUpdate.url);
-		this.syncActiveTagUI();
-		if (this.query) void this.searchArticles(this.query);
-		else this.renderInitialCards(true);
+		this.syncActiveTagPills();
+		if (this.query) {
+			this.syncActiveTagTitle();
+			void this.searchArticles(this.query);
+			return;
+		}
+		this.runSharedAxisTransition(() => {
+			this.syncActiveTagTitle();
+			this.renderInitialCards(true);
+		});
 	}
 
 	private getHashTag() {
@@ -398,13 +493,21 @@ export class TagSearchController {
 		else this.renderInitialCards(true);
 	}
 
-	private syncActiveTagUI() {
+	private syncActiveTagPills() {
 		this.tagPills.forEach((pill) => {
 			const isAll = pill.dataset.tag === 'all';
 			const isActive = isAll ? !this.activeTag : pill.dataset.tag === this.activeTag;
 			pill.classList.toggle('active-tag', isActive);
 		});
+	}
+
+	private syncActiveTagTitle() {
 		if (this.activeTagTitle) this.activeTagTitle.textContent = this.activeTag ? `# ${this.activeTag}` : '所有文章';
+	}
+
+	private syncActiveTagUI() {
+		this.syncActiveTagPills();
+		this.syncActiveTagTitle();
 	}
 }
 
