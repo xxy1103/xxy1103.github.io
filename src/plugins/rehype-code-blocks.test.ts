@@ -30,8 +30,26 @@ describe('rehypeCodeBlocks', () => {
 		const wrapper = (tree.children as Array<Record<string, unknown>>)[0];
 		expect((wrapper.properties as { className: string[] }).className).toEqual(['code-block-wrapper']);
 		const [toolbar, body] = wrapper.children as Array<Record<string, unknown>>;
-		const [langSpan] = toolbar.children as Array<Record<string, unknown>>;
-		expect((langSpan.children as Array<{ value: string }>)[0].value).toBe('PYTHON');
+		const [meta, copyBtn] = toolbar.children as Array<Record<string, unknown>>;
+		expect((meta.properties as { className: string[] }).className).toEqual(['code-meta']);
+		const [langSpan, lineCountSpan] = meta.children as Array<Record<string, unknown>>;
+		expect((langSpan.properties as { className: string[] }).className).toEqual(['code-lang']);
+		const [langDot, langLabel] = langSpan.children as Array<Record<string, unknown>>;
+		expect((langDot.properties as { className: string[] }).className).toEqual(['code-lang-dot']);
+		expect((langLabel.children as Array<{ value: string }>)[0].value).toBe('PYTHON');
+		expect((lineCountSpan.properties as { className: string[] }).className).toEqual(['code-line-count']);
+		expect((lineCountSpan.children as Array<{ value: string }>)[0].value).toBe('2 行');
+		expect((copyBtn.properties as { className: string[] }).className).toEqual(['code-copy-btn']);
+		const copyStates = copyBtn.children as Array<Record<string, unknown>>;
+		expect(copyStates).toHaveLength(2);
+		expect((copyStates[0].properties as { className: string[] }).className).toEqual([
+			'code-copy-state',
+			'code-copy-state--idle',
+		]);
+		expect((copyStates[1].properties as { className: string[] }).className).toEqual([
+			'code-copy-state',
+			'code-copy-state--copied',
+		]);
 		const [lineNumbers, pre] = body.children as Array<Record<string, unknown>>;
 		expect((lineNumbers.children as unknown[]).length).toBe(2);
 		expect(pre.tagName).toBe('pre');

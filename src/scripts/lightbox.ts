@@ -186,7 +186,7 @@ export function setupLightbox() {
 		lightboxImg.alt = altText || 'Lightbox';
 		if (captionEl) captionEl.textContent = altText;
 
-		lightbox.classList.remove('closing', 'is-morphing');
+		lightbox.classList.remove('closing', 'closing-fade', 'is-morphing');
 		lightbox.classList.add('active');
 		lightbox.setAttribute('aria-hidden', 'false');
 		document.body.classList.add('lightbox-open');
@@ -255,6 +255,7 @@ export function setupLightbox() {
 			activeSourceImg = null;
 			lightboxImg.style.transition = '';
 			lightbox.classList.remove('active', 'closing', 'is-morphing');
+			lightbox.classList.add('closing-fade');
 			lightbox.setAttribute('aria-hidden', 'true');
 			document.body.classList.remove('lightbox-open');
 			renderTransform();
@@ -262,10 +263,12 @@ export function setupLightbox() {
 				closeTimer = undefined;
 				if (token !== morphToken) return;
 				if (!lightbox.classList.contains('active') && !lightbox.classList.contains('closing')) {
-					lightboxImg.src = '';
+					lightbox.classList.remove('closing-fade');
+					lightboxImg.alt = '';
+					lightboxImg.removeAttribute('src');
 					if (captionEl) captionEl.textContent = '';
 				}
-			}, 240);
+			}, 220);
 		};
 
 		const canMorphOut =
@@ -323,10 +326,11 @@ export function setupLightbox() {
 				if (token !== morphToken) return;
 				restoreSourceImg();
 				activeSourceImg = null;
+				lightbox.classList.remove('closing', 'closing-fade', 'is-morphing');
 				lightboxImg.style.transition = '';
 				lightboxImg.style.transform = '';
-				lightbox.classList.remove('closing', 'is-morphing');
-				lightboxImg.src = '';
+				lightboxImg.alt = '';
+				lightboxImg.removeAttribute('src');
 				if (captionEl) captionEl.textContent = '';
 			}, MORPH_EXIT_MS);
 		});
@@ -438,7 +442,7 @@ export function setupLightbox() {
 		activeSourceImg = null;
 		lightboxImg.style.transition = '';
 		lightboxImg.style.transform = '';
-		lightbox.classList.remove('active', 'closing', 'is-morphing');
+		lightbox.classList.remove('active', 'closing', 'closing-fade', 'is-morphing');
 		document.body.classList.remove('lightbox-open');
 		document.removeEventListener('click', onDocumentClick);
 		document.removeEventListener('keydown', onKeyDown);
