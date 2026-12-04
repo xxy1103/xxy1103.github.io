@@ -500,35 +500,6 @@ body[data-page-id='home'] .home-posts-list {
 	gap: 0.9rem;
 }
 
-body[data-page-id='home'] .home-posts-list.home-stagger-ready .home-post-item {
-	opacity: 0;
-	transform: translateY(18px);
-}
-
-body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item {
-	opacity: 1;
-	transform: translateY(0);
-}
-
-body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(1) {
-	transition-delay: 0.045s;
-}
-body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(2) {
-	transition-delay: 0.09s;
-}
-body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(3) {
-	transition-delay: 0.135s;
-}
-body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(4) {
-	transition-delay: 0.18s;
-}
-body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(5) {
-	transition-delay: 0.225s;
-}
-body[data-page-id='home'] .home-posts-list.home-stagger-ready.visible .home-post-item:nth-child(6) {
-	transition-delay: 0.27s;
-}
-
 body[data-page-id='home'] .home-posts-list .home-post-item {
 	position: relative;
 	overflow: hidden;
@@ -540,8 +511,7 @@ body[data-page-id='home'] .home-posts-list .home-post-item {
 	justify-content: space-between;
 	gap: 0.75rem;
 	transition:
-		opacity 0.45s cubic-bezier(0.05, 0.7, 0.1, 1),
-		transform 0.45s cubic-bezier(0.05, 0.7, 0.1, 1),
+		transform 0.2s cubic-bezier(0.2, 0, 0, 1),
 		background-color 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 

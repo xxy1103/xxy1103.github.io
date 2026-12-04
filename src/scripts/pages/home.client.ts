@@ -46,43 +46,6 @@ function setupCountUp() {
 	for (const el of statValues) countUpObserver.observe(el);
 }
 
-function setupPostsStagger() {
-	const postsList = document.querySelector<HTMLElement>('.home-posts-list');
-	if (!postsList) return;
-
-	if (postsList.classList.contains('visible')) return;
-
-	postsList.classList.add('home-stagger-ready');
-	const reveal = () => postsList.classList.add('visible');
-
-	if (!('IntersectionObserver' in window)) {
-		reveal();
-		return;
-	}
-
-	const postsObserver = new IntersectionObserver(
-		(entries) => {
-			for (const entry of entries) {
-				if (entry.isIntersecting) {
-					reveal();
-					postsObserver.disconnect();
-				}
-			}
-		},
-		{ threshold: 0.1 },
-	);
-
-	postsObserver.observe(postsList);
-
-	// Fallback: never keep content hidden when observer timing fails.
-	window.setTimeout(() => {
-		if (!postsList.classList.contains('visible')) {
-			reveal();
-			postsObserver.disconnect();
-		}
-	}, 1200);
-}
-
 export function initHomePage() {
 	setupParallax({
 		desktopRise: 100,
@@ -91,6 +54,5 @@ export function initHomePage() {
 		revealTarget: true,
 	});
 	setupCountUp();
-	setupPostsStagger();
 }
 
