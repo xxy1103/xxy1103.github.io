@@ -30,6 +30,11 @@ export function setupLightbox() {
 
 	if (!lightboxImg || !stage || !closeBtn) return;
 
+	const ENTER_TRANSITION = 'transform 380ms cubic-bezier(0.05, 0.7, 0.1, 1)';
+	const EXIT_TRANSITION = 'transform 280ms cubic-bezier(0.3, 0, 0.8, 0.15)';
+	const MORPH_ENTER_MS = 380;
+	const MORPH_EXIT_MS = 280;
+
 	let scale = 1;
 	let tx = 0;
 	let ty = 0;
@@ -40,6 +45,68 @@ export function setupLightbox() {
 	let dragOriginTx = 0;
 	let dragOriginTy = 0;
 	let closeTimer: number | undefined;
+	let openTimer: number | undefined;
+	let openRafId: number | undefined;
+	let closeRafId: number | undefined;
+	let morphToken = 0;
+	let activeSourceImg: HTMLImageElement | null = null;
+	let pendingLoadListener: (() => void) | null = null;
+
+	const prefersReducedMotion = () =>
+		typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	const restoreSourceImg = () => {
+		if (activeSourceImg) {
+			activeSourceImg.style.visibility = '';
+		}
+	};
+
+	const clearImageLoadListener = () => {
+		if (pendingLoadListener) {
+			lightboxImg.removeEventListener('load', pendingLoadListener);
+			pendingLoadListener = null;
+		}
+	};
+
+	const cancelPendingMotion = () => {
+		morphToken += 1;
+		if (openTimer !== undefined) {
+			window.clearTimeout(openTimer);
+			openTimer = undefined;
+		}
+		if (closeTimer !== undefined) {
+			window.clearTimeout(closeTimer);
+			closeTimer = undefined;
+		}
+		if (openRafId !== undefined) {
+			window.cancelAnimationFrame(openRafId);
+			openRafId = undefined;
+		}
+		if (closeRafId !== undefined) {
+			window.cancelAnimationFrame(closeRafId);
+			closeRafId = undefined;
+		}
+		clearImageLoadListener();
+		lightboxImg.style.opacity = '';
+	};
+
+	const computeMorphDelta = (sourceRect: DOMRect, targetRect: DOMRect) => {
+		if (sourceRect.width <= 0 || sourceRect.height <= 0 || targetRect.width <= 0 || targetRect.height <= 0) {
+			return null;
+		}
+		const scaleX = sourceRect.width / targetRect.width;
+		const scaleY = sourceRect.height / targetRect.height;
+		const morphScale = Math.min(scaleX, scaleY);
+		if (!Number.isFinite(morphScale) || morphScale <= 0) {
+			return null;
+		}
+		const dx = sourceRect.left + sourceRect.width / 2 - (targetRect.left + targetRect.width / 2);
+		const dy = sourceRect.top + sourceRect.height / 2 - (targetRect.top + targetRect.height / 2);
+		if (!Number.isFinite(dx) || !Number.isFinite(dy)) {
+			return null;
+		}
+		return { dx, dy, scale: morphScale };
+	};
 
 	const clampScale = (value: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
 
@@ -108,34 +175,161 @@ export function setupLightbox() {
 	};
 
 	const openLightbox = (sourceImg: HTMLImageElement) => {
-		if (closeTimer !== undefined) {
-			window.clearTimeout(closeTimer);
-			closeTimer = undefined;
-		}
+		cancelPendingMotion();
+		restoreSourceImg();
+		activeSourceImg = sourceImg;
+		const token = morphToken;
+
+		const sourceRect = sourceImg.getBoundingClientRect();
 		lightboxImg.src = sourceImg.currentSrc || sourceImg.src;
 		const altText = sourceImg.alt.trim();
 		lightboxImg.alt = altText || 'Lightbox';
 		if (captionEl) captionEl.textContent = altText;
 
+		lightbox.classList.remove('closing', 'is-morphing');
 		lightbox.classList.add('active');
 		lightbox.setAttribute('aria-hidden', 'false');
 		document.body.classList.add('lightbox-open');
 		resetZoom();
+
+		if (prefersReducedMotion() || sourceRect.width <= 0 || sourceRect.height <= 0) {
+			lightboxImg.style.transition = '';
+			return;
+		}
+
+		const runOpenFlip = () => {
+			if (token !== morphToken || !lightbox.classList.contains('active')) return;
+			lightboxImg.style.transition = 'none';
+			lightboxImg.style.transform = 'none';
+			const targetRect = lightboxImg.getBoundingClientRect();
+			const delta = computeMorphDelta(sourceRect, targetRect);
+			if (!delta) {
+				lightboxImg.style.transition = '';
+				renderTransform();
+				return;
+			}
+
+			lightbox.classList.add('is-morphing');
+			sourceImg.style.visibility = 'hidden';
+			lightboxImg.style.transform = `translate3d(${delta.dx}px, ${delta.dy}px, 0) scale(${delta.scale})`;
+			void lightboxImg.offsetWidth;
+
+			openRafId = window.requestAnimationFrame(() => {
+				openRafId = undefined;
+				if (token !== morphToken || !lightbox.classList.contains('active')) return;
+				lightboxImg.style.transition = ENTER_TRANSITION;
+				renderTransform();
+				openTimer = window.setTimeout(() => {
+					openTimer = undefined;
+					if (token !== morphToken) return;
+					lightboxImg.style.transition = '';
+					lightbox.classList.remove('is-morphing');
+				}, MORPH_ENTER_MS + 20);
+			});
+		};
+
+		if (lightboxImg.complete && lightboxImg.naturalWidth > 0) {
+			runOpenFlip();
+			return;
+		}
+
+		lightboxImg.style.opacity = '0';
+		const onLoad = () => {
+			clearImageLoadListener();
+			lightboxImg.style.opacity = '';
+			runOpenFlip();
+		};
+		pendingLoadListener = onLoad;
+		lightboxImg.addEventListener('load', onLoad, { once: true });
 	};
 
 	const closeLightbox = () => {
+		if (!lightbox.classList.contains('active')) return;
+		cancelPendingMotion();
+		const token = morphToken;
 		isDragging = false;
+		lightbox.classList.remove('is-morphing');
+
+		const fallbackClose = () => {
+			restoreSourceImg();
+			activeSourceImg = null;
+			lightboxImg.style.transition = '';
+			lightbox.classList.remove('active', 'closing', 'is-morphing');
+			lightbox.setAttribute('aria-hidden', 'true');
+			document.body.classList.remove('lightbox-open');
+			renderTransform();
+			closeTimer = window.setTimeout(() => {
+				closeTimer = undefined;
+				if (token !== morphToken) return;
+				if (!lightbox.classList.contains('active') && !lightbox.classList.contains('closing')) {
+					lightboxImg.src = '';
+					if (captionEl) captionEl.textContent = '';
+				}
+			}, 240);
+		};
+
+		const canMorphOut =
+			activeSourceImg !== null &&
+			activeSourceImg.isConnected &&
+			!prefersReducedMotion() &&
+			lightboxImg.complete &&
+			lightboxImg.naturalWidth > 0;
+
+		if (!canMorphOut || !activeSourceImg) {
+			fallbackClose();
+			return;
+		}
+
+		const sourceRect = activeSourceImg.getBoundingClientRect();
+		const inViewport =
+			sourceRect.width > 0 &&
+			sourceRect.height > 0 &&
+			sourceRect.bottom > -40 &&
+			sourceRect.top < window.innerHeight + 40 &&
+			sourceRect.right > -40 &&
+			sourceRect.left < window.innerWidth + 40;
+
+		if (!inViewport) {
+			fallbackClose();
+			return;
+		}
+
+		const currentTransform = lightboxImg.style.transform || `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+		lightboxImg.style.transition = 'none';
+		lightboxImg.style.transform = 'none';
+		const targetRect = lightboxImg.getBoundingClientRect();
+		lightboxImg.style.transform = currentTransform;
+
+		const delta = computeMorphDelta(sourceRect, targetRect);
+		if (!delta) {
+			fallbackClose();
+			return;
+		}
+
+		void lightboxImg.offsetWidth;
 		lightbox.classList.remove('active');
+		lightbox.classList.add('closing', 'is-morphing');
 		lightbox.setAttribute('aria-hidden', 'true');
 		document.body.classList.remove('lightbox-open');
-		renderTransform();
-		closeTimer = window.setTimeout(() => {
-			if (!lightbox.classList.contains('active')) {
+		lightboxImg.classList.remove('is-zoomed', 'is-dragging');
+
+		closeRafId = window.requestAnimationFrame(() => {
+			closeRafId = undefined;
+			if (token !== morphToken) return;
+			lightboxImg.style.transition = EXIT_TRANSITION;
+			lightboxImg.style.transform = `translate3d(${delta.dx}px, ${delta.dy}px, 0) scale(${delta.scale})`;
+			closeTimer = window.setTimeout(() => {
+				closeTimer = undefined;
+				if (token !== morphToken) return;
+				restoreSourceImg();
+				activeSourceImg = null;
+				lightboxImg.style.transition = '';
+				lightboxImg.style.transform = '';
+				lightbox.classList.remove('closing', 'is-morphing');
 				lightboxImg.src = '';
 				if (captionEl) captionEl.textContent = '';
-			}
-			closeTimer = undefined;
-		}, 260);
+			}, MORPH_EXIT_MS);
+		});
 	};
 
 	const onDocumentClick = (e: MouseEvent) => {
@@ -239,7 +433,12 @@ export function setupLightbox() {
 	resetBtn?.addEventListener('click', resetZoom);
 
 	runtimeDoc.__lightboxCleanup = () => {
-		if (closeTimer !== undefined) window.clearTimeout(closeTimer);
+		cancelPendingMotion();
+		restoreSourceImg();
+		activeSourceImg = null;
+		lightboxImg.style.transition = '';
+		lightboxImg.style.transform = '';
+		lightbox.classList.remove('active', 'closing', 'is-morphing');
 		document.body.classList.remove('lightbox-open');
 		document.removeEventListener('click', onDocumentClick);
 		document.removeEventListener('keydown', onKeyDown);
