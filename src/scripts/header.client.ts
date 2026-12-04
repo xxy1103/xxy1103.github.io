@@ -204,18 +204,29 @@ function bindThemeToggle(signal: AbortSignal) {
 	const toggle = document.getElementById('theme-toggle');
 	if (!toggle) return;
 
-	toggle.addEventListener('click', () => {
+	const syncAriaLabel = (theme: string) => {
+		toggle.setAttribute('aria-label', theme === 'dark' ? '切换浅色模式' : '切换深色模式');
+	};
+	syncAriaLabel(document.documentElement.getAttribute('data-theme') || 'light');
+
+	let transitionToken = 0;
+
+	toggle.addEventListener('click', (event: MouseEvent) => {
 		const html = document.documentElement;
 		const applyTheme = () => {
 			const current = html.getAttribute('data-theme') || 'light';
 			const next = current === 'dark' ? 'light' : 'dark';
 			html.setAttribute('data-theme', next);
 			localStorage.setItem('theme', next);
+			syncAriaLabel(next);
 		};
 
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const startViewTransition = (document as Document & {
-			startViewTransition?: (updateCallback: () => void) => { finished: Promise<void> };
+			startViewTransition?: (updateCallback: () => void) => {
+				ready: Promise<void>;
+				finished: Promise<void>;
+			};
 		}).startViewTransition?.bind(document);
 
 		if (!startViewTransition || reducedMotion) {
@@ -223,14 +234,48 @@ function bindThemeToggle(signal: AbortSignal) {
 			return;
 		}
 
+		const rect = toggle.getBoundingClientRect();
+		const fallbackX = rect.left + rect.width / 2;
+		const fallbackY = rect.top + rect.height / 2;
+		const hasPointerCoords = event.clientX > 0 || event.clientY > 0;
+		const x = hasPointerCoords ? event.clientX : fallbackX;
+		const y = hasPointerCoords ? event.clientY : fallbackY;
+		const endRadius = Math.hypot(
+			Math.max(x, window.innerWidth - x),
+			Math.max(y, window.innerHeight - y),
+		);
+
+		transitionToken += 1;
+		const token = transitionToken;
 		html.setAttribute('data-theme-transition', 'true');
+
 		try {
 			const transition = startViewTransition(applyTheme);
+			void transition.ready.then(() => {
+				if (token !== transitionToken) return;
+				document.documentElement.animate(
+					{
+						clipPath: [
+							`circle(0px at ${x}px ${y}px)`,
+							`circle(${endRadius}px at ${x}px ${y}px)`,
+						],
+					},
+					{
+						duration: 520,
+						easing: 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+						pseudoElement: '::view-transition-new(root)',
+					},
+				);
+			}, () => {});
 			void transition.finished.finally(() => {
-				html.removeAttribute('data-theme-transition');
+				if (token === transitionToken) {
+					html.removeAttribute('data-theme-transition');
+				}
 			});
 		} catch {
-			html.removeAttribute('data-theme-transition');
+			if (token === transitionToken) {
+				html.removeAttribute('data-theme-transition');
+			}
 			applyTheme();
 		}
 	}, { signal });
