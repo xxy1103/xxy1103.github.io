@@ -1452,3 +1452,429 @@ hr {
 .lightbox-image {
 	filter: none !important;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   Shared Shell Card & Badge Styles (consolidated for App Shell CSS)
+   ═══════════════════════════════════════════════════════════ */
+
+.content-card {
+	position: relative;
+	z-index: 20;
+	width: min(var(--layout-card-width), 100%);
+	margin: 0 auto;
+	padding: 0 1em 2em;
+	box-sizing: border-box;
+}
+
+@media (max-width: 720px) {
+	.content-card {
+		padding: 0;
+	}
+}
+
+@media (min-width: 721px) {
+	.content-card-floating {
+		margin-top: clamp(-120px, -9vw, -72px);
+	}
+}
+
+.archive-section {
+	position: relative;
+	z-index: 1;
+	display: flow-root;
+	min-height: 50vh;
+	background-color: var(--color-bg);
+}
+
+.archive-card {
+	background: var(--color-surface);
+	border-radius: 16px;
+	box-shadow:
+		0 16px 64px rgba(0, 0, 0, 0.18),
+		0 8px 24px rgba(0, 0, 0, 0.12),
+		0 0 0 1px var(--color-border-subtle);
+	padding: 2em;
+	margin-top: calc(var(--hero-overlap) * -1);
+}
+
+.archive-card-min-height {
+	min-height: 300px;
+}
+
+.archive-card .section-header {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.archive-card .section-number {
+	font-size: 0.9em;
+	color: var(--color-text-muted);
+	font-weight: 500;
+}
+
+.archive-card .section-title {
+	font-size: 1.8em;
+	font-weight: bold;
+	margin: 0;
+	color: var(--color-text);
+}
+
+.archive-card .intro-text {
+	color: var(--color-text-secondary);
+	margin-bottom: 2em;
+	font-size: 0.9em;
+	line-height: 1.6;
+}
+
+.archive-card-blog .section-number {
+	color: var(--accent);
+	font-weight: 600;
+	opacity: 0.7;
+}
+
+.archive-card-blog .section-title {
+	position: relative;
+	display: inline-block;
+}
+
+.archive-card-blog .section-title::after {
+	content: '';
+	position: absolute;
+	bottom: -4px;
+	left: 0;
+	width: 2em;
+	height: 3px;
+	background: linear-gradient(90deg, var(--accent), transparent);
+	border-radius: 3px;
+}
+
+@media (max-width: 900px) {
+	.archive-card-blog { padding: 1.5em; }
+	.archive-card-tag { padding: 1.4em; }
+}
+
+@media (max-width: 720px) {
+	.archive-card-blog { padding: 1.2em; }
+	.archive-card-tag { padding: 1.1em; }
+	.archive-card { border-radius: 0; }
+	.archive-card .section-title { font-size: clamp(1.45rem, 6vw, 1.7rem); }
+}
+
+.draft-badge {
+	display: inline-flex;
+	align-items: center;
+	margin-inline-start: 0.55em;
+	padding: 0.18em 0.52em;
+	color: var(--accent);
+	font-size: 0.68em;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: 0.08em;
+	vertical-align: 0.18em;
+	background: color-mix(in srgb, var(--accent) 10%, transparent);
+	border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+	border-radius: 999px;
+}
+
+.draft-badge--overlay {
+	margin-inline-start: 0;
+	color: white;
+	font-size: 0.78rem;
+	background: rgba(15, 23, 42, 0.34);
+	border-color: rgba(255, 255, 255, 0.58);
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+@media print {
+	.draft-badge {
+		display: none;
+	}
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SPA View Transitions (exact original M3 choreography) & Skeletons
+   ═══════════════════════════════════════════════════════════ */
+
+header.site-header {
+	view-transition-name: header;
+}
+
+#search-modal {
+	view-transition-name: search-modal;
+}
+
+#app-hero {
+	view-transition-name: hero;
+}
+
+.content-card,
+.spa-skeleton {
+	view-transition-name: page-content;
+}
+
+/* 页面退出动画 — Emphasized Accelerate: 缓慢拾起，迅速消失 */
+@keyframes md3SlideOut {
+	from {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+	30% {
+		opacity: 1;
+		transform: translateY(-2px) scale(1.005);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(-30px) scale(0.97);
+	}
+}
+
+/* 页面进入动画 — Emphasized Decelerate: 迅速到达，优雅着陆 */
+@keyframes md3SlideIn {
+	from {
+		opacity: 0;
+		transform: translateY(40px) scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
+/* 交叉淡入 — 用于 Hero 等共享元素 */
+@keyframes md3FadeIn {
+	from { opacity: 0; }
+	to   { opacity: 1; }
+}
+
+@keyframes md3FadeOut {
+	from { opacity: 1; }
+	to   { opacity: 0; }
+}
+
+/* ---- 主要内容区域过渡 ---- */
+::view-transition-old(page-content) {
+	animation: md3SlideOut 0.25s cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
+}
+
+::view-transition-new(page-content) {
+	animation: md3SlideIn 0.4s cubic-bezier(0.05, 0.7, 0.1, 1.0) both;
+}
+
+/* Header 保持不动，仅保留单层新快照避免半透明玻璃态双重叠加变实 */
+::view-transition-group(header) {
+	animation: none;
+	z-index: 100;
+}
+
+::view-transition-old(header) {
+	display: none;
+}
+
+::view-transition-new(header) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+/* SearchModal 保持不动 */
+::view-transition-group(search-modal) {
+	animation: none;
+}
+
+::view-transition-old(search-modal) {
+	display: none;
+}
+
+::view-transition-new(search-modal) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+/* ---- Hero 区域过渡 — Emphasized Standard ---- */
+::view-transition-group(hero) {
+	animation-duration: 0.5s;
+	animation-timing-function: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+	z-index: 1;
+	overflow: hidden;
+}
+
+::view-transition-old(hero),
+::view-transition-new(hero) {
+	animation: none;
+	mix-blend-mode: normal;
+	object-fit: none;
+	object-position: center;
+	height: 100%;
+	width: 100%;
+}
+
+/* ---- 内容区域组过渡 — Emphasized Standard ---- */
+::view-transition-group(page-content) {
+	animation-duration: 0.5s;
+	animation-timing-function: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+	z-index: 10;
+}
+
+/* 移动端使用无缩放轻量渐变并平滑过渡 Hero 高度，避免触屏切页闪屏 */
+@keyframes md3MobileSlideOut {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(-16px);
+	}
+}
+
+@keyframes md3MobileSlideIn {
+	from {
+		opacity: 0;
+		transform: translateY(20px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes spaSkeletonPulse {
+	0%, 100% {
+		opacity: 0.65;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+
+.spa-skeleton {
+	width: min(var(--layout-card-width), 100%);
+	margin: calc(var(--hero-overlap) * -1) auto 3rem;
+	padding: 0 1em;
+	box-sizing: border-box;
+	position: relative;
+	z-index: 20;
+}
+
+.spa-skeleton-surface {
+	background: var(--color-surface);
+	border-radius: 24px;
+	padding: 2rem;
+	border: 1px solid var(--color-border-subtle);
+	box-shadow: 0 12px 36px rgba(var(--shadow-color), 0.12);
+}
+
+.spa-sk-line,
+.spa-sk-pill,
+.spa-sk-card {
+	background: var(--md-surface-container);
+	border-radius: 12px;
+	animation: spaSkeletonPulse 1.5s ease-in-out infinite;
+}
+
+.spa-sk-pill {
+	display: inline-block;
+	height: 28px;
+	width: 96px;
+	border-radius: 999px;
+}
+
+.spa-sk-title {
+	height: 28px;
+	width: min(320px, 65%);
+	margin: 1rem 0 0.75rem;
+}
+
+.spa-sk-sub {
+	height: 16px;
+	width: min(460px, 85%);
+	margin-bottom: 1.75rem;
+}
+
+.spa-sk-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.25rem;
+}
+
+.spa-sk-card {
+	height: 176px;
+	border-radius: 20px;
+}
+
+.spa-sk-post-layout {
+	max-width: var(--layout-post-width);
+	margin: 0 auto;
+}
+
+.spa-sk-paragraph {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	margin-bottom: 1.5rem;
+}
+
+.spa-sk-line {
+	height: 16px;
+	width: 100%;
+}
+
+.spa-sk-line--short {
+	width: 72%;
+}
+
+.spa-sk-line--medium {
+	width: 88%;
+}
+
+.spa-sk-code {
+	height: 140px;
+	border-radius: 20px;
+	margin: 1.5rem 0;
+}
+
+@media (max-width: 900px) {
+	::view-transition-old(page-content) {
+		animation: md3MobileSlideOut 0.18s cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
+	}
+
+	::view-transition-new(page-content) {
+		animation: md3MobileSlideIn 0.28s cubic-bezier(0.05, 0.7, 0.1, 1.0) both;
+	}
+
+	::view-transition-old(hero),
+	::view-transition-new(hero) {
+		object-fit: cover;
+	}
+
+	::view-transition-old(hero) {
+		animation: md3FadeOut 0.28s ease forwards;
+	}
+}
+
+@media (max-width: 720px) {
+	.spa-skeleton {
+		padding: 0;
+	}
+
+	.spa-skeleton-surface {
+		border-radius: 0;
+		padding: 1.25rem;
+	}
+
+	.spa-sk-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*),
+	.spa-sk-line,
+	.spa-sk-pill,
+	.spa-sk-card {
+		animation: none !important;
+	}
+}

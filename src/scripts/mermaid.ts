@@ -173,7 +173,7 @@ export async function setupMermaid() {
 		renderGeneration += 1;
 		if (cleanupCurrentMermaid === cleanup) cleanupCurrentMermaid = null;
 	};
-	document.addEventListener('astro:before-swap', cleanup, {
+	document.addEventListener('spa:before-swap', cleanup, {
 		once: true,
 		signal: lifecycleController.signal,
 	});

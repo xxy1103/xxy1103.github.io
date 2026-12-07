@@ -1,4 +1,4 @@
-import type { TransitionBeforePreparationEvent } from 'astro:transitions/client';
+import type { SpaEventMap } from './spa/events';
 
 const SCROLLER_ID = 'main-content';
 const SCROLL_STATE_KEY = '__ulboMainScrollTop';
@@ -102,14 +102,19 @@ export function setupMainScrollRestoration() {
 		activeScroller?.addEventListener('scroll', positionSaver.schedule, { passive: true });
 	};
 
-	const restorePendingPosition = () => {
+	const restorePendingPosition = (instant = false) => {
 		if (pendingRestoreTop === null) return;
 		bindScroller();
-		if (activeScroller) activeScroller.scrollTop = pendingRestoreTop;
+		if (!activeScroller) return;
+		if (instant && typeof activeScroller.scrollTo === 'function') {
+			activeScroller.scrollTo({ top: pendingRestoreTop, behavior: 'instant' as ScrollBehavior });
+		} else {
+			activeScroller.scrollTop = pendingRestoreTop;
+		}
 	};
 
-	const handleNavigationStart = (event: TransitionBeforePreparationEvent) => {
-		if (event.navigationType === 'traverse') {
+	const handleNavigationStart = (event: SpaEventMap['spa:before-navigate']) => {
+		if (event.detail.navigationType === 'traverse') {
 			positionSaver.cancel();
 			pendingRestoreTop = getMainScrollTop(history.state);
 			return;
@@ -121,12 +126,12 @@ export function setupMainScrollRestoration() {
 
 	const handleAfterSwap = () => {
 		bindScroller();
-		restorePendingPosition();
-		window.requestAnimationFrame(restorePendingPosition);
+		restorePendingPosition(true);
 	};
 
-	const handlePageLoad = () => {
-		restorePendingPosition();
+	const handlePageLoad = (event: SpaEventMap['spa:page-load']) => {
+		const isInitial = event.detail?.navigationType === 'initial';
+		restorePendingPosition(!isInitial);
 		pendingRestoreTop = null;
 		bindScroller();
 	};
@@ -134,19 +139,19 @@ export function setupMainScrollRestoration() {
 	const handlePageShow = () => {
 		positionSaver.cancel();
 		pendingRestoreTop = getMainScrollTop(history.state);
-		restorePendingPosition();
+		restorePendingPosition(false);
 		window.requestAnimationFrame(() => {
-			restorePendingPosition();
+			restorePendingPosition(false);
 			pendingRestoreTop = null;
 		});
 	};
 
-	document.addEventListener('astro:before-preparation', handleNavigationStart as EventListener);
-	document.addEventListener('astro:after-swap', handleAfterSwap);
-	document.addEventListener('astro:page-load', handlePageLoad);
+	document.addEventListener('spa:before-navigate', handleNavigationStart as EventListener);
+	document.addEventListener('spa:after-swap', handleAfterSwap);
+	document.addEventListener('spa:page-load', handlePageLoad as EventListener);
 	window.addEventListener('pagehide', positionSaver.flush);
 	window.addEventListener('pageshow', handlePageShow);
 
 	bindScroller();
-	restorePendingPosition();
+	restorePendingPosition(false);
 }

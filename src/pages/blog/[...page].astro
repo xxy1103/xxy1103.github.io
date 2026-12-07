@@ -2,9 +2,7 @@
 import type { GetStaticPaths, Page } from 'astro';
 import ArchiveCard from '../../components/ArchiveCard.astro';
 import DraftBadge from '../../components/DraftBadge.astro';
-import HeroHeader from '../../components/HeroHeader.astro';
 import PageShell from '../../layouts/PageShell.astro';
-import '../../styles/blog-m3.css';
 import { heroConfig, siteTitle } from '../../config';
 import { getBlogPosts, type BlogPost } from '../../lib/content/blog';
 import {
@@ -168,13 +166,13 @@ function getSpectrumToneClass(index: number) {
   nextURL={nextURL}
   transparentHeader={true}
   pageId="blog-list"
+  hero={{
+    text: blogHero.text,
+    subtitle: blogHero.subtitle,
+    backgroundImage: blogHero.backgroundImage,
+    compact: true,
+  }}
 >
-  <HeroHeader
-    text={blogHero.text}
-    subtitle={blogHero.subtitle}
-    backgroundImage={blogHero.backgroundImage}
-    compact={true}
-  />
 
   <ArchiveCard
     variant="blog"
@@ -256,7 +254,7 @@ function getSpectrumToneClass(index: number) {
                 </div>
 
                 <h3 class="blog-card-title">
-                  <a href={`/blog/${post.id}/`} class="blog-card-link">
+                  <a href={`/blog/${post.id}/`} class="blog-card-link" data-spa-kind="post" data-spa-title={post.data.title}>
                     {post.data.title}
                   </a>
                   <DraftBadge draft={post.data.draft} />

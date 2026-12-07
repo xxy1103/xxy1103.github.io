@@ -47,7 +47,7 @@ export function setupCodeBlocks() {
 		resetTimers.clear();
 		if (cleanupCurrentCodeBlocks === cleanup) cleanupCurrentCodeBlocks = null;
 	};
-	document.addEventListener('astro:before-swap', cleanup, {
+	document.addEventListener('spa:before-swap', cleanup, {
 		once: true,
 		signal: lifecycleController.signal,
 	});

@@ -7,7 +7,7 @@ const today = new Date();
 const socials = getRenderableSocials(profileConfig.socials);
 ---
 
-<footer transition:animate="none">
+<footer>
 	<p class="copyright">&copy; {today.getFullYear()} {profileConfig.name}. Powered by {siteTitle}.</p>
 	<div class="social-links">
 		{socials.map((social) => (

@@ -198,7 +198,7 @@ export function setupToc(): ArticleNavigationController | null {
 		if (cleanupCurrentController === cleanup) cleanupCurrentController = null;
 	}
 
-	document.addEventListener('astro:before-swap', cleanup, { once: true, signal });
+	document.addEventListener('spa:before-swap', cleanup, { once: true, signal });
 	cleanupCurrentController = cleanup;
 	return controller;
 }

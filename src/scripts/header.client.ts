@@ -1,3 +1,5 @@
+import type { SpaEventMap } from './spa/events';
+
 const MOBILE_BREAKPOINT = 900;
 const DOT_SIZE = 4;
 const INDICATOR_DURATION_MS = 700;
@@ -7,14 +9,18 @@ let navResizeObserver: ResizeObserver | null = null;
 let activeAnimation: number | null = null;
 let pendingRecalc = false;
 let boundMainContent: HTMLElement | null = null;
-let boundPathname = '';
+let activeNavTargetPathname: string | null = null;
 
 function isMobileViewport(): boolean {
 	return window.innerWidth <= MOBILE_BREAKPOINT;
 }
 
+function normalizePathname(rawPathname: string): string {
+	return rawPathname.replace(/\/$/, '') || '/';
+}
+
 function getNormalizedPathname(): string {
-	return window.location.pathname.replace(/\/$/, '') || '/';
+	return normalizePathname(window.location.pathname);
 }
 
 function sampleCurve(p1: number, p2: number, t: number): number {
@@ -132,11 +138,11 @@ function animateIndicator(
 	activeAnimation = requestAnimationFrame(tick);
 }
 
-function syncHeaderState(allowAnimate = true) {
+function syncHeaderState(allowAnimate = true, targetPathname?: string) {
 	const header = document.querySelector('header');
 	if (!header) return;
 
-	const pathname = getNormalizedPathname();
+	const pathname = targetPathname ? normalizePathname(targetPathname) : getNormalizedPathname();
 	const desktopLinks = document.querySelectorAll<HTMLAnchorElement>('.internal-links a');
 	const mobileLinks = document.querySelectorAll<HTMLAnchorElement>('.mobile-nav-link');
 
@@ -195,9 +201,11 @@ function bindStickyHeader(header: HTMLElement, mainContent: HTMLElement | null, 
 	};
 	onScroll();
 	mainContent.addEventListener('scroll', onScroll, { passive: true, signal });
-	document.addEventListener('astro:before-swap', () => {
+	document.addEventListener('spa:before-swap', () => {
 		header.classList.remove('scrolled');
 	}, { signal });
+	document.addEventListener('spa:after-swap', onScroll, { signal });
+	document.addEventListener('spa:page-load', onScroll, { signal });
 }
 
 function bindThemeToggle(signal: AbortSignal) {
@@ -310,27 +318,33 @@ function bindMobileMenu(header: HTMLElement, signal: AbortSignal) {
 			setOpen(false);
 		}, { signal });
 	});
-	document.addEventListener('astro:before-preparation', () => {
+	document.addEventListener('spa:before-navigate', ((event: SpaEventMap['spa:before-navigate']) => {
 		if (header.classList.contains('mobile-menu-open')) {
 			header.classList.add('mobile-menu-instant');
 			setOpen(false);
 		}
-	}, { signal });
-	document.addEventListener('astro:after-swap', () => {
+		activeNavTargetPathname = normalizePathname(event.detail.to.pathname);
+		syncHeaderState(true, activeNavTargetPathname);
+	}) as EventListener, { signal });
+	document.addEventListener('spa:after-swap', () => {
 		requestAnimationFrame(() => header.classList.remove('mobile-menu-instant'));
+	}, { signal });
+	document.addEventListener('spa:page-load', () => {
+		activeNavTargetPathname = null;
+		syncHeaderState(false);
 	}, { signal });
 
 	setOpen(false);
 	requestAnimationFrame(() => header.classList.remove('mobile-menu-instant'));
 }
 
-function setupHeader() {
+export function setupHeader() {
 	const header = document.querySelector('header');
 	if (!header) return;
 
 	const mainContent = document.getElementById('main-content');
-	const pathname = getNormalizedPathname();
-	if (mainContent === boundMainContent && pathname === boundPathname && headerController) {
+	if (mainContent === boundMainContent && headerController) {
+		syncHeaderState(false, activeNavTargetPathname ?? undefined);
 		return;
 	}
 
@@ -338,14 +352,13 @@ function setupHeader() {
 	headerController = new AbortController();
 	const { signal } = headerController;
 	boundMainContent = mainContent;
-	boundPathname = pathname;
 
 	bindThemeToggle(signal);
 	bindMobileMenu(header, signal);
 	bindStickyHeader(header, mainContent, signal);
-	syncHeaderState(true);
+	syncHeaderState(false);
 
-	const reposition = () => requestAnimationFrame(() => syncHeaderState(false));
+	const reposition = () => requestAnimationFrame(() => syncHeaderState(false, activeNavTargetPathname ?? undefined));
 	window.addEventListener('resize', reposition, { signal });
 
 	if ('fonts' in document) {
@@ -362,6 +375,3 @@ function setupHeader() {
 		navResizeObserver.observe(linksContainer);
 	}
 }
-
-document.addEventListener('astro:page-load', setupHeader);
-setupHeader();

@@ -2,13 +2,10 @@
 import type { CollectionEntry } from 'astro:content';
 import DraftBadge from '../components/DraftBadge.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import HeroHeader from '../components/HeroHeader.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import PageShell from './PageShell.astro';
-import '../styles/post-m3.css';
 import { heroConfig, locale, profileConfig, siteTitle } from '../config';
 import { getTagPath } from '../lib/content/tag-path';
-import katexStylesheetUrl from 'katex/dist/katex.min.css?url';
 
 interface Heading {
 	depth: number;
@@ -94,51 +91,43 @@ const articleSchema = {
 	schema={articleSchema}
 	canonical={canonicalURL}
 	useMainWrapper={false}
+	pageId="post"
+	hasMath={loadKatexStyles}
+	hero={{
+		text: title,
+		backgroundImage: displayHeroImageSrc,
+		compact: true,
+	}}
 >
-	<Fragment slot="head">
-		<link rel="preload" as="image" href={displayHeroImageSrc} />
-		{loadKatexStyles && (
-			<>
-				<link rel="stylesheet" href={katexStylesheetUrl} />
-			</>
+	<div slot="hero-meta" class="hero-meta post-hero-meta">
+		{import.meta.env.DEV && draft && (
+			<div class="meta-row">
+				<DraftBadge {draft} overlay={true} />
+			</div>
 		)}
-	</Fragment>
-	<!-- Hero Header with injected content -->
-	<HeroHeader 
-		text={title} 
-		backgroundImage={displayHeroImageSrc}
-		compact={true}
-	>
-		<div class="hero-meta post-hero-meta">
-			{import.meta.env.DEV && draft && (
-				<div class="meta-row">
-					<DraftBadge {draft} overlay={true} />
+		<div class="meta-row">
+			<div class="meta-item">
+				<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+				<FormattedDate date={pubDate} />
+			</div>
+			{wordCount && (
+				<div class="meta-item">
+					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bar-chart-2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+					<span>{wordCount} 字</span>
 				</div>
 			)}
-			<div class="meta-row">
+			{readingTime && (
 				<div class="meta-item">
-					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-					<FormattedDate date={pubDate} />
+					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-clock"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+					<span>{readingTime} 分钟</span>
 				</div>
-				{wordCount && (
-					<div class="meta-item">
-						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bar-chart-2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-						<span>{wordCount} 字</span>
-					</div>
-				)}
-				{readingTime && (
-					<div class="meta-item">
-						<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-clock"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-						<span>{readingTime} 分钟</span>
-					</div>
-				)}
-			</div>
+			)}
 		</div>
-	</HeroHeader>
+	</div>
 		
 	<div class="stats-wrapper post-page">
 		<div class="layout-container">
-			<main class="content-card" transition:name="page-content">
+			<main class="content-card">
 				<article data-pagefind-body>
 					<span data-pagefind-meta="title" class="sr-only">{title}</span>
 					{(categoryList.length > 0 || articleTags.length > 0) && (
@@ -183,52 +172,4 @@ const articleSchema = {
 			<TableOfContents {headings} />
 		</div>
 	</div>
-
-	<!-- Lightbox HTML -->
-	<Fragment slot="overlay">
-		<div id="lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="图片预览" aria-hidden="true">
-			<button type="button" class="lightbox-close" aria-label="关闭预览">&times;</button>
-			<div class="lightbox-stage">
-				<img class="lightbox-image" src="" alt="Lightbox" draggable="false" />
-			</div>
-			<div class="lightbox-footer">
-				<p class="lightbox-caption"></p>
-				<div class="lightbox-controls" aria-label="图片缩放控制">
-					<button type="button" class="lightbox-btn" data-lightbox-action="zoom-out" aria-label="缩小" title="缩小 (-)">−</button>
-					<span class="lightbox-zoom-level" aria-live="polite">100%</span>
-					<button type="button" class="lightbox-btn" data-lightbox-action="zoom-in" aria-label="放大" title="放大 (+)">+</button>
-					<button type="button" class="lightbox-btn lightbox-btn--text" data-lightbox-action="reset" aria-label="重置缩放" title="重置 (0)">重置</button>
-				</div>
-			</div>
-		</div>
-	</Fragment>
-
-	<Fragment slot="scripts">
-		<script>
-            import { setupToc } from '../scripts/toc';
-            import { setupCodeBlocks } from '../scripts/code-block';
-            import { setupMermaid } from '../scripts/mermaid';
-            import { setupLightbox } from '../scripts/lightbox';
-            import { setupSearchLanding } from '../scripts/search/landing';
-
-            const runEnhancements = async () => {
-                await setupMermaid?.();
-                setupCodeBlocks?.();
-                const articleNavigation = setupToc?.() ?? null;
-                setupLightbox?.();
-                setupSearchLanding?.(articleNavigation);
-            };
-
-            const runtimeWindow = window as Window & {
-                __blogEnhancementsHandler?: () => void;
-            };
-
-            if (runtimeWindow.__blogEnhancementsHandler) {
-                document.removeEventListener('astro:page-load', runtimeWindow.__blogEnhancementsHandler);
-            }
-            runtimeWindow.__blogEnhancementsHandler = runEnhancements;
-            document.addEventListener('astro:page-load', runEnhancements);
-            runEnhancements();
-		</script>
-	</Fragment>
 </PageShell>

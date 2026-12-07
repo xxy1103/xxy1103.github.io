@@ -3,9 +3,7 @@ import { Image } from 'astro:assets';
 import ContentCard from '../components/ContentCard.astro';
 import DraftBadge from '../components/DraftBadge.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import HeroHeader from '../components/HeroHeader.astro';
 import PageShell from '../layouts/PageShell.astro';
-import '../styles/home-m3.css';
 import { heroConfig, locale, profileConfig, siteDescription, siteTitle } from '../config';
 import { getBlogPosts, getTagStats } from '../lib/content/blog';
 import { getTagPath } from '../lib/content/tag-path';
@@ -61,13 +59,13 @@ function getPrimaryCategory(categories?: string | string[]) {
   schema={webSiteSchema}
   transparentHeader={true}
   pageId="home"
+  hero={{
+    text: homeHero.text,
+    subtitle: homeHero.subtitle,
+    backgroundImage: homeHero.backgroundImage,
+    interactive: true,
+  }}
 >
-  <HeroHeader
-    text={homeHero.text}
-    subtitle={homeHero.subtitle}
-    backgroundImage={homeHero.backgroundImage}
-    interactive={true}
-  />
 
   <div class="stats-wrapper">
     <ContentCard id="stats-card">
@@ -88,7 +86,7 @@ function getPrimaryCategory(categories?: string | string[]) {
 
               <div class="spotlight-body">
                 <h2 class="spotlight-title">
-                  <a href={`/blog/${featuredPost.id}/`}>{featuredPost.data.title}</a>
+                  <a href={`/blog/${featuredPost.id}/`} data-spa-kind="post" data-spa-title={featuredPost.data.title}>{featuredPost.data.title}</a>
                   <DraftBadge draft={featuredPost.data.draft} />
                 </h2>
                 <p class="spotlight-excerpt">
@@ -105,6 +103,8 @@ function getPrimaryCategory(categories?: string | string[]) {
                 <a
                   href={`/blog/${featuredPost.id}/`}
                   class="spotlight-fab"
+                  data-spa-kind="post"
+                  data-spa-title={featuredPost.data.title}
                   aria-label={`阅读最新文章：${featuredPost.data.title}`}
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -262,7 +262,7 @@ function getPrimaryCategory(categories?: string | string[]) {
                         </span>
                       </div>
                       <h3 class="home-post-title">
-                        <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                        <a href={`/blog/${post.id}/`} data-spa-kind="post" data-spa-title={post.data.title}>{post.data.title}</a>
                         <DraftBadge draft={post.data.draft} />
                       </h3>
                       <p class="home-post-excerpt">

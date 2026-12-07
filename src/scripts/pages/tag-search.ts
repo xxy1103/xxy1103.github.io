@@ -256,6 +256,7 @@ export class TagSearchController {
 			this.tagPills.forEach((pill) => pill.addEventListener('click', (event) => this.handleTagClick(event, pill), { signal }));
 			window.addEventListener('hashchange', () => this.syncActiveTagFromHash(), { signal });
 		}
+		document.addEventListener('spa:before-swap', () => this.destroy(), { once: true, signal });
 	}
 
 	private handleInput() {

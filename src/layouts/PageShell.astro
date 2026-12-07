@@ -3,10 +3,19 @@ import type { ImageMetadata } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import HeroHeader from '../components/HeroHeader.astro';
 import SearchModal from '../components/SearchModal.astro';
-import { locale as siteLocale } from '../config';
+import { heroConfig, locale as siteLocale } from '../config';
 
 type SchemaObject = Record<string, unknown>;
+
+export interface PageHeroProps {
+	text: string;
+	subtitle?: string;
+	backgroundImage?: string | ImageMetadata;
+	compact?: boolean;
+	interactive?: boolean;
+}
 
 interface Props {
 	title: string;
@@ -25,7 +34,9 @@ interface Props {
 	prevURL?: string;
 	nextURL?: string;
 	useMainWrapper?: boolean;
-	pageId?: 'home' | 'about' | 'blog-list' | 'tags-index' | 'tag-detail';
+	pageId?: 'home' | 'about' | 'blog-list' | 'tags-index' | 'tag-detail' | 'post';
+	hasMath?: boolean;
+	hero?: PageHeroProps;
 }
 
 const {
@@ -46,7 +57,30 @@ const {
 	nextURL,
 	useMainWrapper = true,
 	pageId,
+	hasMath = false,
+	hero,
 } = Astro.props;
+
+const resolvedHeroBackground = hero?.backgroundImage ?? heroConfig.postDefaultBackground;
+const heroBackgroundSrc =
+	typeof resolvedHeroBackground === 'string'
+		? resolvedHeroBackground
+		: resolvedHeroBackground.src;
+
+const spaPageMeta = {
+	pageId: pageId ?? null,
+	hasMath: Boolean(hasMath),
+	transparentHeader: Boolean(transparentHeader),
+	hero: hero
+		? {
+				text: hero.text,
+				subtitle: hero.subtitle ?? '',
+				compact: Boolean(hero.compact),
+				interactive: Boolean(hero.interactive),
+				backgroundImage: heroBackgroundSrc,
+			}
+		: null,
+};
 ---
 
 <!doctype html>
@@ -64,43 +98,62 @@ const {
 			tags={tags}
 			schema={schema}
 			canonical={canonical}
+			hasMath={hasMath}
 		/>
 		{prevURL && <link rel="prev" href={prevURL} />}
 		{nextURL && <link rel="next" href={nextURL} />}
 		<slot name="head" />
 	</head>
-	<body data-page-id={pageId}>
+	<body data-page-id={pageId} data-has-math={hasMath ? 'true' : 'false'}>
 		<Header transparent={transparentHeader} />
 		<div id="main-content">
-			{useMainWrapper ? (
-				<main class="page-shell-main">
-					<slot />
-				</main>
-			) : (
-				<slot />
+			{hero && (
+				<HeroHeader
+					text={hero.text}
+					subtitle={hero.subtitle}
+					backgroundImage={heroBackgroundSrc}
+					compact={hero.compact}
+					interactive={hero.interactive}
+				>
+					<slot name="hero-meta" />
+				</HeroHeader>
 			)}
+			<div
+				id="app-view"
+				data-page-id={pageId ?? ''}
+				data-has-math={hasMath ? 'true' : 'false'}
+			>
+				{useMainWrapper ? (
+					<main class="page-shell-main">
+						<slot />
+					</main>
+				) : (
+					<slot />
+				)}
+			</div>
 			<Footer />
 		</div>
 		<SearchModal />
+		<div id="lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="图片预览" aria-hidden="true">
+			<button type="button" class="lightbox-close" aria-label="关闭预览">&times;</button>
+			<div class="lightbox-stage">
+				<img class="lightbox-image" src="" alt="Lightbox" draggable="false" />
+			</div>
+			<div class="lightbox-footer">
+				<p class="lightbox-caption"></p>
+				<div class="lightbox-controls" aria-label="图片缩放控制">
+					<button type="button" class="lightbox-btn" data-lightbox-action="zoom-out" aria-label="缩小" title="缩小 (-)">−</button>
+					<span class="lightbox-zoom-level" aria-live="polite">100%</span>
+					<button type="button" class="lightbox-btn" data-lightbox-action="zoom-in" aria-label="放大" title="放大 (+)">+</button>
+					<button type="button" class="lightbox-btn lightbox-btn--text" data-lightbox-action="reset" aria-label="重置缩放" title="重置 (0)">重置</button>
+				</div>
+			</div>
+		</div>
 		<slot name="overlay" />
+		<script is:inline id="spa-page-meta" type="application/json" set:html={JSON.stringify(spaPageMeta)} />
 		<script>
-			import { runCurrentPageEnhancements } from '../scripts/pages/registry';
-			import { setupMainScrollRestoration } from '../scripts/scroll-restoration';
-
-			setupMainScrollRestoration();
-
-			const runtimeWindow = window as Window & {
-				__globalPageEnhancementsHandler?: () => void;
-			};
-
-			const handlePageLoad = () => runCurrentPageEnhancements();
-
-			if (runtimeWindow.__globalPageEnhancementsHandler) {
-				document.removeEventListener('astro:page-load', runtimeWindow.__globalPageEnhancementsHandler);
-			}
-			runtimeWindow.__globalPageEnhancementsHandler = handlePageLoad;
-			document.addEventListener('astro:page-load', handlePageLoad);
-			handlePageLoad();
+			import { bootstrapSpaApp } from '../scripts/spa/bootstrap';
+			bootstrapSpaApp();
 		</script>
 		<slot name="scripts" />
 	</body>

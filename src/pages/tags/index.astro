@@ -1,9 +1,7 @@
 ---
 import ArchiveCard from '../../components/ArchiveCard.astro';
 import DraftBadge from '../../components/DraftBadge.astro';
-import HeroHeader from '../../components/HeroHeader.astro';
 import PageShell from '../../layouts/PageShell.astro';
-import '../../styles/tags-m3.css';
 import { heroConfig, siteTitle } from '../../config';
 import { getTagStats, getBlogPosts } from '../../lib/content/blog';
 import { getTagPath } from '../../lib/content/tag-path';
@@ -20,13 +18,13 @@ const tagsHero = heroConfig.tags;
   transparentHeader={true}
   pageId="tags-index"
   useMainWrapper={false}
+  hero={{
+    text: tagsHero.text,
+    subtitle: tagsHero.subtitle,
+    backgroundImage: tagsHero.backgroundImage,
+    compact: true,
+  }}
 >
-  <HeroHeader
-    text={tagsHero.text}
-    subtitle={tagsHero.subtitle}
-    backgroundImage={tagsHero.backgroundImage}
-    compact={true}
-  />
 
   <ArchiveCard
     number="Tags"
@@ -109,7 +107,7 @@ const tagsHero = heroConfig.tags;
                 >
                   <article class="tag-post-item">
                     <h4 class="tag-post-title">
-                      <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                      <a href={`/blog/${post.id}/`} data-spa-kind="post" data-spa-title={post.data.title}>{post.data.title}</a>
                       <DraftBadge draft={post.data.draft} />
                     </h4>
                     {excerpt && <p class="tag-post-excerpt">{excerpt}</p>}

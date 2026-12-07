@@ -172,6 +172,6 @@ export function setupSearchLanding(navigation: ArticleNavigationController | nul
 		removeMarks(marks);
 		if (cleanupCurrentLanding === cleanup) cleanupCurrentLanding = null;
 	};
-	document.addEventListener('astro:before-swap', cleanup, { once: true, signal: abortController.signal });
+	document.addEventListener('spa:before-swap', cleanup, { once: true, signal: abortController.signal });
 	cleanupCurrentLanding = cleanup;
 }

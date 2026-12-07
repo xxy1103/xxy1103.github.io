@@ -1,7 +1,4 @@
-import type {
-	TransitionBeforePreparationEvent,
-	TransitionBeforeSwapEvent,
-} from 'astro:transitions/client';
+import type { SpaEventMap } from './spa/events';
 
 type NavigationFeedbackWindow = Window & {
 	__ulboNavigationFeedbackReady?: boolean;
@@ -25,7 +22,7 @@ export function setupNavigationFeedback() {
 		pendingLink = null;
 	};
 
-	const beginNavigation = (event: TransitionBeforePreparationEvent) => {
+	const beginNavigation = (event: SpaEventMap['spa:before-navigate']) => {
 		if (finishTimer !== null) {
 			window.clearTimeout(finishTimer);
 			finishTimer = null;
@@ -34,17 +31,13 @@ export function setupNavigationFeedback() {
 		clearPendingLink();
 		document.documentElement.dataset.navigationState = LOADING_STATE;
 
-		const source = event.sourceElement;
+		const source = event.detail.sourceElement;
 		const anchor = source instanceof Element ? source.closest<HTMLAnchorElement>('a') : null;
 		if (!anchor) return;
 
 		pendingLink = anchor;
 		pendingLink.dataset.navigationPending = 'true';
 		pendingLink.setAttribute('aria-busy', 'true');
-	};
-
-	const carryLoadingState = (event: TransitionBeforeSwapEvent) => {
-		event.newDocument.documentElement.dataset.navigationState = LOADING_STATE;
 	};
 
 	const finishNavigation = () => {
@@ -59,7 +52,6 @@ export function setupNavigationFeedback() {
 		}, FINISH_DURATION);
 	};
 
-	document.addEventListener('astro:before-preparation', beginNavigation as EventListener);
-	document.addEventListener('astro:before-swap', carryLoadingState as EventListener);
-	document.addEventListener('astro:page-load', finishNavigation);
+	document.addEventListener('spa:before-navigate', beginNavigation as EventListener);
+	document.addEventListener('spa:page-load', finishNavigation);
 }
