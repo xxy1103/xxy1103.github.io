@@ -7,7 +7,6 @@ export function inferRouteKind(pathname: string): SpaRouteKind {
 	if (normalized === '/blog' || /^\/blog\/page\/\d+$/.test(normalized)) return 'blog-list';
 	if (normalized.startsWith('/blog/')) return 'post';
 	if (normalized === '/tags') return 'tags-index';
-	if (normalized.startsWith('/tags/')) return 'tag-detail';
 	return 'generic';
 }
 

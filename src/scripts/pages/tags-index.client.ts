@@ -40,5 +40,5 @@ function setupMagneticTags() {
 
 export function initTagsIndexPage() {
 	setupMagneticTags();
-	initTagSearch('index');
+	initTagSearch();
 }

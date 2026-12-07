@@ -1,6 +1,7 @@
 export type SearchCloseReason = 'dismiss' | 'navigate';
 
-const EXIT_DURATION_MS = 320;
+const DISMISS_EXIT_DURATION_MS = 170;
+const NAVIGATE_EXIT_DURATION_MS = 125;
 
 export class SearchDialog {
 	private previousFocus: HTMLElement | null = null;
@@ -25,7 +26,7 @@ export class SearchDialog {
 		this.previousFocus = trigger ?? (document.activeElement as HTMLElement | null);
 		this.openState = true;
 		this.setBackgroundInert(true);
-		this.root.classList.remove('closing');
+		this.root.classList.remove('closing', 'closing-fast');
 		this.root.classList.add('active');
 		this.root.setAttribute('aria-hidden', 'false');
 		this.input.setAttribute('aria-expanded', 'true');
@@ -36,23 +37,27 @@ export class SearchDialog {
 		if (!this.openState) return;
 		this.openState = false;
 		this.root.classList.add('closing');
+		this.root.classList.toggle('closing-fast', reason === 'navigate');
 		this.root.setAttribute('aria-hidden', 'true');
 		this.input.setAttribute('aria-expanded', 'false');
 		this.setBackgroundInert(false);
 		if (reason === 'dismiss') this.previousFocus?.focus();
 
+		const exitDuration = reason === 'navigate' ? NAVIGATE_EXIT_DURATION_MS : DISMISS_EXIT_DURATION_MS;
 		if (this.closeTimer !== null) window.clearTimeout(this.closeTimer);
 		this.closeTimer = window.setTimeout(() => {
-			this.root.classList.remove('active', 'closing');
+			this.root.classList.remove('active', 'closing', 'closing-fast');
 			this.closeTimer = null;
 			this.onClosed();
-		}, EXIT_DURATION_MS);
+		}, exitDuration);
 	}
 
 	trapTab(event: KeyboardEvent) {
 		const candidates: Array<HTMLElement | null> = [
 			this.input,
+			this.root.querySelector<HTMLButtonElement>('#search-clear'),
 			this.root.querySelector<HTMLButtonElement>('#search-close'),
+			...Array.from(this.root.querySelectorAll<HTMLButtonElement>('[data-search-quick]')),
 			this.root.querySelector<HTMLButtonElement>('[data-search-retry]'),
 		];
 		const focusable = candidates.filter((element): element is HTMLElement => Boolean(element && !element.hidden));

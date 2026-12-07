@@ -44,11 +44,39 @@ export class SearchController {
 	private bindEvents() {
 		const { signal } = this.abortController;
 		this.root.querySelector('#search-close')?.addEventListener('click', () => this.dialog.close(), { signal });
+		this.root.querySelector('#search-clear')?.addEventListener('click', () => {
+			if (this.searchTimer !== null) {
+				window.clearTimeout(this.searchTimer);
+				this.searchTimer = null;
+			}
+			this.view.input.value = '';
+			this.view.syncClearButton();
+			this.view.input.focus();
+			this.handleInput();
+		}, { signal });
 		this.root.querySelector('.search-overlay')?.addEventListener('click', () => this.dialog.close(), { signal });
 		this.view.input.addEventListener('input', () => this.handleInput(), { signal });
 		this.view.input.addEventListener('keydown', (event) => this.handleInputKeydown(event), { signal });
 		this.view.results.addEventListener('click', (event) => {
-			if ((event.target as Element).closest('.search-result-item')) this.dialog.close('navigate');
+			const target = event.target as Element;
+			const quickChip = target.closest<HTMLElement>('[data-search-quick]');
+			if (quickChip) {
+				const quickQuery = quickChip.dataset.searchQuick?.trim() ?? '';
+				if (!quickQuery) return;
+				if (this.searchTimer !== null) {
+					window.clearTimeout(this.searchTimer);
+					this.searchTimer = null;
+				}
+				this.view.input.value = quickQuery;
+				this.view.syncClearButton();
+				this.view.input.focus();
+				this.state = reduceSearchState(this.state, { type: 'query-change', query: quickQuery });
+				this.selectedIndex = -1;
+				this.view.input.removeAttribute('aria-activedescendant');
+				void this.runSearch(quickQuery);
+				return;
+			}
+			if (target.closest('.search-result-item')) this.dialog.close('navigate');
 		}, { signal });
 		document.addEventListener('click', (event) => {
 			const trigger = (event.target as Element).closest<HTMLElement>('#search-btn');
@@ -58,6 +86,7 @@ export class SearchController {
 	}
 
 	private handleInput() {
+		this.view.syncClearButton();
 		const query = this.view.input.value.trim();
 		this.state = reduceSearchState(this.state, { type: 'query-change', query });
 		this.selectedIndex = -1;

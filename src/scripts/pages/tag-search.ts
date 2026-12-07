@@ -1,3 +1,4 @@
+import { getTagPath } from '../../lib/content/tag-path';
 import type { SearchHit, SearchRange } from '../../lib/search/types';
 import { PagefindClient } from '../search/pagefind';
 
@@ -10,8 +11,6 @@ const SHARED_AXIS_ENTER_MS = 245;
 const EASE_EMPHASIZED_ACCELERATE = 'cubic-bezier(0.3, 0, 0.8, 0.15)';
 const EASE_EMPHASIZED_DECELERATE = 'cubic-bezier(0.05, 0.7, 0.1, 1)';
 
-type SearchMode = 'index' | 'detail';
-
 type HistoryRecord = Record<string, unknown>;
 
 function isHistoryRecord(value: unknown): value is HistoryRecord {
@@ -21,7 +20,7 @@ function isHistoryRecord(value: unknown): value is HistoryRecord {
 export function createTagFilterHistoryUpdate(state: unknown, tag: string | null) {
 	return {
 		state: { ...(isHistoryRecord(state) ? state : {}) },
-		url: tag ? `/tags/#${encodeURIComponent(tag)}` : '/tags/',
+		url: tag ? getTagPath(tag) : '/tags/',
 	};
 }
 
@@ -103,8 +102,12 @@ export class TagSearchController {
 	private exitTimer: number | null = null;
 	private enterTimer: number | null = null;
 	private enterRaf: number | null = null;
+	private squishPill: HTMLElement | null = null;
+	private squishNeighbors: HTMLElement[] = [];
+	private squishReleaseTimer: number | null = null;
+	private squishStartedAt = 0;
 
-	constructor(private readonly root: Document, private readonly mode: SearchMode) {
+	constructor(private readonly root: Document) {
 		const input = root.querySelector<HTMLInputElement>('#tag-search');
 		const list = root.querySelector<HTMLElement>('#posts-list');
 		if (!input || !list) throw new Error('标签搜索界面结构不完整');
@@ -144,17 +147,66 @@ export class TagSearchController {
 		});
 		this.cardsById = new Map(this.cards.map((card) => [card.id, card]));
 		this.originalPostIds = new Set(this.cards.map((card) => card.id));
-		this.activeTag = mode === 'index' ? this.getHashTag() : null;
 		this.bindEvents();
 		this.syncActiveTagFromHash();
-		this.renderTagMatches();
-		this.renderInitialCards();
 	}
 
 	destroy() {
 		this.abortController.abort();
 		if (this.timer !== null) window.clearTimeout(this.timer);
+		this.clearPillSquish();
 		this.cancelTransition(true);
+	}
+
+	private startPillSquish(pill: HTMLElement) {
+		if (this.prefersReducedMotion()) return;
+		this.clearPillSquish();
+		const visiblePills = this.tagPills.filter((item) => item.style.display !== 'none' && item.offsetParent !== null);
+		const index = visiblePills.indexOf(pill);
+		if (index !== -1) {
+			const pillTop = pill.offsetTop;
+			const prev = visiblePills[index - 1];
+			if (prev && Math.abs(prev.offsetTop - pillTop) <= 6) {
+				prev.classList.add('is-neighbor-left');
+				this.squishNeighbors.push(prev);
+			}
+			const next = visiblePills[index + 1];
+			if (next && Math.abs(next.offsetTop - pillTop) <= 6) {
+				next.classList.add('is-neighbor-right');
+				this.squishNeighbors.push(next);
+			}
+		}
+		pill.classList.add('is-squishing');
+		this.squishPill = pill;
+		this.squishStartedAt = performance.now();
+	}
+
+	private schedulePillSquishRelease(minHoldMs = 130) {
+		if (!this.squishPill) return;
+		if (this.squishReleaseTimer !== null) {
+			window.clearTimeout(this.squishReleaseTimer);
+			this.squishReleaseTimer = null;
+		}
+		const elapsed = performance.now() - this.squishStartedAt;
+		const remaining = Math.max(0, minHoldMs - elapsed);
+		if (remaining === 0) {
+			this.clearPillSquish();
+			return;
+		}
+		this.squishReleaseTimer = window.setTimeout(() => this.clearPillSquish(), remaining);
+	}
+
+	private clearPillSquish() {
+		if (this.squishReleaseTimer !== null) {
+			window.clearTimeout(this.squishReleaseTimer);
+			this.squishReleaseTimer = null;
+		}
+		this.squishPill?.classList.remove('is-squishing');
+		this.squishNeighbors.forEach((neighbor) => {
+			neighbor.classList.remove('is-neighbor-left', 'is-neighbor-right');
+		});
+		this.squishPill = null;
+		this.squishNeighbors = [];
 	}
 
 	private prefersReducedMotion(): boolean {
@@ -252,10 +304,17 @@ export class TagSearchController {
 			this.tagsExpanded = !this.tagsExpanded;
 			this.renderTagMatches();
 		}, { signal });
-		if (this.mode === 'index') {
-			this.tagPills.forEach((pill) => pill.addEventListener('click', (event) => this.handleTagClick(event, pill), { signal }));
-			window.addEventListener('hashchange', () => this.syncActiveTagFromHash(), { signal });
-		}
+		this.tagPills.forEach((pill) => {
+			pill.addEventListener('pointerdown', (event) => {
+				if (event.button !== 0) return;
+				this.startPillSquish(pill);
+			}, { signal });
+			pill.addEventListener('pointerup', () => this.schedulePillSquishRelease(130), { signal });
+			pill.addEventListener('pointercancel', () => this.schedulePillSquishRelease(0), { signal });
+			pill.addEventListener('pointerleave', () => this.schedulePillSquishRelease(0), { signal });
+			pill.addEventListener('click', (event) => this.handleTagClick(event, pill), { signal });
+		});
+		window.addEventListener('hashchange', () => this.syncActiveTagFromHash(), { signal });
 		document.addEventListener('spa:before-swap', () => this.destroy(), { once: true, signal });
 	}
 
@@ -289,7 +348,7 @@ export class TagSearchController {
 	}
 
 	private getAllowedPostIds() {
-		if (!this.activeTag || this.mode === 'detail') return this.originalPostIds;
+		if (!this.activeTag) return this.originalPostIds;
 		return new Set(this.cards.filter((card) => card.tags.includes(this.activeTag!)).map((card) => card.id));
 	}
 
@@ -482,14 +541,20 @@ export class TagSearchController {
 	}
 
 	private getHashTag() {
-		return window.location.hash ? decodeURIComponent(window.location.hash.slice(1)) : null;
+		const raw = window.location.hash.slice(1);
+		if (!raw) return null;
+		try {
+			return decodeURIComponent(raw);
+		} catch {
+			return raw;
+		}
 	}
 
 	private syncActiveTagFromHash() {
-		if (this.mode !== 'index') return;
 		const candidate = this.getHashTag();
 		this.activeTag = this.tagPills.some((pill) => pill.dataset.tag === candidate && candidate !== 'all') ? candidate : null;
 		this.syncActiveTagUI();
+		this.renderTagMatches();
 		if (this.query) void this.searchArticles(this.query);
 		else this.renderInitialCards(true);
 	}
@@ -512,9 +577,9 @@ export class TagSearchController {
 	}
 }
 
-export function initTagSearch(mode: SearchMode) {
+export function initTagSearch() {
 	const root = document as Document & { __tagSearchController?: TagSearchController };
 	root.__tagSearchController?.destroy();
 	if (!root.querySelector('#tag-search') || !root.querySelector('#posts-list')) return;
-	root.__tagSearchController = new TagSearchController(root, mode);
+	root.__tagSearchController = new TagSearchController(root);
 }

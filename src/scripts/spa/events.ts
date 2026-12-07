@@ -1,6 +1,6 @@
 export type SpaNavigationType = 'push' | 'replace' | 'traverse';
 
-export type SpaPageId = 'home' | 'about' | 'blog-list' | 'tags-index' | 'tag-detail' | 'post';
+export type SpaPageId = 'home' | 'about' | 'blog-list' | 'tags-index' | 'post';
 
 export type SpaRouteKind = SpaPageId | 'generic';
 

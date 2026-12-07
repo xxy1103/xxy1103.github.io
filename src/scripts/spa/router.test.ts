@@ -37,6 +37,8 @@ describe('shouldInterceptClick', () => {
 	it('intercepts ordinary same-origin page navigations', () => {
 		expect(shouldInterceptClick(makeEvent(), makeAnchor('/blog/hello-world/'), current)).toBe(true);
 		expect(shouldInterceptClick(makeEvent(), makeAnchor('/tags/'), current)).toBe(true);
+		expect(shouldInterceptClick(makeEvent(), makeAnchor('/tags/#java'), current)).toBe(true);
+		expect(shouldInterceptClick(makeEvent(), makeAnchor('/tags/#java'), new URL('https://blog.example.com/tags/'))).toBe(false);
 	});
 
 	it('ignores modifier clicks, non-primary button, prevented events, downloads, and opt-outs', () => {
@@ -76,7 +78,6 @@ describe('inferRouteKind', () => {
 		expect(inferRouteKind('/blog/page/2/')).toBe('blog-list');
 		expect(inferRouteKind('/blog/vllm-pcp/')).toBe('post');
 		expect(inferRouteKind('/tags/')).toBe('tags-index');
-		expect(inferRouteKind('/tags/gpu/')).toBe('tag-detail');
 	});
 });
 
@@ -93,7 +94,7 @@ describe('classifyNavTransition', () => {
 	it('uses drill-in when entering a post and drill-out when leaving a post', () => {
 		expect(classifyNavTransition(u('/'), u('/blog/my-post/'))).toBe('drill-in');
 		expect(classifyNavTransition(u('/blog/'), u('/blog/my-post/'))).toBe('drill-in');
-		expect(classifyNavTransition(u('/tags/llm/'), u('/blog/my-post/'))).toBe('drill-in');
+		expect(classifyNavTransition(u('/tags/#llm'), u('/blog/my-post/'))).toBe('drill-in');
 		expect(classifyNavTransition(u('/blog/my-post/'), u('/blog/'))).toBe('drill-out');
 		expect(classifyNavTransition(u('/blog/my-post/'), u('/'))).toBe('drill-out');
 	});
