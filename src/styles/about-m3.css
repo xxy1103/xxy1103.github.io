@@ -291,60 +291,8 @@ body[data-page-id='about'] .bento-card-subtitle {
 body[data-page-id='about'] .topic-chips {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.55rem;
-}
-
-body[data-page-id='about'] .topic-chip {
-	display: inline-flex;
-	align-items: center;
 	gap: 0.45rem;
-	height: 36px;
-	padding: 0 0.9rem;
-	border-radius: 12px;
-	background: var(--md-surface-container-low);
-	border: 1px solid var(--md-outline-variant);
-	color: var(--md-on-surface-variant);
-	text-decoration: none;
-	font-size: 0.84rem;
-	font-weight: 500;
-	transition:
-		background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
-		border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
-		color 0.2s cubic-bezier(0.2, 0, 0, 1),
-		transform 0.16s cubic-bezier(0.2, 0, 0, 1);
-}
-
-body[data-page-id='about'] .topic-chip:hover {
-	background: var(--md-surface-container-highest);
-	color: var(--md-on-surface);
-	transform: translateY(-1px);
-}
-
-body[data-page-id='about'] .topic-chip--featured {
-	background: var(--md-secondary-container);
-	border-color: transparent;
-	color: var(--md-on-secondary-container);
-	font-weight: 600;
-}
-
-body[data-page-id='about'] .topic-chip--featured:hover {
-	background: var(--md-primary-container);
-	color: var(--md-on-primary-container);
-}
-
-body[data-page-id='about'] .topic-chip-count {
-	padding: 1px 7px;
-	border-radius: 999px;
-	background: var(--md-surface-container-high);
-	color: var(--md-on-surface-variant);
-	font-size: 0.72rem;
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-}
-
-body[data-page-id='about'] .topic-chip--featured .topic-chip-count {
-	background: var(--md-surface-container-low);
-	color: var(--md-on-secondary-container);
+	align-items: center;
 }
 
 /* 3) Writing Snapshot Accent Card */

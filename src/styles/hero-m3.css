@@ -181,6 +181,8 @@
 }
 
 .m3-hero-btn--filled:hover {
+	color: var(--md-on-primary);
+	background: color-mix(in srgb, var(--md-primary) 90%, white);
 	transform: translateY(-1px);
 	box-shadow: 0 8px 18px -6px rgba(57, 73, 171, 0.45);
 }
@@ -192,7 +194,9 @@
 }
 
 .m3-hero-btn--tonal:hover {
+	color: var(--md-on-surface);
 	background: var(--md-surface-container-low);
+	border-color: color-mix(in srgb, var(--md-primary) 32%, var(--md-outline-variant));
 	transform: translateY(-1px);
 }
 

@@ -3,6 +3,8 @@ import { Image } from 'astro:assets';
 import ContentCard from '../components/ContentCard.astro';
 import DraftBadge from '../components/DraftBadge.astro';
 import FormattedDate from '../components/FormattedDate.astro';
+import PostCard from '../components/PostCard.astro';
+import TagChip from '../components/TagChip.astro';
 import PageShell from '../layouts/PageShell.astro';
 import { heroConfig, locale, profileConfig, siteDescription, siteTitle } from '../config';
 import { getBlogPosts, getTagStats } from '../lib/content/blog';
@@ -225,13 +227,12 @@ function getPrimaryCategory(categories?: string | string[]) {
 
             <div class="home-topic-chips">
               {topTags.map(([tag, count], index) => (
-                <a
+                <TagChip
                   href={getTagPath(tag)}
-                  class:list={['home-topic-chip', { 'home-topic-chip--featured': index < 2 }]}
-                >
-                  <span>#{tag}</span>
-                  <span class="home-topic-count">{count}</span>
-                </a>
+                  label={tag}
+                  count={count}
+                  featured={index < 2}
+                />
               ))}
             </div>
           </section>
@@ -253,31 +254,7 @@ function getPrimaryCategory(categories?: string | string[]) {
             <>
               <div class="home-posts-list">
                 {gridPosts.map((post) => (
-                  <article class="home-post-item">
-                    <div>
-                      <div class="grid-post-top">
-                        <span class="grid-post-cat">{getPrimaryCategory(post.data.categories)}</span>
-                        <span class="grid-post-date">
-                          <FormattedDate date={post.data.pubDate} />
-                        </span>
-                      </div>
-                      <h3 class="home-post-title">
-                        <a href={`/blog/${post.id}/`} data-spa-kind="post" data-spa-title={post.data.title}>{post.data.title}</a>
-                        <DraftBadge draft={post.data.draft} />
-                      </h3>
-                      <p class="home-post-excerpt">
-                        {extractExcerpt(post.body ?? '', 105)}
-                      </p>
-                    </div>
-
-                    {(post.data.tags || []).length > 0 && (
-                      <div class="home-post-tags">
-                        {(post.data.tags || []).slice(0, 3).map((tag) => (
-                          <a href={getTagPath(tag)} class="home-tag-link">#{tag}</a>
-                        ))}
-                      </div>
-                    )}
-                  </article>
+                  <PostCard post={post} variant="grid" excerptLength={120} />
                 ))}
               </div>
 

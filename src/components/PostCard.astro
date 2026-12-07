@@ -1,0 +1,87 @@
+---
+import DraftBadge from './DraftBadge.astro';
+import type { BlogPost } from '../lib/content/blog';
+import {
+	estimateReadingMinutes,
+	formatCompactDate,
+	getCardTone,
+	getPrimaryLabel,
+} from '../lib/content/post-card';
+import { getTagPath } from '../lib/content/tag-path';
+import { extractExcerpt } from '../lib/content/text';
+
+interface Props {
+	post: BlogPost;
+	variant?: 'grid' | 'compact';
+	headingTag?: 'h3' | 'h4';
+	excerptLength?: number;
+	maxTags?: number;
+	linkTags?: boolean;
+	cardClass?: string;
+	titleClass?: string;
+	excerptClass?: string;
+}
+
+const {
+	post,
+	variant = 'grid',
+	headingTag = 'h3',
+	excerptLength = 140,
+	maxTags = 3,
+	linkTags = true,
+	cardClass,
+	titleClass,
+	excerptClass,
+} = Astro.props;
+
+const primaryLabel = getPrimaryLabel(post);
+const tone = getCardTone(primaryLabel);
+const excerpt = extractExcerpt(post.body || '', excerptLength);
+const visibleTags = (post.data.tags ?? []).slice(0, maxTags);
+const readingMinutes = estimateReadingMinutes(post.body || '');
+const Heading = headingTag;
+---
+
+<article class:list={['m3-post-card', `m3-post-card--${variant}`, `m3-post-card--${tone}`, cardClass]}>
+	<div class="m3-post-card-content">
+		<div class="m3-post-card-meta">
+			<span class="m3-post-card-domain">{primaryLabel}</span>
+			<time class="m3-post-card-date" datetime={post.data.pubDate.toISOString()}>
+				{formatCompactDate(post.data.pubDate)}
+			</time>
+			<span class="m3-post-card-sep" aria-hidden="true">·</span>
+			<span class="m3-post-card-read">{readingMinutes} min</span>
+		</div>
+
+		<Heading class:list={['m3-post-card-title', titleClass]}>
+			<a
+				href={`/blog/${post.id}/`}
+				class="m3-post-card-link"
+				data-spa-kind="post"
+				data-spa-title={post.data.title}
+			>
+				{post.data.title}
+			</a>
+			<DraftBadge draft={post.data.draft} />
+		</Heading>
+
+		<div class="m3-post-card-hairline" aria-hidden="true"></div>
+
+		{excerpt && <p class:list={['m3-post-card-excerpt', excerptClass]}>{excerpt}</p>}
+	</div>
+
+	<div class="m3-post-card-bottom">
+		<div class="m3-post-card-tags">
+			{visibleTags.map((tag) =>
+				linkTags ? (
+					<a href={getTagPath(tag)} class="m3-post-card-tag m3-post-card-tag--link">
+						#{tag}
+					</a>
+				) : (
+					<span class="m3-post-card-tag">#{tag}</span>
+				)
+			)}
+		</div>
+		<span class="m3-post-card-cta" aria-hidden="true">↗</span>
+	</div>
+</article>
