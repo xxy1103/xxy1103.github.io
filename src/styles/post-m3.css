@@ -267,21 +267,6 @@ mark.search-landing-highlight {
 	padding-top: 0;
 }
 
-.slide-in-right {
-	animation: slideInRight 0.36s cubic-bezier(0.05, 0.7, 0.1, 1) both;
-}
-
-@keyframes slideInRight {
-	from {
-		opacity: 0;
-		transform: translateX(14px);
-	}
-	to {
-		opacity: 1;
-		transform: translateX(0);
-	}
-}
-
 .sticky-toc-dock {
 	position: sticky;
 	top: calc(var(--header-height) + 20px);
@@ -721,7 +706,6 @@ mark.search-landing-highlight {
 @media (prefers-reduced-motion: reduce) {
 	.toc-ring-fill,
 	.toc-children,
-	.slide-in-right,
 	.toc-corner-watermark,
 	.toc-num-flower {
 		transition: none !important;
