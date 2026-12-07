@@ -1,7 +1,9 @@
 // @ts-check
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
@@ -128,6 +130,29 @@ function patchKatexFontDisplayPlugin() {
 	};
 }
 
+/**
+ * Hash all local Markdown remark/rehype plugin sources so Astro invalidates
+ * its `.astro/data-store.json` cache automatically whenever a plugin changes.
+ * @returns {string}
+ */
+function computeMarkdownPluginsDigest() {
+	const pluginsDir = fileURLToPath(new URL('./src/plugins', import.meta.url));
+	const pluginFiles = fs
+		.readdirSync(pluginsDir)
+		.filter((name) => name.endsWith('.mjs'))
+		.sort();
+	const hash = crypto.createHash('sha256');
+	for (const fileName of pluginFiles) {
+		hash.update(fileName);
+		hash.update('\0');
+		hash.update(fs.readFileSync(path.join(pluginsDir, fileName)));
+		hash.update('\0');
+	}
+	return hash.digest('hex').slice(0, 12);
+}
+
+const markdownPluginsDigest = computeMarkdownPluginsDigest();
+
 // https://astro.build/config
 export default defineConfig({
 	site: siteUrl,
@@ -150,7 +175,13 @@ export default defineConfig({
 		// 支持 Hexo 相对图片路径 image/xxx/ 自动转换为 /image/xxx/
 		remarkPlugins: [remarkHexoImages, remarkMath, remarkBlockquoteLineBreaks],
 		// 使用 KaTeX 渲染数学公式，代码框包装，图片懒加载
-		rehypePlugins: [rehypeKatex, rehypeCodeBlocks, rehypeLazyImages, rehypeImageCaptions, rehypeResponsiveTables],
+		rehypePlugins: [
+			rehypeKatex,
+			[rehypeCodeBlocks, { cacheKey: markdownPluginsDigest }],
+			rehypeLazyImages,
+			rehypeImageCaptions,
+			rehypeResponsiveTables,
+		],
 		// 使用双主题支持代码高亮
 		shikiConfig: {
 			themes: {

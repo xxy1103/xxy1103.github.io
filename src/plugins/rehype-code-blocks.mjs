@@ -36,6 +36,8 @@ function buildSvgIcon(className, children) {
 		properties: {
 			className: [className],
 			xmlns: 'http://www.w3.org/2000/svg',
+			width: '14',
+			height: '14',
 			viewBox: '0 0 24 24',
 			fill: 'none',
 			stroke: 'currentColor',
@@ -114,8 +116,9 @@ function buildCopyButton() {
 /**
  * Wraps Markdown/MDX code blocks with toolbar + line numbers at build time
  * so the browser only needs lightweight click-to-copy delegation.
+ * @param {Record<string, unknown>} [_options]
  */
-export function rehypeCodeBlocks() {
+export function rehypeCodeBlocks(_options = {}) {
 	return (tree) => {
 		const blocks = [];
 
