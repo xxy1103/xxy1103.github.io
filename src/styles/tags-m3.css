@@ -1,4 +1,4 @@
-/* Material Design 3 (Indigo) shared styles for /tags/ and /tags/[tag]/ */
+/* Material Design 3 (Indigo) styles for /tags/ */
 
 .archive-card.archive-card-tag {
 	background: var(--md-surface-container-low);
@@ -30,39 +30,6 @@
 	display: flex;
 	flex-direction: column;
 	gap: 1.75rem;
-}
-
-/* Back Link (tag detail page) */
-.back-btn-container {
-	margin-bottom: -0.5rem;
-}
-
-.back-link {
-	position: relative;
-	overflow: hidden;
-	display: inline-flex;
-	align-items: center;
-	gap: 0.45rem;
-	height: 36px;
-	padding: 0 1rem;
-	border-radius: 999px;
-	background: var(--md-surface-container);
-	color: var(--md-on-surface-variant);
-	border: 1px solid var(--md-outline-variant);
-	text-decoration: none;
-	font-size: 0.85rem;
-	font-weight: 500;
-	transition:
-		background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
-		color 0.2s cubic-bezier(0.2, 0, 0, 1),
-		border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
-		transform 0.18s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.back-link:hover {
-	background: var(--md-secondary-container);
-	color: var(--md-on-secondary-container);
-	border-color: transparent;
 }
 
 /* M3 Surface Container Control Panel */
@@ -209,26 +176,27 @@
 	background: color-mix(in srgb, var(--md-primary) 10%, transparent);
 }
 
-/* Uniform M3 Filter Chips */
+/* M3 Expressive Connected Filter Chips (Press Expand + Neighbor Squash + Shape Morph) */
 .tags-cloud {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: 0.45rem;
 	align-items: center;
 }
 
 .tag-pill {
 	position: relative;
+	z-index: 1;
 	overflow: hidden;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.35rem;
-	height: 34px;
-	padding: 0 0.85rem;
+	height: 36px;
+	padding: 0 0.9rem;
 	box-sizing: border-box;
-	border-radius: 8px;
-	background: var(--md-surface-container-low);
-	border: 1px solid var(--md-outline-variant);
+	border-radius: 18px;
+	background: var(--md-surface-container-high);
+	border: 1px solid transparent;
 	color: var(--md-on-surface-variant);
 	text-decoration: none;
 	font-size: 0.85rem;
@@ -236,12 +204,19 @@
 	line-height: 1;
 	cursor: pointer;
 	user-select: none;
+	transform-origin: center center;
 	transition:
-		background-color 0.22s cubic-bezier(0.2, 0, 0, 1),
-		border-color 0.22s cubic-bezier(0.2, 0, 0, 1),
-		border-radius 0.22s cubic-bezier(0.2, 0, 0, 1),
-		color 0.22s cubic-bezier(0.2, 0, 0, 1),
-		transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+		background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-radius 300ms cubic-bezier(0.34, 1.4, 0.64, 1),
+		transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	transition:
+		background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-radius 340ms linear(0, 0.25 12%, 0.72 25%, 1.06 42%, 1.02 62%, 0.995 80%, 1),
+		transform 420ms linear(0, 0.18 9%, 0.56 18%, 0.96 28%, 1.12 39%, 1.07 52%, 0.985 68%, 1.004 84%, 1);
 }
 
 .tag-pill::after {
@@ -262,22 +237,54 @@
 	opacity: 0.08;
 }
 
-.tag-pill:active {
-	transform: scale(0.96);
-}
-
 .tag-pill.active-tag {
-	border-radius: 12px;
-	background: var(--md-secondary-container);
+	border-radius: 11px;
+	background: var(--md-primary);
 	border-color: transparent;
-	color: var(--md-on-secondary-container);
+	color: var(--md-on-primary);
 	font-weight: 600;
 }
 
-.tag-pill.active-tag::before {
-	content: '✓';
-	font-size: 0.82rem;
-	font-weight: 700;
+.tag-pill.active-tag:hover {
+	color: var(--md-on-primary);
+}
+
+.tag-pill.active-tag:hover::after {
+	opacity: 0.1;
+}
+
+/* Pressed state: rapid square-off + horizontal expand */
+.tag-pill.is-squishing,
+.tag-pill:active {
+	z-index: 2;
+	border-radius: 7px;
+	transform: scaleX(1.09) scaleY(0.96);
+	transition:
+		background-color 120ms cubic-bezier(0.2, 0, 0, 1),
+		color 120ms cubic-bezier(0.2, 0, 0, 1),
+		border-radius 100ms cubic-bezier(0.2, 0, 0, 1),
+		transform 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Same-row neighbors pushed outward and gently compressed */
+.tag-pill.is-neighbor-left {
+	transform-origin: left center;
+	transform: translateX(-3px) scaleX(0.94);
+	transition:
+		background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-radius 240ms cubic-bezier(0.2, 0, 0, 1),
+		transform 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tag-pill.is-neighbor-right {
+	transform-origin: right center;
+	transform: translateX(3px) scaleX(0.94);
+	transition:
+		background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-radius 240ms cubic-bezier(0.2, 0, 0, 1),
+		transform 120ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .tag-hash {
@@ -286,7 +293,7 @@
 }
 
 .tag-pill.active-tag .tag-hash {
-	color: var(--md-on-secondary-container);
+	color: color-mix(in srgb, var(--md-on-primary) 80%, transparent);
 }
 
 .tag-name mark {
@@ -302,13 +309,25 @@
 	line-height: 1.2;
 	padding: 2px 7px;
 	border-radius: 999px;
-	background: var(--md-surface-container-high);
+	background: var(--md-surface-container-low);
 	color: var(--md-on-surface-variant);
+	transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .tag-pill.active-tag .tag-badge {
-	background: var(--md-surface-container-low);
-	color: var(--md-on-secondary-container);
+	background: color-mix(in srgb, var(--md-on-primary) 20%, transparent);
+	color: var(--md-on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tag-pill,
+	.tag-pill.is-squishing,
+	.tag-pill:active,
+	.tag-pill.is-neighbor-left,
+	.tag-pill.is-neighbor-right {
+		transform: none !important;
+		transition: background-color 120ms linear, color 120ms linear, border-radius 120ms linear !important;
+	}
 }
 
 /* Articles Explorer */

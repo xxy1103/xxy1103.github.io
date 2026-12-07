@@ -6,7 +6,6 @@ import { setupToc } from '../toc';
 import { initAboutPage } from './about.client';
 import { initBlogListPage } from './blog-list.client';
 import { initHomePage } from './home.client';
-import { initTagDetailPage } from './tag-detail.client';
 import { initTagsIndexPage } from './tags-index.client';
 
 export type PageEnhancementId =
@@ -14,7 +13,6 @@ export type PageEnhancementId =
 	| 'about'
 	| 'blog-list'
 	| 'tags-index'
-	| 'tag-detail'
 	| 'post';
 type PageEnhancementHandler = () => void;
 
@@ -32,7 +30,6 @@ const handlers: Record<PageEnhancementId, PageEnhancementHandler> = {
 	about: initAboutPage,
 	'blog-list': initBlogListPage,
 	'tags-index': initTagsIndexPage,
-	'tag-detail': initTagDetailPage,
 	post: initPostPage,
 };
 

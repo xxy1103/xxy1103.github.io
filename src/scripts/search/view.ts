@@ -2,6 +2,8 @@ import type { SearchHit, SearchRange, SearchState } from '../../lib/search/types
 
 type RetryHandler = () => void;
 
+const DEFAULT_COUNT_PILL_TEXT = '⌘K 随时呼出';
+
 function appendHighlightedText(container: HTMLElement, text: string, ranges: readonly SearchRange[]) {
 	let cursor = 0;
 	for (const [start, end] of ranges) {
@@ -19,6 +21,8 @@ export class SearchView {
 	readonly input: HTMLInputElement;
 	readonly results: HTMLElement;
 	private readonly liveRegion: HTMLElement;
+	private readonly countPill: HTMLElement | null;
+	private readonly clearButton: HTMLButtonElement | null;
 	private readonly templates: Map<string, HTMLTemplateElement>;
 
 	constructor(root: HTMLElement) {
@@ -29,6 +33,8 @@ export class SearchView {
 		this.input = input;
 		this.results = results;
 		this.liveRegion = liveRegion;
+		this.countPill = root.querySelector<HTMLElement>('#search-count-pill');
+		this.clearButton = root.querySelector<HTMLButtonElement>('#search-clear');
 		this.templates = new Map(
 			Array.from(root.querySelectorAll<HTMLTemplateElement>('template[data-search-template]')).map(
 				(template) => [template.dataset.searchTemplate ?? '', template],
@@ -36,14 +42,24 @@ export class SearchView {
 		);
 	}
 
+	syncClearButton() {
+		if (this.clearButton) {
+			this.clearButton.hidden = this.input.value.length === 0;
+		}
+	}
+
 	render(state: SearchState, onRetry: RetryHandler) {
+		this.syncClearButton();
+
 		if (state.status === 'idle' || (state.status === 'ready' && !state.query)) {
 			this.renderTemplate('idle');
+			this.setCountPill(DEFAULT_COUNT_PILL_TEXT);
 			this.announce('输入关键词开始搜索');
 			return;
 		}
 		if (state.status === 'loading') {
 			this.renderTemplate('loading');
+			this.setCountPill('索引加载中…');
 			this.announce('正在加载搜索索引');
 			return;
 		}
@@ -52,16 +68,19 @@ export class SearchView {
 			const message = this.results.querySelector<HTMLElement>('[data-search-error-message]');
 			if (message) message.textContent = state.message;
 			this.results.querySelector<HTMLButtonElement>('[data-search-retry]')?.addEventListener('click', onRetry, { once: true });
+			this.setCountPill('加载失败');
 			this.announce(`${state.message}，可以重试`);
 			return;
 		}
 		if (state.hits.length === 0) {
 			this.renderTemplate('no-results');
+			this.setCountPill('0 篇匹配');
 			this.announce('未找到相关文章');
 			return;
 		}
 
 		this.results.replaceChildren(...state.hits.map((hit, index) => this.createResult(hit, index)));
+		this.setCountPill(`找到 ${state.hits.length} 篇`);
 		this.announce(`找到 ${state.hits.length} 篇相关文章`);
 	}
 
@@ -84,8 +103,16 @@ export class SearchView {
 	reset() {
 		this.input.value = '';
 		this.input.removeAttribute('aria-activedescendant');
+		this.syncClearButton();
+		this.setCountPill(DEFAULT_COUNT_PILL_TEXT);
 		this.renderTemplate('idle');
 		this.announce('');
+	}
+
+	private setCountPill(text: string) {
+		if (this.countPill) {
+			this.countPill.textContent = text;
+		}
 	}
 
 	private renderTemplate(name: string) {
@@ -100,17 +127,30 @@ export class SearchView {
 		link.href = hit.href;
 		link.className = 'search-result-item';
 		link.dataset.index = String(index);
+		link.dataset.spaKind = 'post';
+		link.dataset.spaTitle = hit.title;
 		link.setAttribute('role', 'option');
 		link.setAttribute('aria-selected', 'false');
 		link.tabIndex = -1;
 
+		const body = document.createElement('div');
+		body.className = 'search-result-body';
+
 		const title = document.createElement('div');
 		title.className = 'search-result-title';
 		appendHighlightedText(title, hit.title, hit.titleRanges);
+
 		const excerpt = document.createElement('div');
 		excerpt.className = 'search-result-excerpt';
 		appendHighlightedText(excerpt, hit.snippet.text, hit.snippet.ranges);
-		link.append(title, excerpt);
+
+		const enterArrow = document.createElement('span');
+		enterArrow.className = 'search-result-enter';
+		enterArrow.setAttribute('aria-hidden', 'true');
+		enterArrow.textContent = '↵';
+
+		body.append(title, excerpt);
+		link.append(body, enterArrow);
 		return link;
 	}
 
