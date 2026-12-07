@@ -53,6 +53,38 @@ describe('rehypeCodeBlocks', () => {
 		const [lineNumbers, pre] = body.children as Array<Record<string, unknown>>;
 		expect((lineNumbers.children as unknown[]).length).toBe(2);
 		expect(pre.tagName).toBe('pre');
+
+		for (const stateNode of copyStates) {
+			const svg = (stateNode.children as Array<Record<string, unknown>>)[0];
+			const props = svg.properties as Record<string, unknown>;
+			expect(props.width).toBe('14');
+			expect(props.height).toBe('14');
+		}
+	});
+
+	it('accepts an options object (e.g. cacheKey) without changing output', () => {
+		const tree = {
+			type: 'root',
+			children: [
+				{
+					type: 'element',
+					tagName: 'pre',
+					properties: { className: ['astro-code'], dataLanguage: 'ts' },
+					children: [
+						{
+							type: 'element',
+							tagName: 'code',
+							properties: {},
+							children: [{ type: 'text', value: 'const x = 1;' }],
+						},
+					],
+				},
+			],
+		};
+
+		rehypeCodeBlocks({ cacheKey: 'abc123' })(tree);
+		const wrapper = (tree.children as Array<Record<string, unknown>>)[0];
+		expect((wrapper.properties as { className: string[] }).className).toEqual(['code-block-wrapper']);
 	});
 
 	it('skips mermaid blocks so client renderer can process them untouched', () => {
