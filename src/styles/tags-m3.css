@@ -118,7 +118,7 @@
 	border-color: var(--md-primary);
 }
 
-.search-icon {
+.tags-workspace .search-box .search-icon {
 	position: absolute;
 	left: 1rem;
 	width: 1.15rem;
@@ -128,11 +128,11 @@
 	transition: color 0.22s cubic-bezier(0.2, 0, 0, 1);
 }
 
-.search-box input:focus + .search-icon {
+.tags-workspace .search-box input:focus + .search-icon {
 	color: var(--md-primary);
 }
 
-.clear-btn {
+.tags-workspace .clear-btn {
 	position: absolute;
 	right: 0.65rem;
 	display: none;
@@ -149,7 +149,7 @@
 	transition: background-color 0.18s ease, color 0.18s ease;
 }
 
-.clear-btn:hover {
+.tags-workspace .clear-btn:hover {
 	background: var(--md-secondary-container);
 	color: var(--md-on-secondary-container);
 }
@@ -470,7 +470,7 @@
 }
 
 /* M3 Pill Pagination */
-.pagination {
+.tags-workspace .pagination {
 	display: flex;
 	justify-content: center;
 	align-items: center;
@@ -479,13 +479,13 @@
 	gap: 0.5rem;
 }
 
-.page-numbers {
+.tags-workspace .page-numbers {
 	display: flex;
 	align-items: center;
 	gap: 0.4rem;
 }
 
-.page-btn {
+.tags-workspace .page-btn {
 	position: relative;
 	overflow: hidden;
 	display: inline-flex;
@@ -506,33 +506,33 @@
 		transform 0.16s cubic-bezier(0.2, 0, 0, 1);
 }
 
-.page-btn:hover:not(.disabled):not(.active) {
+.tags-workspace .page-btn:hover:not(.disabled):not(.active) {
 	background: var(--md-surface-container-highest);
 }
 
-.page-btn:active:not(.disabled) {
+.tags-workspace .page-btn:active:not(.disabled) {
 	transform: scale(0.94);
 }
 
-.page-btn.active {
+.tags-workspace .page-btn.active {
 	background: var(--md-primary);
 	color: var(--md-on-primary);
 	font-weight: 600;
 }
 
-.page-btn.disabled {
+.tags-workspace .page-btn.disabled {
 	opacity: 0.35;
 	cursor: not-allowed;
 	pointer-events: none;
 }
 
-.page-ellipsis {
+.tags-workspace .page-ellipsis {
 	color: var(--md-on-surface-variant);
 	padding: 0 0.2rem;
 }
 
 /* Empty State */
-.empty-state {
+.archive-card-tag .empty-state {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -544,11 +544,11 @@
 	gap: 0.85rem;
 }
 
-.empty-state svg {
+.archive-card-tag .empty-state svg {
 	opacity: 0.65;
 }
 
-.empty-state p {
+.archive-card-tag .empty-state p {
 	margin: 0;
 	font-size: 0.92rem;
 }
@@ -578,19 +578,19 @@
 }
 
 @media (max-width: 480px) {
-	.pagination {
+	.tags-workspace .pagination {
 		gap: 0.35rem;
 		justify-content: flex-start;
 		overflow-x: auto;
 		padding-bottom: 0.4rem;
 	}
 
-	.page-numbers {
+	.tags-workspace .page-numbers {
 		gap: 0.25rem;
 		flex-shrink: 0;
 	}
 
-	.page-btn {
+	.tags-workspace .page-btn {
 		width: 34px;
 		height: 34px;
 		font-size: 0.84rem;

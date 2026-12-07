@@ -17,10 +17,12 @@
 
 .hero-bg {
 	position: absolute;
-	top: 0;
+	top: 50%;
 	left: 0;
 	width: 100%;
-	height: 100%;
+	height: 100vh;
+	height: 100dvh;
+	transform: translateY(-50%);
 	background-position: center;
 	background-size: cover;
 	background-repeat: no-repeat;
@@ -32,14 +34,6 @@
 	height: 60vh;
 	height: 60dvh;
 	min-height: 360px;
-}
-
-/* compact 模式下背景层保持与主页一致的 100vh 高度，使 cover 按高度约束图片，调整窗口宽度时只裁切而不缩放 */
-.hero-header.hero-compact .hero-bg {
-	height: 100vh;
-	height: 100dvh;
-	top: 50%;
-	transform: translateY(-50%);
 }
 
 .hero-overlay {
@@ -103,6 +97,16 @@
 	animation-delay: 2.5s;
 }
 
+.hero-subtitle[hidden],
+.scroll-down[hidden],
+.hero-meta-slot:empty {
+	display: none;
+}
+
+.hero-meta-slot {
+	display: contents;
+}
+
 @keyframes heroFadeInUp {
 	0% {
 		opacity: 0;
@@ -154,7 +158,7 @@
 
 @media (hover: hover) and (pointer: fine) {
 	.hero-header.hero-interactive:has(.hero-content:hover) .hero-bg {
-		transform: scale(1.05);
+		transform: translateY(-50%) scale(1.05);
 	}
 
 	.hero-header.hero-interactive:has(.hero-content:hover) .hero-overlay {

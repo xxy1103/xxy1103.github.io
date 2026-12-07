@@ -32,7 +32,6 @@ export function setupParallax({
 
 	if (revealTarget && target) {
 		target.style.opacity = '1';
-		target.style.transform = 'translateY(0)';
 	}
 
 	if (!target || !mainContent || (startAtHeroBottom && !heroHeader)) return;
@@ -49,7 +48,7 @@ export function setupParallax({
 			: 0;
 		const distance = Math.max(0, mainContent.scrollTop - scrollStart);
 		const progress = Math.min(distance / (window.innerHeight * 0.5), 1);
-		target.style.transform = `translateY(-${progress * maxRise}px)`;
+		target.style.transform = progress > 0 ? `translateY(-${progress * maxRise}px)` : '';
 	};
 
 	const onScroll = () => {

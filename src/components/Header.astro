@@ -1,7 +1,6 @@
 ---
 import { headerGithubRepoUrl, siteTitle } from '../config';
 import HeaderLink from './HeaderLink.astro';
-import '../styles/header-m3.css';
 
 interface Props {
 	transparent?: boolean;
@@ -11,7 +10,7 @@ const { transparent = true } = Astro.props;
 const brandInitial = siteTitle.trim().charAt(0).toLowerCase() || 'u';
 ---
 
-<header class:list={['site-header', { transparent }]} transition:persist transition:name="header" transition:animate="none">
+<header class:list={['site-header', { transparent }]}>
 	<div id="navigation-progress" aria-hidden="true"></div>
 	<nav>
 		<h2>
@@ -117,10 +116,3 @@ const brandInitial = siteTitle.trim().charAt(0).toLowerCase() || 'u';
 		</nav>
 	</aside>
 </header>
-
-<script>
-import '../scripts/header.client';
-import { setupNavigationFeedback } from '../scripts/navigation-feedback';
-
-setupNavigationFeedback();
-</script>

@@ -436,7 +436,13 @@ export function setupLightbox() {
 	zoomInBtn?.addEventListener('click', onZoomIn);
 	resetBtn?.addEventListener('click', resetZoom);
 
+	const handleBeforeSwap = () => {
+		runtimeDoc.__lightboxCleanup?.();
+	};
+	document.addEventListener('spa:before-swap', handleBeforeSwap, { once: true });
+
 	runtimeDoc.__lightboxCleanup = () => {
+		document.removeEventListener('spa:before-swap', handleBeforeSwap);
 		cancelPendingMotion();
 		restoreSourceImg();
 		activeSourceImg = null;

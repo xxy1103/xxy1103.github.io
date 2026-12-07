@@ -1,10 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import ContentCard from '../components/ContentCard.astro';
-import HeroHeader from '../components/HeroHeader.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import PageShell from '../layouts/PageShell.astro';
-import '../styles/about-m3.css';
 import { heroConfig, profileConfig, siteTitle } from '../config';
 import { getBlogPosts, getTagStats } from '../lib/content/blog';
 import { getTagPath } from '../lib/content/tag-path';
@@ -48,13 +46,13 @@ const personSchema = {
   schema={personSchema}
   transparentHeader={true}
   pageId="about"
+  hero={{
+    text: aboutHero.text,
+    subtitle: aboutHero.subtitle,
+    backgroundImage: aboutHero.backgroundImage,
+    compact: true,
+  }}
 >
-  <HeroHeader
-    text={aboutHero.text}
-    subtitle={aboutHero.subtitle}
-    backgroundImage={aboutHero.backgroundImage}
-    compact={true}
-  />
 
   <div class="stats-wrapper">
     <ContentCard id="stats-card">

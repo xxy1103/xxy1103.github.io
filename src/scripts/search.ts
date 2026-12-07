@@ -11,6 +11,3 @@ export function setupSearch() {
 	root = nextRoot;
 	controller = new SearchController(nextRoot);
 }
-
-document.addEventListener('astro:page-load', setupSearch);
-setupSearch();

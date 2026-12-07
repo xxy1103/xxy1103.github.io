@@ -4,7 +4,14 @@
 import '@fontsource-variable/outfit';
 import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/global.css';
-import { ClientRouter } from 'astro:transitions';
+import '../styles/header-m3.css';
+import '../styles/hero-m3.css';
+import '../styles/home-m3.css';
+import '../styles/blog-m3.css';
+import '../styles/post-m3.css';
+import '../styles/tags-m3.css';
+import '../styles/about-m3.css';
+import katexStylesheetUrl from 'katex/dist/katex.min.css?url';
 import type { ImageMetadata } from 'astro';
 import {
 	faviconIco,
@@ -29,6 +36,7 @@ interface Props {
 	tags?: string[];
 	schema?: SchemaObject | SchemaObject[];
 	canonical?: string | URL;
+	hasMath?: boolean;
 }
 
 const siteURL = Astro.site ?? new URL(siteUrl);
@@ -53,6 +61,7 @@ const {
 	tags = [],
 	schema,
 	canonical,
+	hasMath = false,
 } = Astro.props;
 
 const canonicalURL = canonical
@@ -76,33 +85,29 @@ const fullTitle =
 ---
 
 <!-- Global Metadata -->
-<meta charset="utf-8" transition:persist />
-<meta name="viewport" content="width=device-width,initial-scale=1" transition:persist />
-<link rel="icon" href={faviconIco} sizes="any" transition:persist />
-<link rel="sitemap" href="/sitemap-index.xml" transition:persist />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" href={faviconIco} sizes="any" />
+<link rel="sitemap" href="/sitemap-index.xml" />
 <link
 	rel="alternate"
 	type="application/rss+xml"
 	title={siteTitle}
 	href={new URL('rss.xml', siteURL)}
-	transition:persist
 />
-<meta name="generator" content={Astro.generator} transition:persist />
+<meta name="generator" content={Astro.generator} />
+<meta name="ulbo-katex-css" content={katexStylesheetUrl} />
+{hasMath && <link rel="stylesheet" href={katexStylesheetUrl} data-katex-css="true" />}
 
 <!-- Theme initialization — prevents flash of wrong theme -->
-<script is:inline transition:persist>
+<script is:inline>
 (function() {
   function getTheme() {
     const stored = localStorage.getItem('theme');
     if (stored) return stored;
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
-  // 首次加载立即应用
   document.documentElement.setAttribute('data-theme', getTheme());
-  // View Transitions: 在 DOM 交换前将主题写入新文档，彻底消除闪烁
-  document.addEventListener('astro:before-swap', (ev) => {
-    ev.newDocument.documentElement.setAttribute('data-theme', getTheme());
-  });
 })();
 </script>
 
@@ -142,155 +147,3 @@ const fullTitle =
 {schemaList.map((item) => (
 	<script is:inline type="application/ld+json" set:html={JSON.stringify(item)} />
 ))}
-
-<!-- View Transitions -->
-<ClientRouter />
-
-<style is:global>
-  /* ============================================
-   * Material Design 3 — Core Easing Curves
-   * 
-   * 1. Emphasized Decelerate: cubic-bezier(0.05, 0.7, 0.1, 1.0)
-   *    → For entering/appearing elements (快速启动，缓慢着陆)
-   *
-   * 2. Emphasized Accelerate: cubic-bezier(0.3, 0.0, 0.8, 0.15)
-   *    → For exiting/disappearing elements (慢速启动，快速离场)
-   *
-   * 3. Emphasized (Standard): cubic-bezier(0.2, 0.0, 0.0, 1.0)
-   *    → For shared-axis / morphing transitions (柔和的全程过渡)
-   * ============================================ */
-
-  /* 页面退出动画 — Emphasized Accelerate: 缓慢拾起，迅速消失 */
-  @keyframes md3SlideOut {
-    from {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-    30% {
-      opacity: 1;
-      transform: translateY(-2px) scale(1.005);
-    }
-    to {
-      opacity: 0;
-      transform: translateY(-30px) scale(0.97);
-    }
-  }
-  
-  /* 页面进入动画 — Emphasized Decelerate: 迅速到达，优雅着陆 */
-  @keyframes md3SlideIn {
-    from {
-      opacity: 0;
-      transform: translateY(40px) scale(0.97);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  /* 交叉淡入 — 用于 Hero 等共享元素 */
-  @keyframes md3FadeIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
-  @keyframes md3FadeOut {
-    from { opacity: 1; }
-    to   { opacity: 0; }
-  }
-  
-  /* ---- 主要内容区域过渡 ---- */
-  ::view-transition-old(page-content) {
-    animation: md3SlideOut 0.25s cubic-bezier(0.3, 0.0, 0.8, 0.15) forwards;
-  }
-  
-  ::view-transition-new(page-content) {
-    animation: md3SlideIn 0.4s cubic-bezier(0.05, 0.7, 0.1, 1.0) forwards;
-  }
-
-  /* Header 保持不动，不参与过渡动画 */
-  ::view-transition-group(header) {
-    animation: none;
-    z-index: 100;
-  }
-  ::view-transition-old(header),
-  ::view-transition-new(header) {
-    animation: none;
-  }
-
-  /* SearchModal 保持不动 */
-  ::view-transition-group(search-modal) {
-    animation: none;
-  }
-  ::view-transition-old(search-modal),
-  ::view-transition-new(search-modal) {
-    animation: none;
-  }
-
-  /* ---- Hero 区域过渡 — Emphasized Standard ---- */
-  ::view-transition-group(hero) {
-    animation-duration: 0.5s;
-    animation-timing-function: cubic-bezier(0.2, 0.0, 0.0, 1.0);
-    z-index: 1;
-    overflow: hidden;
-  }
-
-  ::view-transition-old(hero),
-  ::view-transition-new(hero) {
-    animation: none;
-    mix-blend-mode: normal;
-    object-fit: none;
-    object-position: center; 
-    height: 100%;
-    width: 100%;
-  }
-
-  /* ---- 内容区域组过渡 — Emphasized Standard ---- */
-  ::view-transition-group(page-content) {
-    animation-duration: 0.5s;
-    animation-timing-function: cubic-bezier(0.2, 0.0, 0.0, 1.0);
-    z-index: 10;
-  }
-
-  /* 移动端使用无缩放轻量渐变并平滑过渡 Hero 高度，避免触屏切页闪屏 */
-  @keyframes md3MobileSlideOut {
-    from {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    to {
-      opacity: 0;
-      transform: translateY(-16px);
-    }
-  }
-
-  @keyframes md3MobileSlideIn {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @media (max-width: 900px) {
-    ::view-transition-old(page-content) {
-      animation: md3MobileSlideOut 0.18s cubic-bezier(0.3, 0.0, 0.8, 0.15) forwards;
-    }
-
-    ::view-transition-new(page-content) {
-      animation: md3MobileSlideIn 0.28s cubic-bezier(0.05, 0.7, 0.1, 1.0) forwards;
-    }
-
-    ::view-transition-old(hero),
-    ::view-transition-new(hero) {
-      object-fit: cover;
-    }
-
-    ::view-transition-old(hero) {
-      animation: md3FadeOut 0.28s ease forwards;
-    }
-  }
-  
-</style>

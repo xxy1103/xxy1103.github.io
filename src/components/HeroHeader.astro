@@ -2,7 +2,6 @@
 import Typewriter from './Typewriter.astro';
 import type { ImageMetadata } from 'astro';
 import { heroConfig } from '../config';
-import '../styles/hero-m3.css';
 
 interface Props {
     text: string;
@@ -26,19 +25,19 @@ let heroClass = compact ? 'hero-header hero-compact' : 'hero-header';
 if (interactive) heroClass += ' hero-interactive';
 ---
 
-<div class={heroClass} transition:name="hero">
+<div id="app-hero" class={heroClass} data-hero-bg={backgroundImageSrc}>
     <div class="hero-bg" style={`background-image: url('${backgroundImageSrc}')`}></div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
-        <Typewriter text={text} tag="h1" class="hero-title" />
-        {subtitle && <p class="hero-subtitle">{subtitle}</p>}
-        <slot />
-    </div>
-    {!compact && (
-        <div class="scroll-down" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>
-            </svg>
+        <Typewriter id="app-hero-title" text={text} tag="h1" class="hero-title" />
+        <p id="app-hero-subtitle" class="hero-subtitle" hidden={!subtitle}>{subtitle ?? ''}</p>
+        <div id="app-hero-meta" class="hero-meta-slot">
+            <slot />
         </div>
-    )}
+    </div>
+    <div id="app-hero-scroll" class="scroll-down" aria-hidden="true" hidden={compact}>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>
+        </svg>
+    </div>
 </div>
