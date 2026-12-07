@@ -90,48 +90,25 @@ const articleSchema = {
 	tags={articleTags}
 	schema={articleSchema}
 	canonical={canonicalURL}
+	transparentHeader={false}
 	useMainWrapper={false}
 	pageId="post"
 	hasMath={loadKatexStyles}
-	hero={{
-		text: title,
-		backgroundImage: displayHeroImageSrc,
-		compact: true,
-	}}
 >
-	<div slot="hero-meta" class="hero-meta post-hero-meta">
-		{import.meta.env.DEV && draft && (
-			<div class="meta-row">
-				<DraftBadge {draft} overlay={true} />
-			</div>
-		)}
-		<div class="meta-row">
-			<div class="meta-item">
-				<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-calendar"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-				<FormattedDate date={pubDate} />
-			</div>
-			{wordCount && (
-				<div class="meta-item">
-					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bar-chart-2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-					<span>{wordCount} 字</span>
-				</div>
-			)}
-			{readingTime && (
-				<div class="meta-item">
-					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-clock"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-					<span>{readingTime} 分钟</span>
-				</div>
-			)}
-		</div>
-	</div>
-		
 	<div class="stats-wrapper post-page">
 		<div class="layout-container">
 			<main class="content-card">
 				<article data-pagefind-body>
 					<span data-pagefind-meta="title" class="sr-only">{title}</span>
-					{(categoryList.length > 0 || articleTags.length > 0) && (
-						<div class="post-taxonomy-bar" data-pagefind-ignore>
+					<header class="post-editorial-header" data-pagefind-ignore>
+						<div class="post-editorial-topbar">
+							<a href="/blog/" class="post-back-chip">
+								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<line x1="19" y1="12" x2="5" y2="12"></line>
+									<polyline points="12 19 5 12 12 5"></polyline>
+								</svg>
+								<span>返回文章列表</span>
+							</a>
 							{categoryList.map((category) => (
 								<span class="post-category-chip">
 									<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -141,11 +118,33 @@ const articleSchema = {
 									{category}
 								</span>
 							))}
+							{import.meta.env.DEV && draft && <DraftBadge {draft} />}
+						</div>
+
+						<h1 class="post-editorial-title">{title}</h1>
+
+						<div class="post-editorial-meta">
+							<span class="post-meta-pill">
+								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+								<FormattedDate date={pubDate} />
+							</span>
+							{wordCount && (
+								<span class="post-meta-pill">
+									<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+									<span>{wordCount} 字</span>
+								</span>
+							)}
+							{readingTime && (
+								<span class="post-meta-pill">
+									<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+									<span>{readingTime} 分钟</span>
+								</span>
+							)}
 							{articleTags.map((tag) => (
 								<a href={getTagPath(tag)} class="post-tag-chip">#{tag}</a>
 							))}
 						</div>
-					)}
+					</header>
 					<div class="prose">
 						<slot />
 						{updatedDate && (
@@ -169,7 +168,7 @@ const articleSchema = {
 				</nav>
 			</main>
 				
-			<TableOfContents {headings} />
+			<TableOfContents {headings} {readingTime} />
 		</div>
 	</div>
 </PageShell>

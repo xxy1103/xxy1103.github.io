@@ -1,5 +1,3 @@
-import { setupParallax } from './parallax';
-
 export function initBlogListPage() {
-	setupParallax({ desktopRise: 180, coarsePointerRise: 72 });
+	// Blog list renders directly below the M3 compact header without legacy hero parallax
 }

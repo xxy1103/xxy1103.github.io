@@ -11,6 +11,8 @@ export interface ArticleNavigationController {
 	destroy(): void;
 }
 
+const RING_CIRCUMFERENCE = 119.38;
+
 let cleanupCurrentController: (() => void) | null = null;
 
 function decodeHash(hash: string) {
@@ -24,6 +26,20 @@ function decodeHash(hash: string) {
 
 function preferredBehavior(): ScrollNavigationOptions['behavior'] {
 	return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+}
+
+function padChapterNumber(num: number): string {
+	return String(num).padStart(2, '0');
+}
+
+async function copyCurrentUrl(): Promise<boolean> {
+	if (!navigator.clipboard?.writeText) return false;
+	try {
+		await navigator.clipboard.writeText(window.location.href);
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 export function setupToc(): ArticleNavigationController | null {
@@ -68,6 +84,25 @@ export function setupToc(): ArticleNavigationController | null {
 		}
 	}
 
+	const dockRoot = document.querySelector<HTMLElement>('.sticky-toc-dock');
+	const cornerWatermark = document.getElementById('toc-corner-watermark') as SVGSVGElement | null;
+	const progressRing = document.getElementById('toc-progress-ring') as SVGCircleElement | null;
+	const progressPctEl = document.getElementById('toc-progress-pct');
+	const chapterCounterEl = document.getElementById('toc-chapter-counter');
+	const readingStatusEl = document.getElementById('toc-reading-status');
+	const currentChapterEl = document.getElementById('toc-current-chapter');
+	const backTopBtn = document.getElementById('toc-back-top') as HTMLButtonElement | null;
+	const copyLinkBtn = document.getElementById('toc-copy-link') as HTMLButtonElement | null;
+	const copyLabelEl = copyLinkBtn?.querySelector<HTMLElement>('.toc-copy-label') ?? null;
+
+	const topItems = Array.from(tocRoot.children).filter(
+		(child): child is HTMLLIElement => child instanceof HTMLLIElement && child.classList.contains('toc-item'),
+	);
+	const rawReadingMinutes = Number.parseInt(dockRoot?.dataset.readingTime ?? '', 10);
+	const totalReadingMinutes = Number.isFinite(rawReadingMinutes) && rawReadingMinutes > 0
+		? rawReadingMinutes
+		: 0;
+
 	const header = document.querySelector<HTMLElement>('header');
 	const isDesktopRail = () => window.innerWidth >= 1200;
 	const updateHeaderHeight = () => {
@@ -87,6 +122,75 @@ export function setupToc(): ArticleNavigationController | null {
 	);
 	updateHeaderHeight();
 
+	let navigationSequence = 0;
+	let layoutFrame: number | null = null;
+	let progressFrame: number | null = null;
+	let initialFrame: number | null = null;
+	let copyTimer: number | null = null;
+	let cleanedUp = false;
+
+	const updateProgressIndicator = () => {
+		progressFrame = null;
+		if (cleanedUp) return;
+
+		const maxScroll = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+		const progress = Math.min(1, Math.max(0, scroller.scrollTop / maxScroll));
+		const pct = Math.round(progress * 100);
+
+		if (progressRing) {
+			progressRing.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+		}
+		if (cornerWatermark && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			cornerWatermark.style.transform = `rotate(${(-progress * 90).toFixed(1)}deg)`;
+		}
+		if (progressPctEl) {
+			progressPctEl.textContent = `${pct}%`;
+		}
+		if (readingStatusEl && totalReadingMinutes > 0) {
+			if (progress >= 0.98) {
+				readingStatusEl.textContent = `已读完 · 全文 ${totalReadingMinutes} 分钟`;
+			} else {
+				const remainMinutes = Math.max(1, Math.round(totalReadingMinutes * (1 - progress)));
+				readingStatusEl.textContent = `阅读进度 · 剩余约 ${remainMinutes} 分钟`;
+			}
+		}
+	};
+
+	const scheduleProgressUpdate = () => {
+		if (cleanedUp || progressFrame !== null) return;
+		progressFrame = requestAnimationFrame(updateProgressIndicator);
+	};
+
+	const syncActiveChapterDock = (_id: string, activeLink: HTMLAnchorElement | null) => {
+		if (topItems.length === 0) return;
+		let activeChapterIdx = 0;
+
+		if (activeLink) {
+			const matchedIdx = topItems.findIndex((item) => item.contains(activeLink));
+			if (matchedIdx >= 0) {
+				activeChapterIdx = matchedIdx;
+			}
+		}
+
+		topItems.forEach((item, index) => {
+			item.classList.toggle('is-active-chapter', index === activeChapterIdx);
+			item.classList.toggle('passed', index < activeChapterIdx);
+		});
+
+		const activeItem = topItems[activeChapterIdx];
+		if (chapterCounterEl) {
+			chapterCounterEl.textContent = `Chapter ${padChapterNumber(activeChapterIdx + 1)} / ${padChapterNumber(topItems.length)}`;
+		}
+		if (currentChapterEl && activeItem) {
+			const chapterTitle =
+				activeItem.dataset.chapterTitle ??
+				activeItem.querySelector<HTMLElement>('.toc-text')?.textContent ??
+				'';
+			currentChapterEl.textContent = chapterTitle;
+			currentChapterEl.title = chapterTitle;
+		}
+	};
+
 	const navigator = createArticleScrollNavigator(scroller, getBaseOffset);
 	const tracker = createActiveHeadingTracker({
 		headings,
@@ -95,17 +199,15 @@ export function setupToc(): ArticleNavigationController | null {
 		scroller,
 		tocContainer: document.getElementById('toc'),
 		getActivationOffset,
+		onActiveChange: syncActiveChapterDock,
 	});
-	let navigationSequence = 0;
-	let layoutFrame: number | null = null;
-	let initialFrame: number | null = null;
-	let cleanedUp = false;
 
 	const scheduleLayoutRefresh = () => {
 		if (cleanedUp || layoutFrame !== null) return;
 		layoutFrame = requestAnimationFrame(() => {
 			layoutFrame = null;
 			tracker.refreshLayout();
+			updateProgressIndicator();
 		});
 	};
 
@@ -120,6 +222,7 @@ export function setupToc(): ArticleNavigationController | null {
 				tracker.unlock();
 				tracker.refreshLayout();
 				tracker.refreshActive();
+				scheduleProgressUpdate();
 			}
 			return result;
 		},
@@ -146,10 +249,32 @@ export function setupToc(): ArticleNavigationController | null {
 		navigateToId(id, preferredBehavior());
 	}, { signal });
 
+	backTopBtn?.addEventListener('click', () => {
+		controller.cancel();
+		scroller.scrollTo({ top: 0, behavior: preferredBehavior() });
+	}, { signal });
+
+	copyLinkBtn?.addEventListener('click', async () => {
+		const copied = await copyCurrentUrl();
+		if (!copied || cleanedUp) return;
+
+		if (copyTimer !== null) window.clearTimeout(copyTimer);
+		copyLinkBtn.classList.add('is-copied');
+		if (copyLabelEl) copyLabelEl.textContent = '已复制 ✓';
+		copyTimer = window.setTimeout(() => {
+			copyTimer = null;
+			if (cleanedUp) return;
+			copyLinkBtn.classList.remove('is-copied');
+			if (copyLabelEl) copyLabelEl.textContent = '复制链接';
+		}, 1500);
+	}, { signal });
+
 	window.addEventListener('hashchange', () => {
 		const id = decodeHash(location.hash);
 		if (id) navigateToId(id, preferredBehavior());
 	}, { signal });
+
+	scroller.addEventListener('scroll', scheduleProgressUpdate, { passive: true, signal });
 
 	const cancelOnUserInput = () => controller.cancel();
 	scroller.addEventListener('wheel', cancelOnUserInput, { passive: true, signal });
@@ -175,6 +300,10 @@ export function setupToc(): ArticleNavigationController | null {
 	headerObserver?.observe(header as HTMLElement);
 	void document.fonts?.ready.then(scheduleLayoutRefresh).catch(() => {});
 
+	// Sync initial chapter dock & reading progress right away
+	syncActiveChapterDock('', null);
+	updateProgressIndicator();
+
 	initialFrame = requestAnimationFrame(() => {
 		initialFrame = null;
 		if (cleanedUp) return;
@@ -182,6 +311,7 @@ export function setupToc(): ArticleNavigationController | null {
 		const initialId = hasSearchLanding ? '' : decodeHash(location.hash);
 		if (initialId) navigateToId(initialId, 'instant');
 		else tracker.refreshActive();
+		updateProgressIndicator();
 	});
 
 	function cleanup() {
@@ -192,7 +322,9 @@ export function setupToc(): ArticleNavigationController | null {
 		articleObserver.disconnect();
 		headerObserver?.disconnect();
 		if (layoutFrame !== null) cancelAnimationFrame(layoutFrame);
+		if (progressFrame !== null) cancelAnimationFrame(progressFrame);
 		if (initialFrame !== null) cancelAnimationFrame(initialFrame);
+		if (copyTimer !== null) window.clearTimeout(copyTimer);
 		navigator.destroy();
 		tracker.destroy();
 		if (cleanupCurrentController === cleanup) cleanupCurrentController = null;

@@ -15,14 +15,14 @@ const tagsHero = heroConfig.tags;
 <PageShell
   title={`标签 | ${siteTitle}`}
   description="按标签及关键词浏览所有博客文章"
-  transparentHeader={true}
+  transparentHeader={false}
   pageId="tags-index"
   useMainWrapper={false}
   hero={{
     text: tagsHero.text,
     subtitle: tagsHero.subtitle,
-    backgroundImage: tagsHero.backgroundImage,
-    compact: true,
+    eyebrow: `Tags · 共 ${sortedTags.length} 个标签`,
+    variant: 'compact',
   }}
 >
 

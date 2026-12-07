@@ -2,7 +2,7 @@
 import ArchiveCard from '../../components/ArchiveCard.astro';
 import DraftBadge from '../../components/DraftBadge.astro';
 import PageShell from '../../layouts/PageShell.astro';
-import { heroConfig, siteTitle } from '../../config';
+import { siteTitle } from '../../config';
 import { getBlogPosts, getTagStats } from '../../lib/content/blog';
 import { extractExcerpt } from '../../lib/content/text';
 import { getTagPath } from '../../lib/content/tag-path';
@@ -26,20 +26,19 @@ export async function getStaticPaths() {
 }
 
 const { tag, posts, sortedTags } = Astro.props;
-const tagsHero = heroConfig.tags;
 ---
 
 <PageShell
   title={`标签: ${tag} | ${siteTitle}`}
   description={`所有标记为 "${tag}" 的博客文章`}
-  transparentHeader={true}
+  transparentHeader={false}
   pageId="tag-detail"
   useMainWrapper={false}
   hero={{
-    text: `标签：${tag}`,
-    subtitle: tagsHero.subtitle,
-    backgroundImage: tagsHero.backgroundImage,
-    compact: true,
+    text: `#${tag}`,
+    subtitle: `包含此标签的归档文章共 ${posts.length} 篇`,
+    eyebrow: 'Tag Archive',
+    variant: 'compact',
   }}
 >
 

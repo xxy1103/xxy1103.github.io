@@ -5,13 +5,15 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import HeroHeader from '../components/HeroHeader.astro';
 import SearchModal from '../components/SearchModal.astro';
-import { heroConfig, locale as siteLocale } from '../config';
+import { locale as siteLocale } from '../config';
 
 type SchemaObject = Record<string, unknown>;
 
 export interface PageHeroProps {
 	text: string;
 	subtitle?: string;
+	eyebrow?: string;
+	variant?: 'home' | 'compact';
 	backgroundImage?: string | ImageMetadata;
 	compact?: boolean;
 	interactive?: boolean;
@@ -51,7 +53,7 @@ const {
 	tags,
 	schema,
 	canonical,
-	transparentHeader = true,
+	transparentHeader = false,
 	lang = siteLocale,
 	prevURL,
 	nextURL,
@@ -61,11 +63,8 @@ const {
 	hero,
 } = Astro.props;
 
-const resolvedHeroBackground = hero?.backgroundImage ?? heroConfig.postDefaultBackground;
-const heroBackgroundSrc =
-	typeof resolvedHeroBackground === 'string'
-		? resolvedHeroBackground
-		: resolvedHeroBackground.src;
+const heroVariant: 'home' | 'compact' =
+	hero?.variant ?? (hero?.compact === false && pageId === 'home' ? 'home' : pageId === 'home' ? 'home' : 'compact');
 
 const spaPageMeta = {
 	pageId: pageId ?? null,
@@ -75,9 +74,11 @@ const spaPageMeta = {
 		? {
 				text: hero.text,
 				subtitle: hero.subtitle ?? '',
-				compact: Boolean(hero.compact),
+				eyebrow: hero.eyebrow ?? '',
+				variant: heroVariant,
+				compact: heroVariant !== 'home',
 				interactive: Boolean(hero.interactive),
-				backgroundImage: heroBackgroundSrc,
+				backgroundImage: '',
 			}
 		: null,
 };
@@ -107,17 +108,15 @@ const spaPageMeta = {
 	<body data-page-id={pageId} data-has-math={hasMath ? 'true' : 'false'}>
 		<Header transparent={transparentHeader} />
 		<div id="main-content">
-			{hero && (
-				<HeroHeader
-					text={hero.text}
-					subtitle={hero.subtitle}
-					backgroundImage={heroBackgroundSrc}
-					compact={hero.compact}
-					interactive={hero.interactive}
-				>
-					<slot name="hero-meta" />
-				</HeroHeader>
-			)}
+			<HeroHeader
+				text={hero?.text ?? ''}
+				subtitle={hero?.subtitle ?? ''}
+				eyebrow={hero?.eyebrow ?? ''}
+				variant={heroVariant}
+				hidden={!hero}
+			>
+				<slot name="hero-meta" />
+			</HeroHeader>
 			<div
 				id="app-view"
 				data-page-id={pageId ?? ''}

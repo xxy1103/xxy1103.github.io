@@ -1,43 +1,129 @@
 ---
-import Typewriter from './Typewriter.astro';
-import type { ImageMetadata } from 'astro';
-import { heroConfig } from '../config';
-
 interface Props {
-    text: string;
-    subtitle?: string;
-    backgroundImage?: string | ImageMetadata;
-    compact?: boolean;
-    interactive?: boolean; // 是否启用悬停交互效果（仅主页）
+	text?: string;
+	subtitle?: string;
+	eyebrow?: string;
+	variant?: 'home' | 'compact';
+	hidden?: boolean;
 }
 
-const { 
-    text, 
-    subtitle, 
-    backgroundImage = heroConfig.postDefaultBackground,
-    compact = false,
-    interactive = false
+const {
+	text = '',
+	subtitle = '',
+	eyebrow = '',
+	variant = 'compact',
+	hidden = false,
 } = Astro.props;
-const backgroundImageSrc =
-    typeof backgroundImage === 'string' ? backgroundImage : backgroundImage.src;
 
-let heroClass = compact ? 'hero-header hero-compact' : 'hero-header';
-if (interactive) heroClass += ' hero-interactive';
+const heroClass = variant === 'home' ? 'm3-hero m3-hero--home' : 'm3-hero m3-hero--compact';
 ---
 
-<div id="app-hero" class={heroClass} data-hero-bg={backgroundImageSrc}>
-    <div class="hero-bg" style={`background-image: url('${backgroundImageSrc}')`}></div>
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-        <Typewriter id="app-hero-title" text={text} tag="h1" class="hero-title" />
-        <p id="app-hero-subtitle" class="hero-subtitle" hidden={!subtitle}>{subtitle ?? ''}</p>
-        <div id="app-hero-meta" class="hero-meta-slot">
-            <slot />
-        </div>
-    </div>
-    <div id="app-hero-scroll" class="scroll-down" aria-hidden="true" hidden={compact}>
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>
-        </svg>
-    </div>
-</div>
+<section
+	id="app-hero"
+	class={heroClass}
+	data-hero-variant={variant}
+	hidden={hidden}
+>
+	<div class="m3-hero-card">
+		<div class="m3-hero-copy">
+			<div id="app-hero-eyebrow-wrap" class="m3-hero-eyebrow-row" hidden={!eyebrow}>
+				<span id="app-hero-eyebrow" class="m3-hero-eyebrow">
+					<span class="m3-hero-eyebrow-dot" aria-hidden="true"></span>
+					<span class="m3-hero-eyebrow-text">{eyebrow}</span>
+				</span>
+			</div>
+
+			<h1 id="app-hero-title" class="m3-hero-title" data-text={text}>
+				<span class="m3-reveal-mask">
+					<span class="m3-reveal-text">{text}</span>
+				</span>
+			</h1>
+
+			<p id="app-hero-subtitle" class="m3-hero-subtitle" hidden={!subtitle}>
+				<span class="m3-reveal-mask">
+					<span class="m3-reveal-text m3-reveal-delay-1">{subtitle}</span>
+				</span>
+			</p>
+
+			<div id="app-hero-actions" class="m3-hero-actions" hidden={variant !== 'home'}>
+				<a href="/blog/" class="m3-hero-btn m3-hero-btn--filled">
+					<span>浏览全部文章</span>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="5" y1="12" x2="19" y2="12"></line>
+						<polyline points="12 5 19 12 12 19"></polyline>
+					</svg>
+				</a>
+				<a href="/tags/" class="m3-hero-btn m3-hero-btn--tonal">
+					<span>探索标签图谱</span>
+				</a>
+			</div>
+
+			<div id="app-hero-meta" class="hero-meta-slot">
+				<slot />
+			</div>
+		</div>
+
+		<!-- Route A: Pure Material Design 3 Expressive Shapes -->
+		<div class="m3-hero-visual" aria-hidden="true">
+			<svg class="m3-shapes-home" viewBox="0 0 250 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+				<!-- Soft 8-petal Material Scallop -->
+				<g class="m3-shape-float-a">
+					<path
+						d="M142 20 C159 20 167 37 182 43 C197 49 213 43 222 58 C231 73 218 87 218 104 C218 121 231 135 222 150 C213 165 197 159 182 165 C167 171 159 188 142 188 C125 188 117 171 102 165 C87 159 71 165 62 150 C53 135 66 121 66 104 C66 87 53 73 62 58 C71 43 87 49 102 43 C117 37 125 20 142 20 Z"
+						fill="var(--md-primary)"
+						fill-opacity="0.16"
+					/>
+				</g>
+				<!-- Lilac Tertiary Pill -->
+				<g class="m3-shape-float-b">
+					<rect
+						x="22"
+						y="124"
+						width="124"
+						height="60"
+						rx="30"
+						fill="var(--md-tertiary-container)"
+						stroke="var(--md-tertiary)"
+						stroke-opacity="0.22"
+						stroke-width="1.5"
+					/>
+					<circle cx="52" cy="154" r="11" fill="var(--md-tertiary)" fill-opacity="0.78" />
+					<rect x="74" y="148" width="48" height="12" rx="6" fill="var(--md-on-tertiary-container)" fill-opacity="0.2" />
+				</g>
+				<!-- Elevated Indigo Squircle -->
+				<g class="m3-shape-float-c">
+					<rect
+						x="122"
+						y="40"
+						width="96"
+						height="66"
+						rx="22"
+						fill="var(--md-surface-container-low)"
+						stroke="var(--md-outline-variant)"
+						stroke-width="1.2"
+					/>
+					<text x="170" y="70" text-anchor="middle" fill="var(--md-primary)" font-size="19" font-weight="800" font-family="Outfit Variable, system-ui, sans-serif">ulBo</text>
+					<text x="170" y="89" text-anchor="middle" fill="var(--md-on-surface-variant)" font-size="11" font-weight="600" font-family="Plus Jakarta Sans Variable, system-ui, sans-serif">Indigo · Lilac</text>
+				</g>
+			</svg>
+
+			<svg class="m3-shapes-compact" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+				<path
+					d="M120 10 C134 10 140 24 152 29 C164 34 176 29 183 41 C190 53 180 65 180 78 C180 91 190 103 183 115 C176 127 164 122 152 127 C140 132 134 146 120 146 C106 146 100 132 88 127 C76 122 64 127 57 115 C50 103 60 91 60 78 C60 65 50 53 57 41 C64 29 76 34 88 29 C100 24 106 10 120 10 Z"
+					fill="var(--md-primary)"
+					fill-opacity="0.14"
+				/>
+				<rect
+					x="34"
+					y="64"
+					width="82"
+					height="38"
+					rx="19"
+					fill="var(--md-tertiary-container)"
+					fill-opacity="0.88"
+				/>
+				<circle cx="56" cy="83" r="7" fill="var(--md-tertiary)" fill-opacity="0.65" />
+			</svg>
+		</div>
+	</div>
+</section>

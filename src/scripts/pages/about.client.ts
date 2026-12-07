@@ -1,5 +1,3 @@
-import { setupParallax } from './parallax';
-
 export function initAboutPage() {
-	setupParallax({ desktopRise: 140, coarsePointerRise: 64, revealTarget: true });
+	// About bento renders directly on the unified M3 canvas without legacy hero parallax
 }
