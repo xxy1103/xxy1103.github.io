@@ -1,0 +1,40 @@
+---
+interface Props {
+	href: string;
+	label: string;
+	count?: number;
+	showHash?: boolean;
+	featured?: boolean;
+	active?: boolean;
+	class?: string;
+	dataTag?: string;
+	dataCount?: number;
+}
+
+const {
+	href,
+	label,
+	count,
+	showHash = true,
+	featured = false,
+	active = false,
+	class: className,
+	dataTag,
+	dataCount,
+} = Astro.props;
+---
+
+<a
+	href={href}
+	class:list={[
+		'm3-tag-chip',
+		{ 'm3-tag-chip--featured': featured, 'active-tag': active },
+		className,
+	]}
+	data-tag={dataTag}
+	data-count={dataCount}
+>
+	{showHash && <span class="m3-tag-chip-hash" aria-hidden="true">#</span>}
+	<span class="m3-tag-chip-name tag-name">{label}</span>
+	{count !== undefined && <span class="m3-tag-chip-count">{count}</span>}
+</a>

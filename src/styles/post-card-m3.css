@@ -1,0 +1,305 @@
+/* =========================================================================
+ * Unified M3 Expressive PostCard System (Home Grid / Blog Archive / Tags)
+ * Baseline: 3-tone subtle gradient tonal cards (Indigo / Lilac / Slate)
+ * ========================================================================= */
+
+.m3-post-card--indigo {
+	--card-gradient: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--md-primary-container) 54%, var(--md-surface-container)) 0%,
+		color-mix(in srgb, var(--md-surface-container) 86%, var(--md-primary-container)) 56%,
+		color-mix(in srgb, var(--md-secondary-container) 36%, var(--md-surface-container)) 100%
+	);
+	--card-glow: radial-gradient(
+		circle,
+		color-mix(in srgb, var(--md-primary) 13%, transparent) 0%,
+		transparent 70%
+	);
+	--card-accent: var(--md-primary);
+	--card-on-accent: var(--md-on-primary);
+	--card-border: color-mix(in srgb, var(--md-primary) 18%, transparent);
+	--card-border-hover: color-mix(in srgb, var(--md-primary) 42%, transparent);
+}
+
+.m3-post-card--lilac {
+	--card-gradient: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--md-tertiary-container) 56%, var(--md-surface-container)) 0%,
+		color-mix(in srgb, var(--md-surface-container) 86%, var(--md-tertiary-container)) 56%,
+		color-mix(in srgb, var(--md-primary-container) 28%, var(--md-surface-container)) 100%
+	);
+	--card-glow: radial-gradient(
+		circle,
+		color-mix(in srgb, var(--md-tertiary) 14%, transparent) 0%,
+		transparent 70%
+	);
+	--card-accent: var(--md-tertiary);
+	--card-on-accent: var(--md-on-tertiary);
+	--card-border: color-mix(in srgb, var(--md-tertiary) 20%, transparent);
+	--card-border-hover: color-mix(in srgb, var(--md-tertiary) 45%, transparent);
+}
+
+.m3-post-card--slate {
+	--card-gradient: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--md-secondary-container) 58%, var(--md-surface-container)) 0%,
+		var(--md-surface-container) 58%,
+		color-mix(in srgb, var(--md-primary-container) 30%, var(--md-surface-container)) 100%
+	);
+	--card-glow: radial-gradient(
+		circle,
+		color-mix(in srgb, var(--md-primary) 10%, transparent) 0%,
+		transparent 70%
+	);
+	--card-accent: var(--md-outline);
+	--card-on-accent: var(--md-on-primary);
+	--card-border: color-mix(in srgb, var(--md-outline) 22%, transparent);
+	--card-border-hover: color-mix(in srgb, var(--md-primary) 36%, transparent);
+}
+
+.m3-post-card {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1.3rem 1.4rem;
+	margin: 0;
+	border-radius: 24px;
+	background: var(--card-gradient);
+	border: 1px solid var(--card-border);
+	cursor: pointer;
+	transition:
+		transform 240ms cubic-bezier(0.05, 0.7, 0.1, 1),
+		border-color 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-post-card--compact {
+	gap: 0.75rem;
+	padding: 1.15rem 1.35rem;
+	border-radius: 22px;
+}
+
+.m3-post-card::after {
+	content: '';
+	position: absolute;
+	top: -85px;
+	right: -70px;
+	width: 240px;
+	height: 240px;
+	border-radius: 50%;
+	background: var(--card-glow);
+	z-index: -1;
+	pointer-events: none;
+}
+
+.m3-post-card:hover {
+	transform: translateY(-2px);
+	border-color: var(--card-border-hover);
+}
+
+.m3-post-card-content {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.m3-post-card-meta {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	font-size: 0.76rem;
+	color: var(--md-on-surface-variant);
+	font-variant-numeric: tabular-nums;
+}
+
+.m3-post-card-domain {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 10px;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 700;
+	background: color-mix(in srgb, var(--md-surface-container-low) 84%, transparent);
+	color: var(--md-on-surface);
+}
+
+.m3-post-card-date,
+.m3-post-card-read {
+	font-size: 0.76rem;
+	font-weight: 600;
+	color: var(--md-on-surface-variant);
+}
+
+.m3-post-card-sep {
+	opacity: 0.45;
+}
+
+.m3-post-card-title {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	margin: 0.55rem 0 0;
+	font-size: 1.06rem;
+	font-weight: 800;
+	line-height: 1.42;
+	color: var(--md-on-surface);
+}
+
+.m3-post-card--compact .m3-post-card-title {
+	margin-top: 0.48rem;
+	font-size: 1.08rem;
+}
+
+.m3-post-card-link {
+	color: var(--md-on-surface);
+	text-decoration: none;
+	transition: color 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-post-card-link::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	z-index: 1;
+}
+
+.m3-post-card:hover .m3-post-card-link,
+.m3-post-card-link:hover {
+	color: var(--md-primary);
+}
+
+.m3-post-card-hairline {
+	width: 24px;
+	height: 3px;
+	border-radius: 999px;
+	background: var(--card-accent);
+	margin: 0.65rem 0 0.6rem;
+	opacity: 0.75;
+	transition:
+		width 260ms cubic-bezier(0.05, 0.7, 0.1, 1),
+		opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-post-card--compact .m3-post-card-hairline {
+	margin: 0.52rem 0 0.5rem;
+}
+
+.m3-post-card:hover .m3-post-card-hairline {
+	width: 44px;
+	opacity: 1;
+}
+
+.m3-post-card-excerpt {
+	margin: 0;
+	color: var(--md-on-surface-variant);
+	font-size: 0.85rem;
+	line-height: 1.6;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.m3-post-card .search-highlight {
+	color: var(--md-on-tertiary-container);
+	background: var(--md-tertiary-container);
+	border-radius: 5px;
+	padding: 0 4px;
+	font-weight: 600;
+}
+
+.m3-post-card-bottom {
+	position: relative;
+	z-index: 2;
+	pointer-events: none;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.m3-post-card-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+.m3-post-card-tag {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 9px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--md-surface-container-low) 84%, transparent);
+	color: var(--md-on-surface-variant);
+	border: 1px solid color-mix(in srgb, var(--md-outline-variant) 48%, transparent);
+	text-decoration: none;
+	font-size: 0.74rem;
+	font-weight: 500;
+}
+
+.m3-post-card-tag--link {
+	pointer-events: auto;
+	transition:
+		background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-post-card-tag--link:hover {
+	background: var(--md-tertiary-container);
+	color: var(--md-on-tertiary-container);
+	border-color: color-mix(in srgb, var(--md-tertiary) 30%, transparent);
+}
+
+.m3-post-card-cta {
+	width: 32px;
+	height: 32px;
+	flex-shrink: 0;
+	border-radius: 999px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: color-mix(in srgb, var(--md-surface-container-low) 85%, transparent);
+	color: var(--md-on-surface-variant);
+	border: 1px solid color-mix(in srgb, var(--md-outline-variant) 48%, transparent);
+	font-size: 0.9rem;
+	font-weight: 700;
+	transition:
+		background-color 220ms cubic-bezier(0.05, 0.7, 0.1, 1),
+		color 220ms cubic-bezier(0.05, 0.7, 0.1, 1),
+		border-color 220ms cubic-bezier(0.05, 0.7, 0.1, 1),
+		transform 220ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.m3-post-card:hover .m3-post-card-cta {
+	background: var(--card-accent);
+	color: var(--card-on-accent);
+	border-color: transparent;
+	transform: translate(1px, -1px);
+}
+
+@media (max-width: 640px) {
+	.m3-post-card {
+		padding: 1.15rem 1.2rem;
+		border-radius: 20px;
+	}
+
+	.m3-post-card-title {
+		font-size: 1rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.m3-post-card,
+	.m3-post-card-hairline,
+	.m3-post-card-cta {
+		transition: none;
+		transform: none !important;
+	}
+}

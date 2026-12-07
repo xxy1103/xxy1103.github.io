@@ -1,0 +1,173 @@
+/* =========================================================================
+ * Unified M3 Expressive TagChip System (Home / Tags / About)
+ * Press Expand + Same-row Neighbor Squash + Shape Morph + Spring Return
+ * ========================================================================= */
+
+.m3-tag-chip {
+	position: relative;
+	z-index: 1;
+	overflow: hidden;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.38rem;
+	height: 36px;
+	padding: 0 0.9rem;
+	box-sizing: border-box;
+	border-radius: 18px;
+	background: var(--md-surface-container-high);
+	border: 1px solid transparent;
+	color: var(--md-on-surface-variant);
+	text-decoration: none;
+	font-size: 0.85rem;
+	font-weight: 500;
+	line-height: 1;
+	cursor: pointer;
+	user-select: none;
+	transform-origin: center center;
+	transition:
+		background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-radius 300ms cubic-bezier(0.34, 1.4, 0.64, 1),
+		transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	transition:
+		background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-radius 340ms linear(0, 0.25 12%, 0.72 25%, 1.06 42%, 1.02 62%, 0.995 80%, 1),
+		transform 420ms linear(0, 0.18 9%, 0.56 18%, 0.96 28%, 1.12 39%, 1.07 52%, 0.985 68%, 1.004 84%, 1);
+}
+
+.m3-tag-chip::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: currentColor;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-tag-chip:hover {
+	color: var(--md-on-surface);
+}
+
+.m3-tag-chip:hover::after {
+	opacity: 0.08;
+}
+
+/* Featured tonal highlight (Home & About top tags) */
+.m3-tag-chip--featured {
+	background: var(--md-secondary-container);
+	color: var(--md-on-secondary-container);
+	font-weight: 600;
+}
+
+.m3-tag-chip--featured:hover {
+	background: var(--md-primary-container);
+	color: var(--md-on-primary-container);
+}
+
+/* Active / Selected filter state (Tags page) */
+.m3-tag-chip.active-tag {
+	border-radius: 11px;
+	background: var(--md-primary);
+	border-color: transparent;
+	color: var(--md-on-primary);
+	font-weight: 600;
+}
+
+.m3-tag-chip.active-tag:hover {
+	color: var(--md-on-primary);
+}
+
+.m3-tag-chip.active-tag:hover::after {
+	opacity: 0.1;
+}
+
+/* Pressed state: rapid square-off + horizontal expand */
+.m3-tag-chip.is-squishing,
+.m3-tag-chip:active {
+	z-index: 2;
+	border-radius: 7px;
+	transform: scaleX(1.09) scaleY(0.96);
+	transition:
+		background-color 120ms cubic-bezier(0.2, 0, 0, 1),
+		color 120ms cubic-bezier(0.2, 0, 0, 1),
+		border-radius 100ms cubic-bezier(0.2, 0, 0, 1),
+		transform 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Same-row neighbors pushed outward and gently compressed (Tags page) */
+.m3-tag-chip.is-neighbor-left {
+	transform-origin: left center;
+	transform: translateX(-3px) scaleX(0.94);
+	transition:
+		background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-radius 240ms cubic-bezier(0.2, 0, 0, 1),
+		transform 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-tag-chip.is-neighbor-right {
+	transform-origin: right center;
+	transform: translateX(3px) scaleX(0.94);
+	transition:
+		background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-radius 240ms cubic-bezier(0.2, 0, 0, 1),
+		transform 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-tag-chip-hash {
+	color: var(--md-primary);
+	font-weight: 600;
+}
+
+.m3-tag-chip--featured .m3-tag-chip-hash {
+	color: var(--md-primary);
+}
+
+.m3-tag-chip.active-tag .m3-tag-chip-hash {
+	color: color-mix(in srgb, var(--md-on-primary) 80%, transparent);
+}
+
+.m3-tag-chip-name mark {
+	padding: 0 2px;
+	color: var(--md-on-primary-container);
+	background: var(--md-primary-container);
+	border-radius: 3px;
+}
+
+.m3-tag-chip-count {
+	font-size: 0.72rem;
+	font-weight: 600;
+	line-height: 1.2;
+	padding: 2px 7px;
+	border-radius: 999px;
+	background: var(--md-surface-container-low);
+	color: var(--md-on-surface-variant);
+	font-variant-numeric: tabular-nums;
+	transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-tag-chip--featured .m3-tag-chip-count {
+	background: color-mix(in srgb, var(--md-surface-container-low) 78%, transparent);
+	color: var(--md-on-secondary-container);
+}
+
+.m3-tag-chip.active-tag .m3-tag-chip-count {
+	background: color-mix(in srgb, var(--md-on-primary) 20%, transparent);
+	color: var(--md-on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.m3-tag-chip,
+	.m3-tag-chip.is-squishing,
+	.m3-tag-chip:active,
+	.m3-tag-chip.is-neighbor-left,
+	.m3-tag-chip.is-neighbor-right {
+		transform: none !important;
+		transition: background-color 120ms linear, color 120ms linear, border-radius 120ms linear !important;
+	}
+}

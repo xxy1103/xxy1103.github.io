@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import ContentCard from '../components/ContentCard.astro';
 import SectionHeader from '../components/SectionHeader.astro';
+import TagChip from '../components/TagChip.astro';
 import PageShell from '../layouts/PageShell.astro';
 import { heroConfig, profileConfig, siteTitle } from '../config';
 import { getBlogPosts, getTagStats } from '../lib/content/blog';
@@ -191,13 +192,12 @@ const personSchema = {
             {topTags.length > 0 ? (
               <div class="topic-chips">
                 {topTags.map(([tag, count], index) => (
-                  <a
+                  <TagChip
                     href={getTagPath(tag)}
-                    class:list={['topic-chip', { 'topic-chip--featured': index < 2 }]}
-                  >
-                    <span>#{tag}</span>
-                    <span class="topic-chip-count">{count}</span>
-                  </a>
+                    label={tag}
+                    count={count}
+                    featured={index < 2}
+                  />
                 ))}
               </div>
             ) : (

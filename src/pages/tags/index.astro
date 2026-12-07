@@ -1,11 +1,11 @@
 ---
 import ArchiveCard from '../../components/ArchiveCard.astro';
-import DraftBadge from '../../components/DraftBadge.astro';
+import PostCard from '../../components/PostCard.astro';
+import TagChip from '../../components/TagChip.astro';
 import PageShell from '../../layouts/PageShell.astro';
 import { heroConfig, siteTitle } from '../../config';
 import { getTagStats, getBlogPosts } from '../../lib/content/blog';
 import { getTagPath } from '../../lib/content/tag-path';
-import { extractExcerpt } from '../../lib/content/text';
 
 const sortedTags = await getTagStats();
 const posts = await getBlogPosts();
@@ -65,26 +65,25 @@ const tagsHero = heroConfig.tags;
           </div>
 
           <div class="tags-cloud">
-            <a
+            <TagChip
               href="/tags/"
-              class="tag-pill active-tag"
-              data-tag="all"
-            >
-              <span class="tag-name">全部文章</span>
-              <span class="tag-badge">{posts.length}</span>
-            </a>
+              label="全部文章"
+              count={posts.length}
+              showHash={false}
+              active={true}
+              class="tag-pill"
+              dataTag="all"
+            />
 
             {sortedTags.map(([tag, count]) => (
-              <a
+              <TagChip
                 href={getTagPath(tag)}
+                label={tag}
+                count={count}
                 class="tag-pill"
-                data-tag={tag}
-                data-count={count}
-              >
-                <span class="tag-hash">#</span>
-                <span class="tag-name">{tag}</span>
-                <span class="tag-badge">{count}</span>
-              </a>
+                dataTag={tag}
+                dataCount={count}
+              />
             ))}
           </div>
         </div>
@@ -97,51 +96,25 @@ const tagsHero = heroConfig.tags;
           <p id="article-search-status" class="article-search-status" aria-live="polite"></p>
 
           <div class="tag-posts-list" id="posts-list">
-            {posts.map((post) => {
-              const excerpt = extractExcerpt(post.body || '', 160);
-              return (
-                <div
-                  class="post-card-wrapper"
-                  data-post-id={post.id}
-                  data-tags={post.data.tags.join(',')}
-                >
-                  <article class="tag-post-item">
-                    <h4 class="tag-post-title">
-                      <a href={`/blog/${post.id}/`} data-spa-kind="post" data-spa-title={post.data.title}>{post.data.title}</a>
-                      <DraftBadge draft={post.data.draft} />
-                    </h4>
-                    {excerpt && <p class="tag-post-excerpt">{excerpt}</p>}
-
-                    <div class="tag-post-meta">
-                      <span class="tag-meta-item">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                          <line x1="16" y1="2" x2="16" y2="6"></line>
-                          <line x1="8" y1="2" x2="8" y2="6"></line>
-                          <line x1="3" y1="10" x2="21" y2="10"></line>
-                        </svg>
-                        {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
-                      </span>
-
-                      {post.data.categories && post.data.categories.length > 0 && (
-                        <span class="tag-meta-item">
-                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                          </svg>
-                          {post.data.categories.join(', ')}
-                        </span>
-                      )}
-
-                      <div class="post-item-tags">
-                        {post.data.tags.map((t: string) => (
-                          <span class="post-item-tag-badge">#{t}</span>
-                        ))}
-                      </div>
-                    </div>
-                  </article>
-                </div>
-              );
-            })}
+            {posts.map((post) => (
+              <div
+                class="post-card-wrapper"
+                data-post-id={post.id}
+                data-tags={post.data.tags.join(',')}
+              >
+                <PostCard
+                  post={post}
+                  variant="compact"
+                  headingTag="h4"
+                  excerptLength={160}
+                  maxTags={5}
+                  linkTags={false}
+                  cardClass="tag-post-item"
+                  titleClass="tag-post-title"
+                  excerptClass="tag-post-excerpt"
+                />
+              </div>
+            ))}
           </div>
 
           <nav id="tag-pagination" class="pagination" aria-label="文章分页" hidden>
