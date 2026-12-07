@@ -3,6 +3,8 @@ import type { SpaPageId } from './events';
 export interface SpaHeroMeta {
 	text: string;
 	subtitle: string;
+	eyebrow?: string;
+	variant?: 'home' | 'compact';
 	compact: boolean;
 	interactive: boolean;
 	backgroundImage: string;

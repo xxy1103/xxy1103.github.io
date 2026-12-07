@@ -328,7 +328,9 @@ header.site-header .internal-links a.active {
 		padding: 0 1em;
 		z-index: 100;
 		box-sizing: border-box;
-		background: var(--md-surface-container-low);
+		background: color-mix(in srgb, var(--md-surface-container-low) 90%, transparent);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
 		border-bottom: 1px solid var(--md-outline-variant);
 		box-shadow: 0 2px 10px rgba(var(--shadow-color), 0.05);
 		transition:

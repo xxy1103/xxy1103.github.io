@@ -14,7 +14,7 @@ body[data-page-id='about'] .about-container {
 	border: 1px solid var(--md-outline-variant);
 	box-shadow: 0 2px 12px rgba(var(--shadow-color), 0.04);
 	padding: 2.25rem 2rem;
-	margin-top: calc(var(--hero-overlap) * -1);
+	margin-top: 0;
 }
 
 body[data-page-id='about'] .section-header {

@@ -9,7 +9,7 @@
 	--anchor-gap: 16px;
 	--layout-card-width: clamp(960px, 68vw, 1180px);
 	--layout-post-width: 1180px;
-	--layout-toc-width: 230px;
+	--layout-toc-width: 268px;
 	--layout-post-gap: 36px;
 	--hero-overlap: 88px;
 	--accent: #2337ff;
@@ -295,7 +295,7 @@ html[data-theme-transition="true"]::view-transition-new(root) {
 
 html {
 	height: 100%;
-	background-color: var(--color-bg);
+	background-color: var(--md-surface);
 	max-width: 100%;
 	overflow-x: hidden;
 }
@@ -306,11 +306,10 @@ body {
 	padding: 0;
 	height: 100%;
 	text-align: left;
-	background: linear-gradient(var(--gray-gradient)) no-repeat;
-	background-size: 100% 600px;
+	background: var(--md-surface);
 	word-wrap: break-word;
 	overflow-wrap: break-word;
-	color: rgb(var(--gray-dark));
+	color: var(--md-on-surface);
 	font-size: 16px;
 	line-height: 1.75;
 	-webkit-font-smoothing: antialiased;
@@ -332,10 +331,18 @@ body {
 	scroll-behavior: smooth;
 	-webkit-overflow-scrolling: touch;
 	overscroll-behavior-y: contain;
-	/* Ensure content goes under header */
+	box-sizing: border-box;
+	padding-top: calc(var(--header-height) + 20px);
+	background: var(--md-surface);
 	position: relative;
 	z-index: 1;
 	scroll-padding-top: calc(var(--header-height) + var(--anchor-gap));
+}
+
+@media (min-width: 1200px) {
+	#main-content {
+		padding-top: 28px;
+	}
 }
 
 .prose :is(h1, h2, h3, h4, h5, h6)[id] {
@@ -1466,15 +1473,17 @@ hr {
 	box-sizing: border-box;
 }
 
-@media (max-width: 720px) {
-	.content-card {
-		padding: 0;
+@media (min-width: 1200px) and (max-width: 1460px) {
+	body:not([data-page-id='post']) .content-card {
+		width: min(calc(100% - 120px), var(--layout-card-width));
+		margin-left: max(112px, calc((100% - var(--layout-card-width)) / 2));
+		margin-right: auto;
 	}
 }
 
-@media (min-width: 721px) {
-	.content-card-floating {
-		margin-top: clamp(-120px, -9vw, -72px);
+@media (max-width: 720px) {
+	.content-card {
+		padding: 0;
 	}
 }
 
@@ -1483,7 +1492,7 @@ hr {
 	z-index: 1;
 	display: flow-root;
 	min-height: 50vh;
-	background-color: var(--color-bg);
+	background-color: var(--md-surface);
 }
 
 .archive-card {
@@ -1494,7 +1503,7 @@ hr {
 		0 8px 24px rgba(0, 0, 0, 0.12),
 		0 0 0 1px var(--color-border-subtle);
 	padding: 2em;
-	margin-top: calc(var(--hero-overlap) * -1);
+	margin-top: 0;
 }
 
 .archive-card-min-height {
@@ -1691,27 +1700,31 @@ header.site-header {
 	mix-blend-mode: normal;
 }
 
-/* ---- Hero 区域过渡 — Emphasized Standard ---- */
+/* ---- Hero 区域过渡 — M3 Expressive Card Morph & Crossfade ---- */
 ::view-transition-group(hero) {
-	animation-duration: 0.5s;
+	animation-duration: 0.42s;
 	animation-timing-function: cubic-bezier(0.2, 0.0, 0.0, 1.0);
-	z-index: 1;
+	z-index: 5;
 	overflow: hidden;
 }
 
-::view-transition-old(hero),
-::view-transition-new(hero) {
-	animation: none;
+::view-transition-old(hero) {
+	animation: md3FadeOut 0.2s cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
 	mix-blend-mode: normal;
-	object-fit: none;
-	object-position: center;
+	height: 100%;
+	width: 100%;
+}
+
+::view-transition-new(hero) {
+	animation: md3FadeIn 0.32s cubic-bezier(0.05, 0.7, 0.1, 1.0) both;
+	mix-blend-mode: normal;
 	height: 100%;
 	width: 100%;
 }
 
 /* ---- 内容区域组过渡 — Emphasized Standard ---- */
 ::view-transition-group(page-content) {
-	animation-duration: 0.5s;
+	animation-duration: 0.44s;
 	animation-timing-function: cubic-bezier(0.2, 0.0, 0.0, 1.0);
 	z-index: 10;
 }
@@ -1750,7 +1763,7 @@ header.site-header {
 
 .spa-skeleton {
 	width: min(var(--layout-card-width), 100%);
-	margin: calc(var(--hero-overlap) * -1) auto 3rem;
+	margin: 0 auto 3rem;
 	padding: 0 1em;
 	box-sizing: border-box;
 	position: relative;
@@ -1841,15 +1854,6 @@ header.site-header {
 
 	::view-transition-new(page-content) {
 		animation: md3MobileSlideIn 0.28s cubic-bezier(0.05, 0.7, 0.1, 1.0) both;
-	}
-
-	::view-transition-old(hero),
-	::view-transition-new(hero) {
-		object-fit: cover;
-	}
-
-	::view-transition-old(hero) {
-		animation: md3FadeOut 0.28s ease forwards;
 	}
 }
 

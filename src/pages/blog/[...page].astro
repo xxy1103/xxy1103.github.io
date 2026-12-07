@@ -164,13 +164,13 @@ function getSpectrumToneClass(index: number) {
   canonical={canonicalURL}
   prevURL={prevURL}
   nextURL={nextURL}
-  transparentHeader={true}
+  transparentHeader={false}
   pageId="blog-list"
   hero={{
     text: blogHero.text,
     subtitle: blogHero.subtitle,
-    backgroundImage: blogHero.backgroundImage,
-    compact: true,
+    eyebrow: `Articles · 共 ${page.total} 篇`,
+    variant: 'compact',
   }}
 >
 

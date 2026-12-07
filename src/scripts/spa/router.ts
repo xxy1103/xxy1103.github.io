@@ -121,7 +121,7 @@ export function setupSpaRouter(cache: SpaPageCache): void {
 	let currentRouteKey = toRouteKey(currentUrl);
 
 	const runViewTransition = (
-		updateDom: () => void,
+		updateDom: (usingViewTransition: boolean) => void,
 	): { updateDone: Promise<void>; finished: Promise<void> } => {
 		if (activeTransition) {
 			try {
@@ -139,14 +139,14 @@ export function setupSpaRouter(cache: SpaPageCache): void {
 			!document.documentElement.hasAttribute('data-theme-transition');
 
 		if (!canUseViewTransition) {
-			updateDom();
+			updateDom(false);
 			return {
 				updateDone: Promise.resolve(),
 				finished: Promise.resolve(),
 			};
 		}
 
-		const vt = vtDoc.startViewTransition!(updateDom);
+		const vt = vtDoc.startViewTransition!(() => updateDom(true));
 		activeTransition = vt;
 		const finished = vt.finished
 			.catch(() => undefined)
@@ -239,6 +239,7 @@ export function setupSpaRouter(cache: SpaPageCache): void {
 						text: previewTitle,
 						compact: previewKind !== 'home',
 						interactive: previewKind === 'home',
+						hidden: previewKind === 'post',
 					});
 					renderRouteSkeleton(appView, previewKind);
 				});
@@ -263,7 +264,7 @@ export function setupSpaRouter(cache: SpaPageCache): void {
 			await Promise.all(assetPromises);
 			if (navId !== activeNavigationId) return;
 
-			const { updateDone } = runViewTransition(() => {
+			const { updateDone } = runViewTransition((usingViewTransition) => {
 				dispatchSpaEvent('spa:before-swap', {
 					from: fromUrl,
 					to: targetUrl,
@@ -282,7 +283,7 @@ export function setupSpaRouter(cache: SpaPageCache): void {
 				header?.classList.toggle('transparent', payload.transparentHeader);
 
 				syncHeadMetadata(payload);
-				heroController.applyHeroState(payload.hero, payload.heroMetaHtml);
+				heroController.applyHeroState(payload.hero, payload.heroMetaHtml, usingViewTransition);
 
 				dispatchSpaEvent('spa:after-swap', {
 					from: fromUrl,

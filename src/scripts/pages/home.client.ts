@@ -1,5 +1,3 @@
-import { setupParallax } from './parallax';
-
 let cleanupHomeCountUp: (() => void) | null = null;
 
 function setupCountUp() {
@@ -70,12 +68,6 @@ function setupCountUp() {
 }
 
 export function initHomePage() {
-	setupParallax({
-		desktopRise: 100,
-		coarsePointerRise: 48,
-		startAtHeroBottom: true,
-		revealTarget: true,
-	});
 	setupCountUp();
 }
 

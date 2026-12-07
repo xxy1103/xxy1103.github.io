@@ -5,6 +5,7 @@ interface ActiveHeadingOptions {
 	scroller: HTMLElement;
 	tocContainer: HTMLElement | null;
 	getActivationOffset: () => number;
+	onActiveChange?: (id: string, activeLink: HTMLAnchorElement | null) => void;
 }
 
 export interface ActiveHeadingTracker {
@@ -39,6 +40,7 @@ export function createActiveHeadingTracker({
 	scroller,
 	tocContainer,
 	getActivationOffset,
+	onActiveChange,
 }: ActiveHeadingOptions): ActiveHeadingTracker {
 	let activeId = '';
 	let activeLink: HTMLAnchorElement | null = null;
@@ -85,6 +87,7 @@ export function createActiveHeadingTracker({
 		for (const item of nextExpanded) item.classList.add('expanded');
 		expandedItems = nextExpanded;
 		ensureLinkVisible();
+		onActiveChange?.(id, activeLink);
 	};
 
 	const updateActive = () => {
