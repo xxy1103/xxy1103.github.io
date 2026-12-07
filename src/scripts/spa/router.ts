@@ -86,6 +86,35 @@ export function shouldInterceptClick(
 	return true;
 }
 
+export type SpaNavTransitionType =
+	| 'fade-through'
+	| 'drill-in'
+	| 'drill-out'
+	| 'page-next'
+	| 'page-prev';
+
+function extractBlogPageNumber(pathname: string): number {
+	const match = pathname.replace(/\/+$/, '').match(/^\/blog\/page\/(\d+)$/);
+	return match ? Number.parseInt(match[1], 10) : 1;
+}
+
+export function classifyNavTransition(fromUrl: URL, toUrl: URL): SpaNavTransitionType {
+	const fromKind = inferRouteKind(fromUrl.pathname);
+	const toKind = inferRouteKind(toUrl.pathname);
+
+	if (fromKind === 'blog-list' && toKind === 'blog-list') {
+		const fromPage = extractBlogPageNumber(fromUrl.pathname);
+		const toPage = extractBlogPageNumber(toUrl.pathname);
+		if (toPage > fromPage) return 'page-next';
+		if (toPage < fromPage) return 'page-prev';
+		return 'fade-through';
+	}
+
+	if (fromKind !== 'post' && toKind === 'post') return 'drill-in';
+	if (fromKind === 'post' && toKind !== 'post') return 'drill-out';
+	return 'fade-through';
+}
+
 function prefersReducedMotion(): boolean {
 	return (
 		typeof window.matchMedia === 'function' &&
@@ -121,6 +150,7 @@ export function setupSpaRouter(cache: SpaPageCache): void {
 	let currentRouteKey = toRouteKey(currentUrl);
 
 	const runViewTransition = (
+		transitionType: SpaNavTransitionType,
 		updateDom: (usingViewTransition: boolean) => void,
 	): { updateDone: Promise<void>; finished: Promise<void> } => {
 		if (activeTransition) {
@@ -139,6 +169,7 @@ export function setupSpaRouter(cache: SpaPageCache): void {
 			!document.documentElement.hasAttribute('data-theme-transition');
 
 		if (!canUseViewTransition) {
+			delete document.documentElement.dataset.navTransition;
 			updateDom(false);
 			return {
 				updateDone: Promise.resolve(),
@@ -146,12 +177,16 @@ export function setupSpaRouter(cache: SpaPageCache): void {
 			};
 		}
 
+		document.documentElement.dataset.navTransition = transitionType;
 		const vt = vtDoc.startViewTransition!(() => updateDom(true));
 		activeTransition = vt;
 		const finished = vt.finished
 			.catch(() => undefined)
 			.finally(() => {
-				if (activeTransition === vt) activeTransition = null;
+				if (activeTransition === vt) {
+					activeTransition = null;
+					delete document.documentElement.dataset.navTransition;
+				}
 			});
 		const updateDone = vt.updateCallbackDone.catch(() => undefined);
 		return { updateDone, finished };
@@ -185,6 +220,7 @@ export function setupSpaRouter(cache: SpaPageCache): void {
 		const { signal } = activeAbort;
 
 		const fromUrl = new URL(currentUrl.href);
+		const transitionType = classifyNavTransition(fromUrl, targetUrl);
 		const previewKind: SpaRouteKind =
 			(options.sourceElement?.dataset.spaKind as SpaRouteKind | undefined) ??
 			inferRouteKind(targetUrl.pathname);
@@ -230,7 +266,7 @@ export function setupSpaRouter(cache: SpaPageCache): void {
 			let payload: ParsedPagePayload | null;
 			if (!raceOutcome.settled) {
 				// Slow network fallback: transition smoothly into M3 skeleton while download finishes
-				const { updateDone } = runViewTransition(() => {
+				const { updateDone } = runViewTransition(transitionType, () => {
 					if (options.navigationType !== 'traverse') {
 						const mainContent = document.getElementById('main-content');
 						mainContent?.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -264,7 +300,7 @@ export function setupSpaRouter(cache: SpaPageCache): void {
 			await Promise.all(assetPromises);
 			if (navId !== activeNavigationId) return;
 
-			const { updateDone } = runViewTransition((usingViewTransition) => {
+			const { updateDone } = runViewTransition(transitionType, (usingViewTransition) => {
 				dispatchSpaEvent('spa:before-swap', {
 					from: fromUrl,
 					to: targetUrl,

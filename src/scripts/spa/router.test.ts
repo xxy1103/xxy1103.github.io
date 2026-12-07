@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type AnchorLike, type ClickEventLike, shouldInterceptClick } from './router';
+import { type AnchorLike, type ClickEventLike, classifyNavTransition, shouldInterceptClick } from './router';
 import { inferRouteKind } from './skeleton';
 
 function makeEvent(overrides: Partial<ClickEventLike> = {}): ClickEventLike {
@@ -77,5 +77,31 @@ describe('inferRouteKind', () => {
 		expect(inferRouteKind('/blog/vllm-pcp/')).toBe('post');
 		expect(inferRouteKind('/tags/')).toBe('tags-index');
 		expect(inferRouteKind('/tags/gpu/')).toBe('tag-detail');
+	});
+});
+
+describe('classifyNavTransition', () => {
+	const u = (path: string) => new URL(`https://blog.example.com${path}`);
+
+	it('uses fade-through for top-level navigation and post-to-post links', () => {
+		expect(classifyNavTransition(u('/'), u('/blog/'))).toBe('fade-through');
+		expect(classifyNavTransition(u('/blog/'), u('/tags/'))).toBe('fade-through');
+		expect(classifyNavTransition(u('/tags/'), u('/about/'))).toBe('fade-through');
+		expect(classifyNavTransition(u('/blog/post-a/'), u('/blog/post-b/'))).toBe('fade-through');
+	});
+
+	it('uses drill-in when entering a post and drill-out when leaving a post', () => {
+		expect(classifyNavTransition(u('/'), u('/blog/my-post/'))).toBe('drill-in');
+		expect(classifyNavTransition(u('/blog/'), u('/blog/my-post/'))).toBe('drill-in');
+		expect(classifyNavTransition(u('/tags/llm/'), u('/blog/my-post/'))).toBe('drill-in');
+		expect(classifyNavTransition(u('/blog/my-post/'), u('/blog/'))).toBe('drill-out');
+		expect(classifyNavTransition(u('/blog/my-post/'), u('/'))).toBe('drill-out');
+	});
+
+	it('uses directional shared-axis transitions for blog pagination', () => {
+		expect(classifyNavTransition(u('/blog/'), u('/blog/page/2/'))).toBe('page-next');
+		expect(classifyNavTransition(u('/blog/page/2/'), u('/blog/page/3/'))).toBe('page-next');
+		expect(classifyNavTransition(u('/blog/page/3/'), u('/blog/page/2/'))).toBe('page-prev');
+		expect(classifyNavTransition(u('/blog/page/2/'), u('/blog/'))).toBe('page-prev');
 	});
 });

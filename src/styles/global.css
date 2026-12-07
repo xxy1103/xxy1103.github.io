@@ -1603,7 +1603,7 @@ hr {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   SPA View Transitions (exact original M3 choreography) & Skeletons
+   SPA View Transitions (Anti-Dizzy M3 Motion System) & Skeletons
    ═══════════════════════════════════════════════════════════ */
 
 header.site-header {
@@ -1618,40 +1618,29 @@ header.site-header {
 	view-transition-name: hero;
 }
 
-.content-card,
-.spa-skeleton {
+#app-view {
 	view-transition-name: page-content;
 }
 
-/* 页面退出动画 — Emphasized Accelerate: 缓慢拾起，迅速消失 */
-@keyframes md3SlideOut {
-	from {
-		opacity: 1;
-		transform: translateY(0) scale(1);
-	}
-	30% {
-		opacity: 1;
-		transform: translateY(-2px) scale(1.005);
-	}
-	to {
-		opacity: 0;
-		transform: translateY(-30px) scale(0.97);
-	}
+/* Entering/leaving posts changes #app-hero visibility; transition #main-content as one calm stage to avoid vertical box-flight */
+html[data-nav-transition='drill-in'] #app-hero,
+html[data-nav-transition='drill-in'] #app-view,
+html[data-nav-transition='drill-out'] #app-hero,
+html[data-nav-transition='drill-out'] #app-view {
+	view-transition-name: none;
 }
 
-/* 页面进入动画 — Emphasized Decelerate: 迅速到达，优雅着陆 */
-@keyframes md3SlideIn {
-	from {
-		opacity: 0;
-		transform: translateY(40px) scale(0.97);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0) scale(1);
-	}
+html[data-nav-transition='drill-in'] #main-content,
+html[data-nav-transition='drill-out'] #main-content {
+	view-transition-name: page-stage;
 }
 
-/* 交叉淡入 — 用于 Hero 等共享元素 */
+/* Keep root surface completely static during route transitions */
+html[data-nav-transition]::view-transition-old(root),
+html[data-nav-transition]::view-transition-new(root) {
+	animation: none;
+}
+
 @keyframes md3FadeIn {
 	from { opacity: 0; }
 	to   { opacity: 1; }
@@ -1662,13 +1651,103 @@ header.site-header {
 	to   { opacity: 0; }
 }
 
-/* ---- 主要内容区域过渡 ---- */
-::view-transition-old(page-content) {
-	animation: md3SlideOut 0.25s cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
+@keyframes md3FadeThroughIn {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
 }
 
-::view-transition-new(page-content) {
-	animation: md3SlideIn 0.4s cubic-bezier(0.05, 0.7, 0.1, 1.0) both;
+@keyframes md3DrillInOut {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+}
+
+@keyframes md3DrillInEnter {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes md3DrillOutExit {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@keyframes md3DrillOutEnter {
+	from {
+		opacity: 0;
+		transform: translateY(-10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes md3AxisNextOut {
+	from {
+		opacity: 1;
+		transform: translateX(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateX(-10px);
+	}
+}
+
+@keyframes md3AxisNextIn {
+	from {
+		opacity: 0;
+		transform: translateX(14px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes md3AxisPrevOut {
+	from {
+		opacity: 1;
+		transform: translateX(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateX(10px);
+	}
+}
+
+@keyframes md3AxisPrevIn {
+	from {
+		opacity: 0;
+		transform: translateX(-14px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
 }
 
 /* Header 保持不动，仅保留单层新快照避免半透明玻璃态双重叠加变实 */
@@ -1700,56 +1779,91 @@ header.site-header {
 	mix-blend-mode: normal;
 }
 
-/* ---- Hero 区域过渡 — M3 Expressive Card Morph & Crossfade ---- */
+/* ---- Hero 区域过渡 — M3 Sequential Fade Through ---- */
 ::view-transition-group(hero) {
-	animation-duration: 0.42s;
+	animation-duration: 280ms;
 	animation-timing-function: cubic-bezier(0.2, 0.0, 0.0, 1.0);
 	z-index: 5;
 	overflow: hidden;
 }
 
 ::view-transition-old(hero) {
-	animation: md3FadeOut 0.2s cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
+	animation: md3FadeOut 95ms cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
 	mix-blend-mode: normal;
+	object-fit: none;
+	object-position: top center;
 	height: 100%;
 	width: 100%;
 }
 
 ::view-transition-new(hero) {
-	animation: md3FadeIn 0.32s cubic-bezier(0.05, 0.7, 0.1, 1.0) both;
+	animation: md3FadeIn 200ms cubic-bezier(0.05, 0.7, 0.1, 1.0) 70ms both;
 	mix-blend-mode: normal;
+	object-fit: none;
+	object-position: top center;
 	height: 100%;
 	width: 100%;
 }
 
-/* ---- 内容区域组过渡 — Emphasized Standard ---- */
+/* ---- 主内容区（Fade Through 默认）---- */
 ::view-transition-group(page-content) {
-	animation-duration: 0.44s;
+	animation-duration: 280ms;
 	animation-timing-function: cubic-bezier(0.2, 0.0, 0.0, 1.0);
 	z-index: 10;
 }
 
-/* 移动端使用无缩放轻量渐变并平滑过渡 Hero 高度，避免触屏切页闪屏 */
-@keyframes md3MobileSlideOut {
-	from {
-		opacity: 1;
-		transform: translateY(0);
-	}
-	to {
-		opacity: 0;
-		transform: translateY(-16px);
-	}
+::view-transition-old(page-content) {
+	animation: md3FadeOut 95ms cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
+	mix-blend-mode: normal;
 }
 
-@keyframes md3MobileSlideIn {
-	from {
-		opacity: 0;
-		transform: translateY(20px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
+::view-transition-new(page-content) {
+	animation: md3FadeThroughIn 210ms cubic-bezier(0.05, 0.7, 0.1, 1.0) 75ms both;
+	mix-blend-mode: normal;
+}
+
+/* ---- 分页横向 Shared Axis X ---- */
+html[data-nav-transition='page-next']::view-transition-old(page-content) {
+	animation: md3AxisNextOut 95ms cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
+}
+
+html[data-nav-transition='page-next']::view-transition-new(page-content) {
+	animation: md3AxisNextIn 210ms cubic-bezier(0.05, 0.7, 0.1, 1.0) 70ms both;
+}
+
+html[data-nav-transition='page-prev']::view-transition-old(page-content) {
+	animation: md3AxisPrevOut 95ms cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
+}
+
+html[data-nav-transition='page-prev']::view-transition-new(page-content) {
+	animation: md3AxisPrevIn 210ms cubic-bezier(0.05, 0.7, 0.1, 1.0) 70ms both;
+}
+
+/* ---- 进出文章页 Shared Axis Y（整舞台同步，零框体飞跃）---- */
+::view-transition-group(page-stage) {
+	animation: none;
+	z-index: 10;
+}
+
+::view-transition-old(page-stage),
+::view-transition-new(page-stage) {
+	mix-blend-mode: normal;
+}
+
+html[data-nav-transition='drill-in']::view-transition-old(page-stage) {
+	animation: md3DrillInOut 100ms cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
+}
+
+html[data-nav-transition='drill-in']::view-transition-new(page-stage) {
+	animation: md3DrillInEnter 215ms cubic-bezier(0.05, 0.7, 0.1, 1.0) 70ms both;
+}
+
+html[data-nav-transition='drill-out']::view-transition-old(page-stage) {
+	animation: md3DrillOutExit 100ms cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
+}
+
+html[data-nav-transition='drill-out']::view-transition-new(page-stage) {
+	animation: md3DrillOutEnter 215ms cubic-bezier(0.05, 0.7, 0.1, 1.0) 70ms both;
 }
 
 @keyframes spaSkeletonPulse {
@@ -1845,16 +1959,6 @@ header.site-header {
 	height: 140px;
 	border-radius: 20px;
 	margin: 1.5rem 0;
-}
-
-@media (max-width: 900px) {
-	::view-transition-old(page-content) {
-		animation: md3MobileSlideOut 0.18s cubic-bezier(0.3, 0.0, 0.8, 0.15) both;
-	}
-
-	::view-transition-new(page-content) {
-		animation: md3MobileSlideIn 0.28s cubic-bezier(0.05, 0.7, 0.1, 1.0) both;
-	}
 }
 
 @media (max-width: 720px) {
