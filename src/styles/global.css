@@ -1367,21 +1367,11 @@ hr {
 		-webkit-tap-highlight-color: transparent;
 	}
 
-	.hover-scale:hover,
-	.tag-link:hover,
-	.home-tag-link:hover,
-	.blog-tag-link:hover,
-	.blog-link:hover,
-	.post-item:hover,
-	.home-post-item:hover,
-	.blog-post-item:hover,
-	.tag-post-item:hover,
-	.page-btn:hover,
-	.back-link:hover,
-	.social-link:hover,
-	.meta-item:hover,
-	.tag-meta-item:hover,
-	.tag:hover {
+	.m3-post-card:hover,
+	.m3-btn:hover,
+	.m3-icon-btn:hover,
+	.m3-tag-chip:hover,
+	.page-btn:hover {
 		transform: none !important;
 		box-shadow: none !important;
 		filter: none !important;
