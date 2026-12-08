@@ -206,9 +206,10 @@
 	cursor: pointer;
 	flex-shrink: 0;
 	transition:
-		background-color 0.18s cubic-bezier(0.2, 0, 0, 1),
-		color 0.18s cubic-bezier(0.2, 0, 0, 1),
-		transform 0.14s ease;
+		background-color var(--md-motion-effects-fast),
+		color var(--md-motion-effects-fast),
+		border-radius var(--md-motion-spatial-fast),
+		transform var(--md-motion-spatial-fast);
 }
 
 #search-modal .search-close {
@@ -224,9 +225,10 @@
 	cursor: pointer;
 	flex-shrink: 0;
 	transition:
-		background-color 0.18s cubic-bezier(0.2, 0, 0, 1),
-		color 0.18s cubic-bezier(0.2, 0, 0, 1),
-		transform 0.14s ease;
+		background-color var(--md-motion-effects-fast),
+		color var(--md-motion-effects-fast),
+		border-radius var(--md-motion-spatial-fast),
+		transform var(--md-motion-spatial-fast);
 }
 
 #search-modal .search-clear[hidden] {
@@ -241,7 +243,8 @@
 
 #search-modal .search-clear:active,
 #search-modal .search-close:active {
-	transform: scale(0.93);
+	transform: scale(0.92);
+	border-radius: 10px;
 }
 
 /* Scrollable Results Area */
@@ -357,10 +360,11 @@
 	line-height: 1.35;
 	cursor: pointer;
 	transition:
-		background-color 0.18s cubic-bezier(0.2, 0, 0, 1),
-		color 0.18s cubic-bezier(0.2, 0, 0, 1),
-		border-color 0.18s ease,
-		transform 0.16s ease;
+		background-color var(--md-motion-effects-fast),
+		color var(--md-motion-effects-fast),
+		border-color var(--md-motion-effects-fast),
+		border-radius var(--md-motion-spatial-fast),
+		transform var(--md-motion-spatial-fast);
 }
 
 #search-modal .search-quick-chip:hover {
@@ -368,6 +372,11 @@
 	color: var(--md-on-primary-container);
 	border-color: transparent;
 	transform: translateY(-1px);
+}
+
+#search-modal .search-quick-chip:active {
+	transform: scale(0.95);
+	border-radius: 10px;
 }
 
 #search-modal .search-spinner {
@@ -385,26 +394,6 @@
 	}
 }
 
-#search-modal .search-retry {
-	border: none;
-	border-radius: 999px;
-	padding: 0.52em 1.25em;
-	color: var(--md-on-primary);
-	background: var(--md-primary);
-	cursor: pointer;
-	font: inherit;
-	font-size: 0.85rem;
-	font-weight: 600;
-	transition: transform 0.16s ease, opacity 0.16s ease;
-}
-
-#search-modal .search-retry:hover,
-#search-modal .search-retry:focus-visible {
-	opacity: 0.92;
-	transform: translateY(-1px);
-	outline: none;
-}
-
 /* M3 Expressive Segmented List Result Items */
 #search-modal .search-result-item {
 	display: flex;
@@ -418,11 +407,11 @@
 	text-decoration: none;
 	color: var(--md-on-surface);
 	transition:
-		border-radius 420ms linear(0, 0.258 6%, 0.72 16%, 1.06 28%, 1.135 37%, 1.045 50%, 0.985 65%, 1.006 82%, 1),
-		transform 260ms linear(0, 0.366 8%, 0.854 20%, 1.095 34%, 1.072 48%, 0.99 66%, 1.005 84%, 1),
-		background-color 180ms cubic-bezier(0.2, 0, 0, 1),
-		border-color 180ms cubic-bezier(0.2, 0, 0, 1),
-		color 180ms cubic-bezier(0.2, 0, 0, 1);
+		border-radius var(--md-motion-spatial-default),
+		transform var(--md-motion-spatial-fast),
+		background-color var(--md-motion-effects-fast),
+		border-color var(--md-motion-effects-fast),
+		color var(--md-motion-effects-fast);
 }
 
 #search-modal .search-result-item + .search-result-item {
@@ -509,8 +498,8 @@
 	opacity: 0;
 	transform: translateX(-4px) scale(0.88);
 	transition:
-		opacity 160ms cubic-bezier(0.2, 0, 0, 1),
-		transform 260ms linear(0, 0.366 8%, 0.854 20%, 1.095 34%, 1.072 48%, 0.99 66%, 1.005 84%, 1);
+		opacity var(--md-motion-effects-fast),
+		transform var(--md-motion-spatial-fast);
 }
 
 #search-modal .search-result-item:hover .search-result-enter,

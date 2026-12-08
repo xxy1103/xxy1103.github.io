@@ -42,7 +42,7 @@ const tagsHero = heroConfig.tags;
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
-              <button id="clear-search" class="clear-btn" aria-label="清除搜索">
+              <button id="clear-search" class="m3-icon-btn m3-icon-btn--sm clear-btn" aria-label="清除搜索">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18"></line>
                   <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -58,7 +58,7 @@ const tagsHero = heroConfig.tags;
               <span class="tags-count-badge">共 {sortedTags.length} 个标签</span>
             </div>
             {sortedTags.length > 12 && (
-              <button id="toggle-tags-expand" type="button" class="tags-expand-btn" aria-expanded="false">
+              <button id="toggle-tags-expand" type="button" class="m3-btn m3-btn--text m3-btn--sm tags-expand-btn" aria-expanded="false">
                 展开全部 {sortedTags.length} 个标签 ▾
               </button>
             )}

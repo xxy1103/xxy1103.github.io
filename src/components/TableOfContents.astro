@@ -56,19 +56,15 @@ const firstChapterTitle = tocTree[0]?.heading.text ?? '';
 					<path d="M 48.0 2.0 C 49.9 2.0 52.0 3.8 53.6 5.3 C 55.3 6.8 56.2 10.3 58.0 10.8 C 59.8 11.3 62.3 8.7 64.5 8.2 C 66.6 7.8 69.4 7.2 71.0 8.2 C 72.6 9.1 73.5 11.7 74.2 13.8 C 74.9 15.9 73.9 19.5 75.2 20.8 C 76.5 22.1 80.1 21.1 82.2 21.8 C 84.3 22.5 86.9 23.4 87.8 25.0 C 88.8 26.6 88.2 29.4 87.8 31.5 C 87.3 33.7 84.7 36.2 85.2 38.0 C 85.7 39.8 89.2 40.7 90.7 42.4 C 92.2 44.0 94.0 46.1 94.0 48.0 C 94.0 49.9 92.2 52.0 90.7 53.6 C 89.2 55.3 85.7 56.2 85.2 58.0 C 84.7 59.8 87.3 62.3 87.8 64.5 C 88.2 66.6 88.8 69.4 87.8 71.0 C 86.9 72.6 84.3 73.5 82.2 74.2 C 80.1 74.9 76.5 73.9 75.2 75.2 C 73.9 76.5 74.9 80.1 74.2 82.2 C 73.5 84.3 72.6 86.9 71.0 87.8 C 69.4 88.8 66.6 88.2 64.5 87.8 C 62.3 87.3 59.8 84.7 58.0 85.2 C 56.2 85.7 55.3 89.2 53.6 90.7 C 52.0 92.2 49.9 94.0 48.0 94.0 C 46.1 94.0 44.0 92.2 42.4 90.7 C 40.7 89.2 39.8 85.7 38.0 85.2 C 36.2 84.7 33.7 87.3 31.5 87.8 C 29.4 88.2 26.6 88.8 25.0 87.8 C 23.4 86.9 22.5 84.3 21.8 82.2 C 21.1 80.1 22.1 76.5 20.8 75.2 C 19.5 73.9 15.9 74.9 13.8 74.2 C 11.7 73.5 9.1 72.6 8.2 71.0 C 7.2 69.4 7.8 66.6 8.2 64.5 C 8.7 62.3 11.3 59.8 10.8 58.0 C 10.3 56.2 6.8 55.3 5.3 53.6 C 3.8 52.0 2.0 49.9 2.0 48.0 C 2.0 46.1 3.8 44.0 5.3 42.4 C 6.8 40.7 10.3 39.8 10.8 38.0 C 11.3 36.2 8.7 33.7 8.2 31.5 C 7.8 29.4 7.2 26.6 8.2 25.0 C 9.1 23.4 11.7 22.5 13.8 21.8 C 15.9 21.1 19.5 22.1 20.8 20.8 C 22.1 19.5 21.1 15.9 21.8 13.8 C 22.5 11.7 23.4 9.1 25.0 8.2 C 26.6 7.2 29.4 7.8 31.5 8.2 C 33.7 8.7 36.2 11.3 38.0 10.8 C 39.8 10.3 40.7 6.8 42.4 5.3 C 44.0 3.8 46.1 2.0 48.0 2.0 Z" fill="currentColor" />
 				</svg>
 				<div class="toc-ring-box">
-					<svg class="toc-ring-svg" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
-						<circle class="toc-ring-track" cx="24" cy="24" r="19" fill="none" stroke-width="4.5" />
-						<circle
+					<svg class="toc-ring-svg" width="52" height="52" viewBox="0 0 56 56" aria-hidden="true">
+						<circle class="toc-ring-track" cx="28" cy="28" r="22" fill="none" stroke-width="3.8" />
+						<path
 							id="toc-progress-ring"
 							class="toc-ring-fill"
-							cx="24"
-							cy="24"
-							r="19"
+							d=""
 							fill="none"
-							stroke-width="4.5"
+							stroke-width="3.8"
 							stroke-linecap="round"
-							stroke-dasharray="119.38"
-							stroke-dashoffset="119.38"
 						/>
 					</svg>
 					<span class="toc-ring-pct" id="toc-progress-pct">0%</span>
@@ -112,4 +108,83 @@ const firstChapterTitle = tocTree[0]?.heading.text ?? '';
 			</div>
 		</div>
 	</aside>
+
+	<div id="post-floating-dock" class="post-floating-dock" data-pagefind-ignore>
+		<div id="post-floating-scrim" class="post-floating-scrim" aria-hidden="true"></div>
+
+		<nav
+			id="post-floating-toc"
+			class="post-floating-toc"
+			aria-label="文章目录快速跳转"
+			aria-hidden="true"
+		>
+			<div class="post-floating-toc-header">
+				<span class="post-floating-toc-title">文章目录</span>
+				<span class="post-floating-toc-meta" id="floating-toc-meta">{totalChapters} 章节</span>
+			</div>
+			<ul class="post-floating-toc-list">
+				{tocTree.map((node, index) => (
+					<li>
+						<a
+							href={`#${node.heading.slug}`}
+							class="post-floating-toc-item"
+							data-floating-chapter-index={index}
+						>
+							<span class="post-floating-toc-num">{String(index + 1).padStart(2, '0')}</span>
+							<span class="post-floating-toc-text">{node.heading.text}</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+
+		<div class="post-floating-row">
+			<div class="post-floating-bar" role="toolbar" aria-label="文章快捷操作">
+				<button
+					type="button"
+					id="floating-toc-toggle"
+					class="post-floating-btn"
+					aria-expanded="false"
+					aria-controls="post-floating-toc"
+				>
+					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="4" y1="7" x2="20" y2="7"></line>
+						<line x1="4" y1="12" x2="15" y2="12"></line>
+						<line x1="4" y1="17" x2="18" y2="17"></line>
+					</svg>
+					<span>目录</span>
+					<span id="floating-toc-pct" class="post-floating-pct">0%</span>
+				</button>
+
+				<a href="/blog/" class="post-floating-btn" aria-label="返回文章列表">
+					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="19" y1="12" x2="5" y2="12"></line>
+						<polyline points="12 19 5 12 12 5"></polyline>
+					</svg>
+					<span>列表</span>
+				</a>
+
+				<button type="button" id="floating-copy-link" class="post-floating-btn" aria-label="复制文章链接">
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+						<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+					</svg>
+					<span class="floating-copy-label">复制</span>
+				</button>
+			</div>
+
+			<button
+				type="button"
+				id="floating-back-top"
+				class="post-floating-fab is-hidden"
+				aria-label="返回文章顶部"
+				title="返回顶部"
+			>
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<line x1="12" y1="19" x2="12" y2="5"></line>
+					<polyline points="5 12 12 5 19 12"></polyline>
+				</svg>
+			</button>
+		</div>
+	</div>
 )}
