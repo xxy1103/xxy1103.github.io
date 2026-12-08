@@ -11,7 +11,30 @@ export interface ArticleNavigationController {
 	destroy(): void;
 }
 
-const RING_CIRCUMFERENCE = 119.38;
+const WAVY_RING_CX = 28;
+const WAVY_RING_CY = 28;
+const WAVY_RING_RADIUS = 22;
+const WAVY_RING_WAVES = 10;
+const WAVY_RING_MAX_AMP = 2.1;
+
+function buildWavyRingPath(progress: number, phase: number, reducedMotion: boolean): string {
+	if (progress <= 0.005) return '';
+	const clamped = Math.min(1, Math.max(0, progress));
+	const endFade = clamped > 0.92 ? Math.max(0, (1 - clamped) / 0.08) : 1;
+	const startFade = clamped < 0.05 ? clamped / 0.05 : 1;
+	const amp = reducedMotion ? 0 : WAVY_RING_MAX_AMP * Math.min(endFade, startFade);
+	const sweep = clamped * Math.PI * 2;
+	const steps = Math.max(8, Math.ceil(clamped * 120));
+	let d = '';
+	for (let i = 0; i <= steps; i += 1) {
+		const angle = -Math.PI / 2 + (i / steps) * sweep;
+		const r = WAVY_RING_RADIUS + Math.sin(angle * WAVY_RING_WAVES - phase) * amp;
+		const x = WAVY_RING_CX + r * Math.cos(angle);
+		const y = WAVY_RING_CY + r * Math.sin(angle);
+		d += i === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
+	}
+	return d;
+}
 
 let cleanupCurrentController: (() => void) | null = null;
 
@@ -86,7 +109,7 @@ export function setupToc(): ArticleNavigationController | null {
 
 	const dockRoot = document.querySelector<HTMLElement>('.sticky-toc-dock');
 	const cornerWatermark = document.getElementById('toc-corner-watermark') as SVGSVGElement | null;
-	const progressRing = document.getElementById('toc-progress-ring') as SVGCircleElement | null;
+	const progressRing = document.getElementById('toc-progress-ring') as SVGPathElement | null;
 	const progressPctEl = document.getElementById('toc-progress-pct');
 	const chapterCounterEl = document.getElementById('toc-chapter-counter');
 	const readingStatusEl = document.getElementById('toc-reading-status');
@@ -94,6 +117,19 @@ export function setupToc(): ArticleNavigationController | null {
 	const backTopBtn = document.getElementById('toc-back-top') as HTMLButtonElement | null;
 	const copyLinkBtn = document.getElementById('toc-copy-link') as HTMLButtonElement | null;
 	const copyLabelEl = copyLinkBtn?.querySelector<HTMLElement>('.toc-copy-label') ?? null;
+
+	const floatingDock = document.getElementById('post-floating-dock');
+	const floatingScrim = document.getElementById('post-floating-scrim');
+	const floatingToc = document.getElementById('post-floating-toc');
+	const floatingTocToggle = document.getElementById('floating-toc-toggle') as HTMLButtonElement | null;
+	const floatingTocPct = document.getElementById('floating-toc-pct');
+	const floatingTocMeta = document.getElementById('floating-toc-meta');
+	const floatingCopyBtn = document.getElementById('floating-copy-link') as HTMLButtonElement | null;
+	const floatingCopyLabel = floatingCopyBtn?.querySelector<HTMLElement>('.floating-copy-label') ?? null;
+	const floatingBackTopBtn = document.getElementById('floating-back-top') as HTMLButtonElement | null;
+	const floatingChapterLinks = Array.from(
+		document.querySelectorAll<HTMLAnchorElement>('[data-floating-chapter-index]'),
+	);
 
 	const topItems = Array.from(tocRoot.children).filter(
 		(child): child is HTMLLIElement => child instanceof HTMLLIElement && child.classList.contains('toc-item'),
@@ -125,33 +161,116 @@ export function setupToc(): ArticleNavigationController | null {
 	let navigationSequence = 0;
 	let layoutFrame: number | null = null;
 	let progressFrame: number | null = null;
+	let waveDecayFrame: number | null = null;
 	let initialFrame: number | null = null;
 	let copyTimer: number | null = null;
+	let lastProgress = 0;
+	let lastScrollTop = scroller.scrollTop;
+	let scrollDownAccum = 0;
+	let scrollUpAccum = 0;
+	let wavePhase = 0;
+	let waveEnergy = 0;
+	let floatingCopyTimer: number | null = null;
 	let cleanedUp = false;
+
+	const setFloatingDrawerOpen = (open: boolean) => {
+		if (!floatingDock || !floatingToc || !floatingTocToggle) return;
+		floatingDock.classList.toggle('is-drawer-open', open);
+		floatingTocToggle.classList.toggle('is-active', open);
+		floatingTocToggle.setAttribute('aria-expanded', String(open));
+		floatingToc.setAttribute('aria-hidden', String(!open));
+		if (open) {
+			floatingDock.classList.remove('is-retracted');
+			const activeLink = floatingToc.querySelector<HTMLElement>('.post-floating-toc-item.is-active');
+			activeLink?.scrollIntoView({ block: 'nearest' });
+		}
+	};
+
+	const renderWavyRing = (progress: number, reducedMotion: boolean) => {
+		if (!progressRing) return;
+		progressRing.setAttribute('d', buildWavyRingPath(progress, wavePhase, reducedMotion));
+	};
+
+	const tickWaveDecay = () => {
+		waveDecayFrame = null;
+		if (cleanedUp || waveEnergy <= 0.015) {
+			waveEnergy = 0;
+			return;
+		}
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (reducedMotion) {
+			waveEnergy = 0;
+			return;
+		}
+		wavePhase += 0.11 * waveEnergy;
+		waveEnergy *= 0.91;
+		renderWavyRing(lastProgress, false);
+		waveDecayFrame = requestAnimationFrame(tickWaveDecay);
+	};
 
 	const updateProgressIndicator = () => {
 		progressFrame = null;
 		if (cleanedUp) return;
 
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const maxScroll = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
 		const progress = Math.min(1, Math.max(0, scroller.scrollTop / maxScroll));
+		const delta = Math.abs(progress - lastProgress);
+		lastProgress = progress;
 		const pct = Math.round(progress * 100);
 
-		if (progressRing) {
-			progressRing.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+		if (!reducedMotion && delta > 0.0004) {
+			wavePhase += Math.min(0.28, delta * 14);
+			waveEnergy = Math.min(1, waveEnergy + Math.min(0.6, delta * 18));
+			if (waveDecayFrame === null) {
+				waveDecayFrame = requestAnimationFrame(tickWaveDecay);
+			}
 		}
-		if (cornerWatermark && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+
+		renderWavyRing(progress, reducedMotion);
+		if (cornerWatermark && !reducedMotion) {
 			cornerWatermark.style.transform = `rotate(${(-progress * 90).toFixed(1)}deg)`;
 		}
 		if (progressPctEl) {
 			progressPctEl.textContent = `${pct}%`;
 		}
+		if (floatingTocPct) {
+			floatingTocPct.textContent = `${pct}%`;
+		}
+		if (floatingBackTopBtn) {
+			floatingBackTopBtn.classList.toggle('is-hidden', scroller.scrollTop < 220);
+		}
+		if (floatingDock && !floatingDock.classList.contains('is-drawer-open')) {
+			const currentTop = scroller.scrollTop;
+			const scrollDelta = currentTop - lastScrollTop;
+			lastScrollTop = currentTop;
+
+			if (currentTop < 160 || progress >= 0.96) {
+				scrollDownAccum = 0;
+				scrollUpAccum = 0;
+				floatingDock.classList.remove('is-retracted');
+			} else if (scrollDelta > 0) {
+				scrollDownAccum += scrollDelta;
+				scrollUpAccum = 0;
+				if (scrollDownAccum > 32) {
+					floatingDock.classList.add('is-retracted');
+				}
+			} else if (scrollDelta < 0) {
+				scrollUpAccum += -scrollDelta;
+				scrollDownAccum = 0;
+				if (scrollUpAccum > 14) {
+					floatingDock.classList.remove('is-retracted');
+				}
+			}
+		}
 		if (readingStatusEl && totalReadingMinutes > 0) {
 			if (progress >= 0.98) {
 				readingStatusEl.textContent = `已读完 · 全文 ${totalReadingMinutes} 分钟`;
+				if (floatingTocMeta) floatingTocMeta.textContent = `已读完 · ${topItems.length} 章节`;
 			} else {
 				const remainMinutes = Math.max(1, Math.round(totalReadingMinutes * (1 - progress)));
 				readingStatusEl.textContent = `阅读进度 · 剩余约 ${remainMinutes} 分钟`;
+				if (floatingTocMeta) floatingTocMeta.textContent = `剩余约 ${remainMinutes} 分钟 · ${topItems.length} 章节`;
 			}
 		}
 	};
@@ -175,6 +294,9 @@ export function setupToc(): ArticleNavigationController | null {
 		topItems.forEach((item, index) => {
 			item.classList.toggle('is-active-chapter', index === activeChapterIdx);
 			item.classList.toggle('passed', index < activeChapterIdx);
+		});
+		floatingChapterLinks.forEach((link, index) => {
+			link.classList.toggle('is-active', index === activeChapterIdx);
 		});
 
 		const activeItem = topItems[activeChapterIdx];
@@ -269,6 +391,47 @@ export function setupToc(): ArticleNavigationController | null {
 		}, 1500);
 	}, { signal });
 
+	floatingTocToggle?.addEventListener('click', () => {
+		const isOpen = floatingDock?.classList.contains('is-drawer-open') ?? false;
+		setFloatingDrawerOpen(!isOpen);
+	}, { signal });
+
+	floatingScrim?.addEventListener('click', () => {
+		setFloatingDrawerOpen(false);
+	}, { signal });
+
+	floatingToc?.addEventListener('click', (event) => {
+		const link = (event.target as Element).closest<HTMLAnchorElement>('.post-floating-toc-item');
+		if (!link) return;
+		const id = decodeHash(link.hash);
+		if (!id) return;
+		event.preventDefault();
+		setFloatingDrawerOpen(false);
+		if (location.hash !== link.hash) history.replaceState({ ...history.state }, '', link.hash);
+		navigateToId(id, preferredBehavior());
+	}, { signal });
+
+	floatingBackTopBtn?.addEventListener('click', () => {
+		setFloatingDrawerOpen(false);
+		controller.cancel();
+		scroller.scrollTo({ top: 0, behavior: preferredBehavior() });
+	}, { signal });
+
+	floatingCopyBtn?.addEventListener('click', async () => {
+		const copied = await copyCurrentUrl();
+		if (!copied || cleanedUp) return;
+
+		if (floatingCopyTimer !== null) window.clearTimeout(floatingCopyTimer);
+		floatingCopyBtn.classList.add('is-copied');
+		if (floatingCopyLabel) floatingCopyLabel.textContent = '已复制 ✓';
+		floatingCopyTimer = window.setTimeout(() => {
+			floatingCopyTimer = null;
+			if (cleanedUp) return;
+			floatingCopyBtn.classList.remove('is-copied');
+			if (floatingCopyLabel) floatingCopyLabel.textContent = '复制';
+		}, 1500);
+	}, { signal });
+
 	window.addEventListener('hashchange', () => {
 		const id = decodeHash(location.hash);
 		if (id) navigateToId(id, preferredBehavior());
@@ -281,6 +444,10 @@ export function setupToc(): ArticleNavigationController | null {
 	scroller.addEventListener('touchstart', cancelOnUserInput, { passive: true, signal });
 	scroller.addEventListener('pointerdown', cancelOnUserInput, { passive: true, signal });
 	window.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && floatingDock?.classList.contains('is-drawer-open')) {
+			setFloatingDrawerOpen(false);
+			return;
+		}
 		if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
 			controller.cancel();
 		}
@@ -323,8 +490,10 @@ export function setupToc(): ArticleNavigationController | null {
 		headerObserver?.disconnect();
 		if (layoutFrame !== null) cancelAnimationFrame(layoutFrame);
 		if (progressFrame !== null) cancelAnimationFrame(progressFrame);
+		if (waveDecayFrame !== null) cancelAnimationFrame(waveDecayFrame);
 		if (initialFrame !== null) cancelAnimationFrame(initialFrame);
 		if (copyTimer !== null) window.clearTimeout(copyTimer);
+		if (floatingCopyTimer !== null) window.clearTimeout(floatingCopyTimer);
 		navigator.destroy();
 		tracker.destroy();
 		if (cleanupCurrentController === cleanup) cleanupCurrentController = null;

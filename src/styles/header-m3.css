@@ -149,7 +149,9 @@ header.site-header .internal-links a.active {
 		font-size: 1.05rem;
 		font-weight: 800;
 		letter-spacing: -0.02em;
-		transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease;
+		transition:
+			transform var(--md-motion-spatial-fast),
+			box-shadow var(--md-motion-effects-fast);
 	}
 
 	header.site-header h2 a:hover .brand-monogram {
@@ -176,18 +178,19 @@ header.site-header .internal-links a.active {
 		cursor: pointer;
 		box-shadow: 0 4px 12px -4px rgba(var(--shadow-color), 0.2);
 		transition:
-			transform 0.2s cubic-bezier(0.2, 0, 0, 1),
-			border-radius 0.2s cubic-bezier(0.2, 0, 0, 1),
-			background-color 0.2s cubic-bezier(0.2, 0, 0, 1);
+			transform var(--md-motion-spatial-fast),
+			border-radius var(--md-motion-spatial-fast),
+			background-color var(--md-motion-effects-fast);
 	}
 
 	header.site-header .search-btn:hover {
-		border-radius: 14px;
-		transform: translateY(-1px);
+		border-radius: 13px;
+		transform: translateY(-1px) scale(1.04);
 	}
 
 	header.site-header .search-btn:active {
-		transform: scale(0.95);
+		transform: scale(0.92);
+		border-radius: 10px;
 	}
 
 	header.site-header .internal-links {

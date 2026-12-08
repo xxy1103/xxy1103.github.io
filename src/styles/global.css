@@ -27,6 +27,13 @@
 	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 	--ease-elastic: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 
+	/* Material Design 3 Expressive Motion Physics Tokens */
+	--md-motion-spatial-fast: 260ms linear(0, 0.366 8%, 0.854 20%, 1.095 34%, 1.072 48%, 0.99 66%, 1.005 84%, 1);
+	--md-motion-spatial-default: 420ms linear(0, 0.258 6%, 0.72 16%, 1.06 28%, 1.135 37%, 1.045 50%, 0.985 65%, 1.006 82%, 1);
+	--md-motion-spatial-slow: 640ms linear(0, 0.19 5%, 0.58 14%, 0.98 25%, 1.14 35%, 1.06 49%, 0.982 66%, 1.007 83%, 1);
+	--md-motion-effects-fast: 160ms cubic-bezier(0.2, 0, 0, 1);
+	--md-motion-effects-default: 240ms cubic-bezier(0.2, 0, 0, 1);
+
 	/* Theme Transition */
 	--theme-color-transition-duration: 320ms;
 	--theme-color-transition-ease: cubic-bezier(0.2, 0, 0, 1);
@@ -707,7 +714,11 @@ body.lightbox-open #main-content {
 	align-items: center;
 	justify-content: center;
 	cursor: pointer;
-	transition: background-color 0.18s ease, color 0.18s ease;
+	transition:
+		background-color var(--md-motion-effects-fast),
+		color var(--md-motion-effects-fast),
+		border-radius var(--md-motion-spatial-fast),
+		transform var(--md-motion-spatial-fast);
 }
 
 .lightbox-btn--text {
@@ -719,6 +730,11 @@ body.lightbox-open #main-content {
 .lightbox-btn:hover:not(:disabled) {
 	background: rgba(255, 255, 255, 0.14);
 	color: #ffffff;
+}
+
+.lightbox-btn:active:not(:disabled) {
+	transform: scale(0.92);
+	border-radius: 10px;
 }
 
 .lightbox-btn:disabled {
@@ -1022,10 +1038,11 @@ code {
 	cursor: pointer;
 	user-select: none;
 	transition:
-		background-color 220ms cubic-bezier(0.05, 0.7, 0.1, 1),
-		color 220ms cubic-bezier(0.05, 0.7, 0.1, 1),
-		border-color 220ms cubic-bezier(0.05, 0.7, 0.1, 1),
-		transform 140ms cubic-bezier(0.2, 0, 0, 1);
+		background-color var(--md-motion-effects-fast),
+		color var(--md-motion-effects-fast),
+		border-color var(--md-motion-effects-fast),
+		border-radius var(--md-motion-spatial-fast),
+		transform var(--md-motion-spatial-fast);
 }
 
 .code-copy-btn:hover {
@@ -1034,7 +1051,8 @@ code {
 }
 
 .code-copy-btn:active {
-	transform: scale(0.96);
+	transform: scale(0.94);
+	border-radius: 10px;
 }
 
 .code-copy-btn.copied,

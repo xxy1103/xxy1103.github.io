@@ -150,54 +150,13 @@
 	}
 }
 
-/* Home Action Pills */
+/* Home Action Pills (button visuals live in button-m3.css) */
 .m3-hero-actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.65rem;
 	margin-top: 0.45rem;
-}
-
-.m3-hero-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.45rem;
-	padding: 0.58rem 1.15rem;
-	border-radius: 999px;
-	font-size: 0.86rem;
-	font-weight: 600;
-	text-decoration: none;
-	transition:
-		transform 0.2s cubic-bezier(0.2, 0, 0, 1),
-		background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
-		box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.m3-hero-btn--filled {
-	background: var(--md-primary);
-	color: var(--md-on-primary);
-	box-shadow: 0 4px 12px -4px rgba(57, 73, 171, 0.38);
-}
-
-.m3-hero-btn--filled:hover {
-	color: var(--md-on-primary);
-	background: color-mix(in srgb, var(--md-primary) 90%, white);
-	transform: translateY(-1px);
-	box-shadow: 0 8px 18px -6px rgba(57, 73, 171, 0.45);
-}
-
-.m3-hero-btn--tonal {
-	background: color-mix(in srgb, var(--md-surface-container-low) 84%, transparent);
-	color: var(--md-on-surface);
-	border: 1px solid var(--md-outline-variant);
-}
-
-.m3-hero-btn--tonal:hover {
-	color: var(--md-on-surface);
-	background: var(--md-surface-container-low);
-	border-color: color-mix(in srgb, var(--md-primary) 32%, var(--md-outline-variant));
-	transform: translateY(-1px);
 }
 
 .hero-meta-slot {
@@ -300,11 +259,6 @@
 
 	.m3-hero-subtitle {
 		font-size: 0.86rem;
-	}
-
-	.m3-hero-btn {
-		padding: 0.5rem 1rem;
-		font-size: 0.82rem;
 	}
 }
 

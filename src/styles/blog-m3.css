@@ -195,66 +195,11 @@ body[data-page-id='blog-list'] .blog-posts-grid {
 	gap: 1rem;
 }
 
-/* M3 Pill Pagination */
+/* Unified pagination lives in button-m3.css; blog archive adds a top divider */
 body[data-page-id='blog-list'] .pagination {
-	display: flex;
-	justify-content: center;
-	align-items: center;
 	margin-top: 2rem;
 	padding-top: 1.5rem;
 	border-top: 1px solid var(--md-outline-variant);
-	gap: 0.5rem;
-}
-
-body[data-page-id='blog-list'] .page-numbers {
-	display: flex;
-	align-items: center;
-	gap: 0.4rem;
-}
-
-body[data-page-id='blog-list'] .page-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 38px;
-	height: 38px;
-	border-radius: 999px;
-	border: none;
-	background: var(--md-surface-container);
-	color: var(--md-on-surface);
-	text-decoration: none;
-	font-size: 0.88rem;
-	font-weight: 500;
-	transition:
-		background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
-		color 0.2s cubic-bezier(0.2, 0, 0, 1),
-		transform 0.16s cubic-bezier(0.2, 0, 0, 1);
-}
-
-body[data-page-id='blog-list'] .page-btn:hover:not(.disabled):not(.active) {
-	background: var(--md-surface-container-highest);
-}
-
-body[data-page-id='blog-list'] .page-btn:active:not(.disabled) {
-	transform: scale(0.94);
-}
-
-body[data-page-id='blog-list'] .page-btn.active {
-	background: var(--md-primary);
-	color: var(--md-on-primary);
-	font-weight: 600;
-}
-
-body[data-page-id='blog-list'] .page-btn.disabled {
-	opacity: 0.35;
-	cursor: not-allowed;
-	pointer-events: none;
-}
-
-body[data-page-id='blog-list'] .page-ellipsis {
-	color: var(--md-on-surface-variant);
-	padding: 0 0.2rem;
-	font-size: 0.9rem;
 }
 
 /* Empty State */
@@ -281,25 +226,5 @@ body[data-page-id='blog-list'] .blog-empty-state {
 		border-radius: 0;
 		border-left: none;
 		border-right: none;
-	}
-}
-
-@media (max-width: 480px) {
-	body[data-page-id='blog-list'] .pagination {
-		gap: 0.35rem;
-		justify-content: flex-start;
-		overflow-x: auto;
-		padding-bottom: 0.4rem;
-	}
-
-	body[data-page-id='blog-list'] .page-numbers {
-		gap: 0.25rem;
-		flex-shrink: 0;
-	}
-
-	body[data-page-id='blog-list'] .page-btn {
-		width: 34px;
-		height: 34px;
-		font-size: 0.84rem;
 	}
 }

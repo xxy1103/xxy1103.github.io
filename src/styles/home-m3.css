@@ -287,25 +287,6 @@ body[data-page-id='home'] .author-freshness {
 	color: var(--md-on-surface-variant);
 }
 
-body[data-page-id='home'] .author-about-btn {
-	display: inline-flex;
-	align-items: center;
-	padding: 4px 12px;
-	border-radius: 999px;
-	background: var(--md-secondary-container);
-	color: var(--md-on-secondary-container);
-	text-decoration: none;
-	font-size: 0.76rem;
-	font-weight: 700;
-	transition: background-color 0.18s ease, color 0.18s ease, transform 0.16s ease;
-}
-
-body[data-page-id='home'] .author-about-btn:hover {
-	background: var(--md-primary-container);
-	color: var(--md-on-primary-container);
-	transform: translateX(1px);
-}
-
 /* Lilac Tertiary Stats Widget */
 body[data-page-id='home'] .bento-snapshot {
 	flex: 1;

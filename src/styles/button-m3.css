@@ -1,0 +1,292 @@
+/* =========================================================================
+ * Unified M3 Expressive Button & Pagination System
+ * Covers: .m3-btn (Filled / Tonal / Surface / Outlined / Text),
+ *         .m3-icon-btn (Utility / Clear / Close),
+ *         .pagination + .page-btn (Blog & Tags unified pagination)
+ * ========================================================================= */
+
+/* 1. Pill Action Buttons */
+.m3-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	height: 38px;
+	padding: 0 1.15rem;
+	border-radius: 999px;
+	border: 1px solid transparent;
+	font-family: inherit;
+	font-size: 0.86rem;
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	user-select: none;
+	box-sizing: border-box;
+	transition:
+		transform var(--md-motion-spatial-fast),
+		border-radius var(--md-motion-spatial-fast),
+		background-color var(--md-motion-effects-fast),
+		color var(--md-motion-effects-fast),
+		border-color var(--md-motion-effects-fast),
+		box-shadow var(--md-motion-effects-fast);
+}
+
+.m3-btn:active {
+	transform: scale(0.95);
+	border-radius: 12px;
+}
+
+.m3-btn:focus-visible {
+	outline: 2px solid var(--md-primary);
+	outline-offset: 2px;
+}
+
+.m3-btn--sm {
+	height: 30px;
+	padding: 0 0.85rem;
+	font-size: 0.78rem;
+	gap: 0.35rem;
+}
+
+.m3-btn--lg {
+	height: 40px;
+	padding: 0 1.25rem;
+	font-size: 0.88rem;
+}
+
+/* Variants — explicitly lock :hover text color so global a:hover never overrides */
+.m3-btn--filled {
+	background: var(--md-primary);
+	color: var(--md-on-primary);
+	box-shadow: 0 4px 12px -4px rgba(57, 73, 171, 0.38);
+}
+
+.m3-btn--filled:hover,
+.m3-btn--filled:focus-visible {
+	background: color-mix(in srgb, var(--md-primary) 90%, white);
+	color: var(--md-on-primary);
+	transform: translateY(-1px);
+	box-shadow: 0 8px 18px -6px rgba(57, 73, 171, 0.45);
+}
+
+.m3-btn--tonal {
+	background: var(--md-secondary-container);
+	color: var(--md-on-secondary-container);
+}
+
+.m3-btn--tonal:hover,
+.m3-btn--tonal:focus-visible {
+	background: var(--md-primary-container);
+	color: var(--md-on-primary-container);
+	transform: translateY(-1px);
+}
+
+.m3-btn--surface {
+	background: color-mix(in srgb, var(--md-surface-container-low) 84%, transparent);
+	color: var(--md-on-surface);
+	border-color: var(--md-outline-variant);
+}
+
+.m3-btn--surface:hover,
+.m3-btn--surface:focus-visible {
+	background: var(--md-surface-container-low);
+	color: var(--md-on-surface);
+	border-color: color-mix(in srgb, var(--md-primary) 32%, var(--md-outline-variant));
+	transform: translateY(-1px);
+}
+
+.m3-btn--outlined {
+	background: var(--md-surface-container);
+	color: var(--md-on-surface-variant);
+	border-color: var(--md-outline-variant);
+}
+
+.m3-btn--outlined:hover,
+.m3-btn--outlined:focus-visible {
+	background: var(--md-surface-container-high);
+	color: var(--md-on-surface);
+	border-color: color-mix(in srgb, var(--md-primary) 30%, var(--md-outline-variant));
+	transform: translateY(-1px);
+}
+
+.m3-btn--text {
+	background: transparent;
+	color: var(--md-primary);
+	padding: 0 0.8rem;
+}
+
+.m3-btn--text:hover,
+.m3-btn--text:focus-visible {
+	background: color-mix(in srgb, var(--md-primary) 10%, transparent);
+	color: var(--md-primary);
+}
+
+/* 2. Circular Icon / Utility Buttons */
+.m3-icon-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border: none;
+	border-radius: 999px;
+	background: var(--md-surface-container);
+	color: var(--md-on-surface-variant);
+	cursor: pointer;
+	flex-shrink: 0;
+	transition:
+		transform var(--md-motion-spatial-fast),
+		border-radius var(--md-motion-spatial-fast),
+		background-color var(--md-motion-effects-fast),
+		color var(--md-motion-effects-fast);
+}
+
+.m3-icon-btn--sm {
+	width: 30px;
+	height: 30px;
+}
+
+.m3-icon-btn:hover,
+.m3-icon-btn:focus-visible {
+	background: var(--md-secondary-container);
+	color: var(--md-on-secondary-container);
+}
+
+.m3-icon-btn:active {
+	transform: scale(0.92);
+	border-radius: 10px;
+}
+
+.m3-icon-btn:focus-visible {
+	outline: 2px solid var(--md-primary);
+	outline-offset: 2px;
+}
+
+/* 3. Unified M3 Expressive Pagination (Blog + Tags) */
+.pagination {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	margin-top: 1.85rem;
+	padding-top: 1.35rem;
+	gap: 0.5rem;
+}
+
+.page-numbers {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.page-btn {
+	position: relative;
+	overflow: hidden;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	border-radius: 999px;
+	border: none;
+	background: var(--md-surface-container);
+	color: var(--md-on-surface);
+	text-decoration: none;
+	font-family: inherit;
+	font-size: 0.88rem;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+	user-select: none;
+	transition:
+		border-radius var(--md-motion-spatial-default),
+		transform var(--md-motion-spatial-fast),
+		background-color var(--md-motion-effects-fast),
+		color var(--md-motion-effects-fast);
+}
+
+.page-btn:hover:not(.disabled):not(.active) {
+	background: var(--md-surface-container-highest);
+	color: var(--md-on-surface);
+	border-radius: 14px;
+}
+
+.page-btn:active:not(.disabled) {
+	transform: scale(0.92);
+	border-radius: 10px;
+}
+
+.page-btn.active {
+	background: var(--md-primary);
+	color: var(--md-on-primary);
+	border-radius: 12px;
+	font-weight: 700;
+}
+
+.page-btn.active:hover {
+	color: var(--md-on-primary);
+}
+
+.page-btn.disabled {
+	opacity: 0.35;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+
+.page-ellipsis {
+	color: var(--md-on-surface-variant);
+	padding: 0 0.2rem;
+	font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+	.m3-btn {
+		height: 36px;
+		padding: 0 1rem;
+		font-size: 0.82rem;
+	}
+
+	.m3-btn--sm {
+		height: 28px;
+		padding: 0 0.78rem;
+		font-size: 0.76rem;
+	}
+}
+
+@media (max-width: 480px) {
+	.pagination {
+		gap: 0.35rem;
+		justify-content: flex-start;
+		overflow-x: auto;
+		padding-bottom: 0.4rem;
+	}
+
+	.page-numbers {
+		gap: 0.25rem;
+		flex-shrink: 0;
+	}
+
+	.page-btn {
+		width: 34px;
+		height: 34px;
+		font-size: 0.84rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.m3-btn,
+	.m3-icon-btn,
+	.page-btn {
+		transition: none !important;
+	}
+
+	.m3-btn:hover,
+	.m3-btn:active,
+	.m3-icon-btn:active,
+	.page-btn:active {
+		transform: none !important;
+	}
+}
