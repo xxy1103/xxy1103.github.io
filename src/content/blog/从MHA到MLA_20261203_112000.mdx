@@ -16,6 +16,9 @@ import KVCacheCompare from '../../components/mla/KVCacheCompare.astro';
 import DecodeRooflineLab from '../../components/mla/DecodeRooflineLab.astro';
 import MLAAbsorptionLab from '../../components/mla/MLAAbsorptionLab.astro';
 
+当我选择带上现实的金箍，人世间的情欲就渐渐不记得
+{/* more */}
+
 ## 引言：从 MHA 的两堵墙出发
 
 在标准的多头注意力（MHA）中，每一层的 32 个 Query 头都会各自配一套独立的 Key 和 Value。训练时所有 Token 并行计算，这套设计没什么负担；但到了自回归推理的 Decode 阶段，每生成 1 个新 Token，模型都要把历史所有 Token 的 K 和 V 留下来、再重新读一遍。长上下文一旦拉起来，MHA 很快就会撞上两堵墙：

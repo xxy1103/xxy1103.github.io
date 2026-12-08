@@ -10,6 +10,8 @@ tags:
   - "稀疏注意力"
   - "LongCat"
 ---
+博观而约取，厚积而薄发
+<!-- more -->
 # LongCat Sparse Attention：从稀疏选择到高效执行
 
 ## 引言：选得少，为什么仍然慢？

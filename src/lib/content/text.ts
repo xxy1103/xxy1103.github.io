@@ -1,4 +1,15 @@
-const MORE_MARKER = '<!-- more -->';
+const MORE_MARKERS = ['<!-- more -->', '{/* more */}'] as const;
+
+function sliceBeforeMore(source: string): string {
+	let earliest = -1;
+	for (const marker of MORE_MARKERS) {
+		const idx = source.indexOf(marker);
+		if (idx >= 0 && (earliest < 0 || idx < earliest)) {
+			earliest = idx;
+		}
+	}
+	return earliest >= 0 ? source.slice(0, earliest) : source;
+}
 
 function trimToLength(text: string, maxLength: number): string {
 	if (text.length <= maxLength) return text;
@@ -30,8 +41,7 @@ export function stripMarkdownAndHtml(text: string): string {
 
 export function extractExcerpt(body: string, maxLength = 150): string {
 	const source = body || '';
-	const moreIndex = source.indexOf(MORE_MARKER);
-	const beforeMore = moreIndex >= 0 ? source.slice(0, moreIndex) : source;
+	const beforeMore = sliceBeforeMore(source);
 	const cleaned = stripMarkdownAndHtml(beforeMore);
 	if (!cleaned) return '';
 	return trimToLength(cleaned, maxLength);

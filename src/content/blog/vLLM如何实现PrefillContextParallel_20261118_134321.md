@@ -10,6 +10,8 @@ tags:
   - "vllm"
   - "并行计算"
 ---
+岁暮天寒，书声自暖
+<!-- more -->
 # vLLM 如何实现 Prefill Context Parallel
 
 长输入的 Prefill 可以交给多张 GPU 共同完成。但把 token 分出去，只是实现的起点：每张卡负责的 query 仍然可能访问其他卡产生的 KV，位置与缓存地址必须保持一致，模型末尾还要将分散的输出恢复到原请求的视图中。
