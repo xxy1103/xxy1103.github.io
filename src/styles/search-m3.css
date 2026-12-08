@@ -405,33 +405,57 @@
 	outline: none;
 }
 
-/* 18px Independent Result Cards */
+/* M3 Expressive Segmented List Result Items */
 #search-modal .search-result-item {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 14px;
-	padding: 13px 15px;
-	border-radius: 18px;
+	padding: 13px 16px;
+	border-radius: 6px;
 	border: 1px solid transparent;
-	background: transparent;
+	background: var(--md-surface-container);
 	text-decoration: none;
 	color: var(--md-on-surface);
 	transition:
-		background-color 0.18s cubic-bezier(0.2, 0, 0, 1),
-		border-color 0.18s cubic-bezier(0.2, 0, 0, 1),
-		color 0.18s cubic-bezier(0.2, 0, 0, 1);
+		border-radius 420ms linear(0, 0.258 6%, 0.72 16%, 1.06 28%, 1.135 37%, 1.045 50%, 0.985 65%, 1.006 82%, 1),
+		transform 260ms linear(0, 0.366 8%, 0.854 20%, 1.095 34%, 1.072 48%, 0.99 66%, 1.005 84%, 1),
+		background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+		color 180ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 #search-modal .search-result-item + .search-result-item {
-	margin-top: 6px;
+	margin-top: 3px;
 }
 
-#search-modal .search-result-item:hover,
-#search-modal .search-result-item.focused {
+#search-modal .search-result-item:first-child {
+	border-top-left-radius: 20px;
+	border-top-right-radius: 20px;
+}
+
+#search-modal .search-result-item:last-child {
+	border-bottom-left-radius: 20px;
+	border-bottom-right-radius: 20px;
+}
+
+#search-modal .search-result-item:hover {
 	background: var(--md-secondary-container);
 	color: var(--md-on-secondary-container);
-	border-color: color-mix(in srgb, var(--md-primary) 26%, transparent);
+	border-color: color-mix(in srgb, var(--md-primary) 22%, transparent);
+	border-radius: 16px;
+}
+
+#search-modal .search-result-item.focused {
+	background: var(--md-primary-container);
+	color: var(--md-on-primary-container);
+	border-color: color-mix(in srgb, var(--md-primary) 30%, transparent);
+	border-radius: 18px;
+}
+
+#search-modal .search-result-item:active {
+	transform: scale(0.988);
+	border-radius: 12px;
 }
 
 #search-modal .search-result-body {
@@ -460,9 +484,13 @@
 	font-weight: 400;
 }
 
-#search-modal .search-result-item:hover .search-result-excerpt,
-#search-modal .search-result-item.focused .search-result-excerpt {
+#search-modal .search-result-item:hover .search-result-excerpt {
 	color: var(--md-on-secondary-container);
+	opacity: 0.88;
+}
+
+#search-modal .search-result-item.focused .search-result-excerpt {
+	color: var(--md-on-primary-container);
 	opacity: 0.88;
 }
 
@@ -479,14 +507,16 @@
 	font-weight: 800;
 	flex-shrink: 0;
 	opacity: 0;
-	transform: translateX(-4px);
-	transition: opacity 0.16s ease, transform 0.16s ease;
+	transform: translateX(-4px) scale(0.88);
+	transition:
+		opacity 160ms cubic-bezier(0.2, 0, 0, 1),
+		transform 260ms linear(0, 0.366 8%, 0.854 20%, 1.095 34%, 1.072 48%, 0.99 66%, 1.005 84%, 1);
 }
 
 #search-modal .search-result-item:hover .search-result-enter,
 #search-modal .search-result-item.focused .search-result-enter {
 	opacity: 1;
-	transform: translateX(0);
+	transform: translateX(0) scale(1);
 }
 
 /* Lilac Tertiary Keyword Highlight */
@@ -589,8 +619,17 @@
 	}
 
 	#search-modal .search-result-item {
-		padding: 12px;
-		border-radius: 16px;
+		padding: 12px 14px;
+	}
+
+	#search-modal .search-result-item:first-child {
+		border-top-left-radius: 18px;
+		border-top-right-radius: 18px;
+	}
+
+	#search-modal .search-result-item:last-child {
+		border-bottom-left-radius: 18px;
+		border-bottom-right-radius: 18px;
 	}
 }
 
@@ -598,12 +637,15 @@
 	#search-modal.search-modal,
 	#search-modal .search-overlay,
 	#search-modal .search-container,
-	#search-modal .search-results-stagger {
+	#search-modal .search-results-stagger,
+	#search-modal .search-result-item,
+	#search-modal .search-result-enter {
 		transition: none !important;
 	}
 
 	#search-modal .search-container,
-	#search-modal .search-results-stagger {
+	#search-modal .search-results-stagger,
+	#search-modal .search-result-item:active {
 		transform: none !important;
 	}
 
