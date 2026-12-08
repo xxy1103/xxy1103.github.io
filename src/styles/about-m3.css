@@ -31,12 +31,16 @@ body[data-page-id='about'] .section-number {
 	background: var(--md-primary-container);
 	color: var(--md-on-primary-container);
 	font-size: 0.78rem;
-	font-weight: 600;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	font-variant-numeric: tabular-nums;
 }
 
 body[data-page-id='about'] .section-title {
-	font-size: 1.8em;
-	font-weight: bold;
+	font-family: 'Outfit Variable', "Segoe UI", "PingFang SC", -apple-system, sans-serif;
+	font-size: 1.85em;
+	font-weight: 850;
+	letter-spacing: -0.025em;
 	margin: 0;
 	color: var(--md-on-surface);
 }
@@ -100,28 +104,81 @@ body[data-page-id='about'] .profile-media {
 	justify-content: center;
 }
 
-body[data-page-id='about'] .avatar {
+body[data-page-id='about'] .avatar-cookie-frame {
+	position: relative;
 	width: 176px;
 	height: 176px;
-	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	filter: drop-shadow(0 12px 24px rgba(var(--shadow-color), 0.14));
+}
+
+body[data-page-id='about'] .avatar-cookie-halo {
+	position: absolute;
+	inset: -8px;
+	width: calc(100% + 16px);
+	height: calc(100% + 16px);
+	color: var(--md-tertiary-container);
+	opacity: 0.9;
+	pointer-events: none;
+	transform: rotate(15deg);
+	transition: transform var(--md-motion-spatial-default);
+}
+
+body[data-page-id='about'] .avatar {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	height: 100%;
 	object-fit: cover;
 	display: block;
-	border: 4px solid var(--md-surface-container-low);
-	box-shadow: 0 12px 28px rgba(var(--shadow-color), 0.14);
+	clip-path: url(#about-avatar-cookie);
+	transition: transform var(--md-motion-spatial-default);
 }
 
 body[data-page-id='about'] .avatar-placeholder {
-	width: 176px;
-	height: 176px;
-	border-radius: 50%;
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	height: 100%;
 	background: linear-gradient(135deg, var(--md-primary), var(--md-primary-container));
 	color: var(--md-on-primary);
 	display: grid;
 	place-items: center;
 	font-size: 3.6rem;
 	font-weight: 800;
-	border: 4px solid var(--md-surface-container-low);
-	box-shadow: 0 12px 28px rgba(var(--shadow-color), 0.14);
+	clip-path: url(#about-avatar-cookie);
+	transition: transform var(--md-motion-spatial-default);
+}
+
+body[data-page-id='about'] .avatar-cookie-frame:hover .avatar,
+body[data-page-id='about'] .avatar-cookie-frame:hover .avatar-placeholder {
+	transform: rotate(6deg) scale(1.04);
+}
+
+body[data-page-id='about'] .avatar-cookie-frame:hover .avatar-cookie-halo {
+	transform: rotate(6deg) scale(1.07);
+}
+
+body[data-page-id='about'] .avatar-cookie-frame:active .avatar,
+body[data-page-id='about'] .avatar-cookie-frame:active .avatar-placeholder {
+	transform: rotate(-3deg) scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body[data-page-id='about'] .avatar,
+	body[data-page-id='about'] .avatar-placeholder,
+	body[data-page-id='about'] .avatar-cookie-halo {
+		transition: none !important;
+	}
+
+	body[data-page-id='about'] .avatar-cookie-frame:hover .avatar,
+	body[data-page-id='about'] .avatar-cookie-frame:hover .avatar-placeholder,
+	body[data-page-id='about'] .avatar-cookie-frame:hover .avatar-cookie-halo,
+	body[data-page-id='about'] .avatar-cookie-frame:active .avatar,
+	body[data-page-id='about'] .avatar-cookie-frame:active .avatar-placeholder {
+		transform: none !important;
+	}
 }
 
 body[data-page-id='about'] .profile-content {
@@ -355,8 +412,10 @@ body[data-page-id='about'] .snapshot-metric-label {
 }
 
 body[data-page-id='about'] .snapshot-metric-value {
-	font-size: 1.05rem;
-	font-weight: 700;
+	font-family: 'Outfit Variable', "Segoe UI", "PingFang SC", -apple-system, sans-serif;
+	font-size: 1.18rem;
+	font-weight: 850;
+	letter-spacing: -0.025em;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -467,11 +526,9 @@ body[data-page-id='about'] .connect-chip svg {
 		border-radius: 20px;
 	}
 
-	body[data-page-id='about'] .avatar,
-	body[data-page-id='about'] .avatar-placeholder {
+	body[data-page-id='about'] .avatar-cookie-frame {
 		width: min(160px, 48vw);
 		height: min(160px, 48vw);
-		border-radius: 50%;
 	}
 
 	body[data-page-id='about'] .bento-connect {

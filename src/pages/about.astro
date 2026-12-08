@@ -69,34 +69,46 @@ const personSchema = {
           <article class="bento-identity">
             <div class="bento-identity-inner">
               <div class="profile-media">
-                {profileAvatar ? (
-                  typeof profileAvatar === 'string' ? (
-                    <img
-                      class="avatar"
-                      src={profileAvatar}
-                      alt={profile.name}
-                      width="440"
-                      height="440"
-                      loading="eager"
-                      fetchpriority="high"
-                    />
+                <svg width="0" height="0" class="sr-only" aria-hidden="true">
+                  <defs>
+                    <clipPath id="about-avatar-cookie" clipPathUnits="objectBoundingBox">
+                      <path d="M 0.500 0.033 C 0.550 0.033 0.583 0.092 0.625 0.108 C 0.675 0.125 0.733 0.083 0.775 0.108 C 0.817 0.142 0.817 0.208 0.850 0.242 C 0.883 0.283 0.950 0.292 0.967 0.342 C 0.983 0.392 0.933 0.442 0.942 0.500 C 0.933 0.558 0.983 0.608 0.967 0.658 C 0.950 0.708 0.883 0.717 0.850 0.758 C 0.817 0.792 0.817 0.858 0.775 0.892 C 0.733 0.917 0.675 0.875 0.625 0.892 C 0.583 0.908 0.550 0.967 0.500 0.967 C 0.450 0.967 0.417 0.908 0.375 0.892 C 0.325 0.875 0.267 0.917 0.225 0.892 C 0.183 0.858 0.183 0.792 0.150 0.758 C 0.117 0.717 0.050 0.708 0.033 0.658 C 0.017 0.608 0.067 0.558 0.058 0.500 C 0.067 0.442 0.017 0.392 0.033 0.342 C 0.050 0.292 0.117 0.283 0.150 0.242 C 0.183 0.208 0.183 0.142 0.225 0.108 C 0.267 0.083 0.325 0.125 0.375 0.108 C 0.417 0.092 0.450 0.033 0.500 0.033 Z" />
+                    </clipPath>
+                  </defs>
+                </svg>
+                <div class="avatar-cookie-frame">
+                  <svg class="avatar-cookie-halo" viewBox="0 0 120 120" aria-hidden="true">
+                    <path d="M 60 4 C 66 4 70 11 75 13 C 81 15 88 10 93 13 C 98 17 98 25 102 29 C 106 34 114 35 116 41 C 118 47 112 53 113 60 C 112 67 118 73 116 79 C 114 85 106 86 102 91 C 98 95 98 103 93 107 C 88 110 81 105 75 107 C 70 109 66 116 60 116 C 54 116 50 109 45 107 C 39 105 32 110 27 107 C 22 103 22 95 18 91 C 14 86 6 85 4 79 C 2 73 8 67 7 60 C 8 53 2 47 4 41 C 6 35 14 34 18 29 C 22 25 22 17 27 13 C 32 10 39 15 45 13 C 50 11 54 4 60 4 Z" fill="currentColor" />
+                  </svg>
+                  {profileAvatar ? (
+                    typeof profileAvatar === 'string' ? (
+                      <img
+                        class="avatar"
+                        src={profileAvatar}
+                        alt={profile.name}
+                        width="440"
+                        height="440"
+                        loading="eager"
+                        fetchpriority="high"
+                      />
+                    ) : (
+                      <Image
+                        class="avatar"
+                        src={profileAvatar}
+                        alt={profile.name}
+                        width={440}
+                        height={440}
+                        fit="cover"
+                        format="webp"
+                        quality={80}
+                        loading="eager"
+                        fetchpriority="high"
+                      />
+                    )
                   ) : (
-                    <Image
-                      class="avatar"
-                      src={profileAvatar}
-                      alt={profile.name}
-                      width={440}
-                      height={440}
-                      fit="cover"
-                      format="webp"
-                      quality={80}
-                      loading="eager"
-                      fetchpriority="high"
-                    />
-                  )
-                ) : (
-                  <div class="avatar-placeholder" aria-label={profile.name}>{profileInitial}</div>
-                )}
+                    <div class="avatar-placeholder" aria-label={profile.name}>{profileInitial}</div>
+                  )}
+                </div>
               </div>
 
               <div class="profile-content">

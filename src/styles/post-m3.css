@@ -59,10 +59,12 @@ mark.search-landing-highlight {
 
 .post-page .post-editorial-title {
 	margin: 0;
-	font-size: clamp(1.65rem, 3.1vw, 2.25rem);
-	font-weight: 800;
-	line-height: 1.3;
-	letter-spacing: -0.022em;
+	font-family: 'Outfit Variable', "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
+	font-size: clamp(1.72rem, 3.2vw, 2.38rem);
+	font-weight: 850;
+	line-height: 1.22;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
 	color: var(--md-on-surface);
 }
 

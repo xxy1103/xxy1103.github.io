@@ -343,10 +343,11 @@ body[data-page-id='home'] .snapshot-tile {
 }
 
 body[data-page-id='home'] .stat-value {
-	font-size: 1.38rem;
-	font-weight: 800;
-	line-height: 1.18;
-	letter-spacing: -0.02em;
+	font-family: 'Outfit Variable', "Segoe UI", "PingFang SC", -apple-system, sans-serif;
+	font-size: 1.52rem;
+	font-weight: 850;
+	line-height: 1.12;
+	letter-spacing: -0.03em;
 	color: var(--md-on-tertiary-container);
 	font-variant-numeric: tabular-nums;
 }
